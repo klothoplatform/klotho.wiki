@@ -207,11 +207,11 @@
 				
 				<option value="file75">github.com/klothoplatform/klotho/pkg/engine2/api.go (0.0%)</option>
 				
-				<option value="file76">github.com/klothoplatform/klotho/pkg/engine2/cli.go (0.0%)</option>
+				<option value="file76">github.com/klothoplatform/klotho/pkg/engine2/cli.go (3.1%)</option>
 				
-				<option value="file77">github.com/klothoplatform/klotho/pkg/engine2/constraints.go (29.8%)</option>
+				<option value="file77">github.com/klothoplatform/klotho/pkg/engine2/constraints.go (35.1%)</option>
 				
-				<option value="file78">github.com/klothoplatform/klotho/pkg/engine2/engine.go (0.0%)</option>
+				<option value="file78">github.com/klothoplatform/klotho/pkg/engine2/engine.go (83.3%)</option>
 				
 				<option value="file79">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/debug.go (0.0%)</option>
 				
@@ -233,7 +233,7 @@
 				
 				<option value="file88">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_property.go (0.0%)</option>
 				
-				<option value="file89">github.com/klothoplatform/klotho/pkg/engine2/operational_rule/operational_action.go (50.2%)</option>
+				<option value="file89">github.com/klothoplatform/klotho/pkg/engine2/operational_rule/operational_action.go (48.0%)</option>
 				
 				<option value="file90">github.com/klothoplatform/klotho/pkg/engine2/operational_rule/operational_configuration.go (0.0%)</option>
 				
@@ -245,11 +245,11 @@
 				
 				<option value="file94">github.com/klothoplatform/klotho/pkg/engine2/reconciler/reconciler.go (0.0%)</option>
 				
-				<option value="file95">github.com/klothoplatform/klotho/pkg/engine2/solution_context.go (0.0%)</option>
+				<option value="file95">github.com/klothoplatform/klotho/pkg/engine2/solution_context.go (76.0%)</option>
 				
-				<option value="file96">github.com/klothoplatform/klotho/pkg/engine2/view_operational.go (0.0%)</option>
+				<option value="file96">github.com/klothoplatform/klotho/pkg/engine2/view_operational.go (62.3%)</option>
 				
-				<option value="file97">github.com/klothoplatform/klotho/pkg/engine2/visualizer.go (0.0%)</option>
+				<option value="file97">github.com/klothoplatform/klotho/pkg/engine2/visualizer.go (76.0%)</option>
 				
 				<option value="file98">github.com/klothoplatform/klotho/pkg/engine2/yaml_io.go (76.9%)</option>
 				
@@ -13997,12 +13997,12 @@ func (em *EngineMain) AddEngineCli(root *cobra.Command) <span class="cov0" title
         root.AddCommand(runCmd)
 }</span>
 
-func (em *EngineMain) AddEngine() error <span class="cov0" title="0">{
+func (em *EngineMain) AddEngine() error <span class="cov10" title="3">{
         kb, err := knowledgebase.NewKBFromFs(templates.ResourceTemplates, templates.EdgeTemplates, templates.Models)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">em.Engine = NewEngine(kb)
+        <span class="cov10" title="3">em.Engine = NewEngine(kb)
         return nil</span>
 }
 
@@ -14180,32 +14180,32 @@ import (
         knowledgebase "github.com/klothoplatform/klotho/pkg/knowledge_base2"
 )
 
-func ApplyConstraints(ctx solution_context.SolutionContext) error <span class="cov10" title="2">{
+func ApplyConstraints(ctx solution_context.SolutionContext) error <span class="cov7" title="5">{
         var errs error
-        for _, constraint := range ctx.Constraints().Application </span><span class="cov1" title="1">{
+        for _, constraint := range ctx.Constraints().Application </span><span class="cov9" title="8">{
                 errs = errors.Join(errs, applyApplicationConstraint(ctx, constraint))
         }</span>
-        <span class="cov10" title="2">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov7" title="5">if errs != nil </span><span class="cov0" title="0">{
                 return errs
         }</span>
 
-        <span class="cov10" title="2">for _, constraint := range ctx.Constraints().Edges </span><span class="cov1" title="1">{
+        <span class="cov7" title="5">for _, constraint := range ctx.Constraints().Edges </span><span class="cov7" title="5">{
                 errs = errors.Join(errs, applyEdgeConstraint(ctx, constraint))
         }</span>
-        <span class="cov10" title="2">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov7" title="5">if errs != nil </span><span class="cov0" title="0">{
                 return errs
         }</span>
 
-        <span class="cov10" title="2">resourceConstraints := ctx.Constraints().Resources
-        for i := range resourceConstraints </span><span class="cov0" title="0">{
+        <span class="cov7" title="5">resourceConstraints := ctx.Constraints().Resources
+        for i := range resourceConstraints </span><span class="cov3" title="2">{
                 errs = errors.Join(errs, applySanitization(ctx, &amp;resourceConstraints[i]))
         }</span>
 
-        <span class="cov10" title="2">return nil</span>
+        <span class="cov7" title="5">return nil</span>
 }
 
 // applyApplicationConstraint returns a resource to be made operational, if needed. Otherwise, it returns nil.
-func applyApplicationConstraint(ctx solution_context.SolutionContext, constraint constraints.ApplicationConstraint) error <span class="cov1" title="1">{
+func applyApplicationConstraint(ctx solution_context.SolutionContext, constraint constraints.ApplicationConstraint) error <span class="cov9" title="8">{
         ctx = ctx.With("constraint", constraint)
 
         res, err := knowledgebase.CreateResource(ctx.KnowledgeBase(), constraint.Node)
@@ -14213,8 +14213,8 @@ func applyApplicationConstraint(ctx solution_context.SolutionContext, constraint
                 return err
         }</span>
 
-        <span class="cov1" title="1">switch constraint.Operator </span>{
-        case constraints.AddConstraintOperator:<span class="cov1" title="1">
+        <span class="cov9" title="8">switch constraint.Operator </span>{
+        case constraints.AddConstraintOperator:<span class="cov9" title="8">
                 return ctx.OperationalView().AddVertex(res)</span>
 
         case constraints.RemoveConstraintOperator:<span class="cov0" title="0">
@@ -14257,10 +14257,10 @@ func applyApplicationConstraint(ctx solution_context.SolutionContext, constraint
 // The following operators are handled during path selection, so any existing paths must be
 // - MustContainConstraintOperator, the constraint is applied to the edge before edge expansion, so when we use the knowledgebase to expand it ensures the node in the constraint is present in the expanded path
 // - MustNotContainConstraintOperator, the constraint is applied to the edge before edge expansion, so when we use the knowledgebase to expand it ensures the node in the constraint is not present in the expanded path
-func applyEdgeConstraint(ctx solution_context.SolutionContext, constraint constraints.EdgeConstraint) error <span class="cov1" title="1">{
+func applyEdgeConstraint(ctx solution_context.SolutionContext, constraint constraints.EdgeConstraint) error <span class="cov7" title="5">{
         ctx = ctx.With("constraint", constraint)
 
-        for _, id := range []*construct.ResourceId{&amp;constraint.Target.Source, &amp;constraint.Target.Target} </span><span class="cov10" title="2">{
+        for _, id := range []*construct.ResourceId{&amp;constraint.Target.Source, &amp;constraint.Target.Target} </span><span class="cov10" title="10">{
                 rt, err := ctx.KnowledgeBase().GetResourceTemplate(*id)
                 if err != nil </span><span class="cov0" title="0">{
                         res := "source"
@@ -14269,7 +14269,7 @@ func applyEdgeConstraint(ctx solution_context.SolutionContext, constraint constr
                         }</span>
                         <span class="cov0" title="0">return fmt.Errorf("could not get template for %s: %w", res, err)</span>
                 }
-                <span class="cov10" title="2">(*id).Name, err = rt.SanitizeName((*id).Name)
+                <span class="cov10" title="10">(*id).Name, err = rt.SanitizeName((*id).Name)
                 if err != nil </span><span class="cov0" title="0">{
                         res := "source"
                         if *id == constraint.Target.Target </span><span class="cov0" title="0">{
@@ -14279,7 +14279,7 @@ func applyEdgeConstraint(ctx solution_context.SolutionContext, constraint constr
                 }
         }
 
-        <span class="cov1" title="1">addPath := func() error </span><span class="cov1" title="1">{
+        <span class="cov7" title="5">addPath := func() error </span><span class="cov7" title="5">{
                 switch _, err := ctx.RawView().Vertex(constraint.Target.Source); </span>{
                 case errors.Is(err, graph.ErrVertexNotFound):<span class="cov0" title="0">
                         res, err := knowledgebase.CreateResource(ctx.KnowledgeBase(), constraint.Target.Source)
@@ -14295,7 +14295,7 @@ func applyEdgeConstraint(ctx solution_context.SolutionContext, constraint constr
                         return fmt.Errorf("could not get source resource %s: %w", constraint.Target.Source, err)</span>
                 }
 
-                <span class="cov1" title="1">switch _, err := ctx.RawView().Vertex(constraint.Target.Target); </span>{
+                <span class="cov7" title="5">switch _, err := ctx.RawView().Vertex(constraint.Target.Target); </span>{
                 case errors.Is(err, graph.ErrVertexNotFound):<span class="cov0" title="0">
                         res, err := knowledgebase.CreateResource(ctx.KnowledgeBase(), constraint.Target.Target)
                         if err != nil </span><span class="cov0" title="0">{
@@ -14310,10 +14310,10 @@ func applyEdgeConstraint(ctx solution_context.SolutionContext, constraint constr
                         return fmt.Errorf("could not get target resource %s: %w", constraint.Target.Target, err)</span>
                 }
 
-                <span class="cov1" title="1">return ctx.OperationalView().AddEdge(constraint.Target.Source, constraint.Target.Target)</span>
+                <span class="cov7" title="5">return ctx.OperationalView().AddEdge(constraint.Target.Source, constraint.Target.Target)</span>
         }
 
-        <span class="cov1" title="1">removePath := func() error </span><span class="cov0" title="0">{
+        <span class="cov7" title="5">removePath := func() error </span><span class="cov0" title="0">{
                 paths, err := graph.AllPathsBetween(ctx.DataflowGraph(), constraint.Target.Source, constraint.Target.Target)
                 switch </span>{
                 case errors.Is(err, graph.ErrTargetNotReachable):<span class="cov0" title="0">
@@ -14347,8 +14347,8 @@ func applyEdgeConstraint(ctx solution_context.SolutionContext, constraint constr
                 <span class="cov0" title="0">return errs</span>
         }
 
-        <span class="cov1" title="1">switch constraint.Operator </span>{
-        case constraints.MustExistConstraintOperator:<span class="cov1" title="1">
+        <span class="cov7" title="5">switch constraint.Operator </span>{
+        case constraints.MustExistConstraintOperator:<span class="cov7" title="5">
                 return addPath()</span>
 
         case constraints.MustNotExistConstraintOperator:<span class="cov0" title="0">
@@ -14360,12 +14360,12 @@ func applyEdgeConstraint(ctx solution_context.SolutionContext, constraint constr
 // applySanitization applies sanitization to the resource name in ResourceConstraints. This is not needed on
 // Application or Edge constraints due to them applying within the graph (to make sure that even generated resources
 // are sanitized).
-func applySanitization(ctx solution_context.SolutionContext, constraint *constraints.ResourceConstraint) error <span class="cov0" title="0">{
+func applySanitization(ctx solution_context.SolutionContext, constraint *constraints.ResourceConstraint) error <span class="cov3" title="2">{
         rt, err := ctx.KnowledgeBase().GetResourceTemplate(constraint.Target)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">constraint.Target.Name, err = rt.SanitizeName(constraint.Target.Name)
+        <span class="cov3" title="2">constraint.Target.Name, err = rt.SanitizeName(constraint.Target.Name)
         return err</span>
 }
 </pre>
@@ -14394,24 +14394,24 @@ type (
         }
 )
 
-func NewEngine(kb knowledgebase.TemplateKB) *Engine <span class="cov0" title="0">{
+func NewEngine(kb knowledgebase.TemplateKB) *Engine <span class="cov10" title="3">{
         return &amp;Engine{
                 Kb: kb,
         }
 }</span>
 
-func (e *Engine) Run(context *EngineContext) error <span class="cov0" title="0">{
+func (e *Engine) Run(context *EngineContext) error <span class="cov10" title="3">{
         solutionCtx := NewSolutionContext(e.Kb)
         solutionCtx.constraints = &amp;context.Constraints
         err := solutionCtx.LoadGraph(context.InitialState)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">err = ApplyConstraints(solutionCtx)
+        <span class="cov10" title="3">err = ApplyConstraints(solutionCtx)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">err = solutionCtx.Solve()
+        <span class="cov10" title="3">err = solutionCtx.Solve()
         context.Solutions = append(context.Solutions, solutionCtx)
         return err</span>
 }
@@ -14424,6 +14424,7 @@ import (
         "fmt"
         "io"
         "os"
+        "path/filepath"
         "sync"
 
         "github.com/dominikbraun/graph"
@@ -14457,7 +14458,10 @@ func PrintGraph(g Graph) <span class="cov0" title="0">{
 }
 
 func (eval *Evaluator) writeGraph(prefix string) <span class="cov0" title="0">{
-        var wg sync.WaitGroup
+        if debugDir := os.Getenv("KLOTHO_DEBUG_DIR"); debugDir != "" </span><span class="cov0" title="0">{
+                prefix = filepath.Join(debugDir, prefix)
+        }</span>
+        <span class="cov0" title="0">var wg sync.WaitGroup
         wg.Add(2)
         go func() </span><span class="cov0" title="0">{
                 defer wg.Done()
@@ -14929,9 +14933,7 @@ import (
         "io"
         "strings"
 
-        construct "github.com/klothoplatform/klotho/pkg/construct2"
         "github.com/klothoplatform/klotho/pkg/dot"
-        knowledgebase "github.com/klothoplatform/klotho/pkg/knowledge_base2"
 )
 
 const (
@@ -14944,14 +14946,21 @@ const (
 func keyAttributes(eval *Evaluator, key Key) map[string]string <span class="cov0" title="0">{
         attribs := make(map[string]string)
         var style []string
-        if !key.Ref.Resource.IsZero() </span><span class="cov0" title="0">{
+        switch key.keyType() </span>{
+        case keyTypeProperty:<span class="cov0" title="0">
                 attribs["label"] = fmt.Sprintf(`%s\n#%s`, key.Ref.Resource, key.Ref.Property)
-                attribs["shape"] = "box"
-        }</span> else<span class="cov0" title="0"> if key.GraphState != "" </span><span class="cov0" title="0">{
+                attribs["shape"] = "box"</span>
+
+        case keyTypeEdge:<span class="cov0" title="0">
+                attribs["label"] = fmt.Sprintf(`%s\n→ %s`, key.Edge.Source, key.Edge.Target)
+                attribs["shape"] = "parallelogram"</span>
+
+        case keyTypeGraphState:<span class="cov0" title="0">
                 attribs["label"] = string(key.GraphState)
                 attribs["shape"] = "box"
-                style = append(style, "dashed")
-        }</span> else<span class="cov0" title="0"> if key.PathSatisfication != (knowledgebase.EdgePathSatisfaction{}) </span><span class="cov0" title="0">{
+                style = append(style, "dashed")</span>
+
+        case keyTypePathExpand:<span class="cov0" title="0">
                 attribs["label"] = fmt.Sprintf(`%s\n→ %s`, key.Edge.Source, key.Edge.Target)
                 var extra []string
                 if key.PathSatisfication.Classification != "" </span><span class="cov0" title="0">{
@@ -14969,16 +14978,10 @@ func keyAttributes(eval *Evaluator, key Key) map[string]string <span class="cov0
 
                 <span class="cov0" title="0">attribs["shape"] = "parallelogram"
                 style = append(style, "dashed")</span>
-        } else<span class="cov0" title="0"> if key.Edge != (construct.SimpleEdge{}) </span><span class="cov0" title="0">{
-                attribs["label"] = fmt.Sprintf(`%s\n→ %s`, key.Edge.Source, key.Edge.Target)
-                attribs["shape"] = "parallelogram"
-        }</span> else<span class="cov0" title="0"> if key.Internal != "" </span><span class="cov0" title="0">{
-                attribs["label"] = fmt.Sprintf(`|%s|`, key.Internal)
-                attribs["shape"] = "polygon"
-        }</span> else<span class="cov0" title="0"> {
+        default:<span class="cov0" title="0">
                 attribs["label"] = fmt.Sprintf(`%s\n(UNKOWN)`, key)
-                attribs["color"] = "#fc8803"
-        }</span>
+                attribs["color"] = "#fc8803"</span>
+        }
         <span class="cov0" title="0">if eval.errored.Contains(key) </span><span class="cov0" title="0">{
                 style = append(style, "filled")
                 attribs["fillcolor"] = errorColour
@@ -15417,7 +15420,6 @@ type (
                 Edge              construct.SimpleEdge
                 GraphState        graphStateRepr
                 PathSatisfication knowledgebase.EdgePathSatisfaction
-                Internal          string
         }
 
         Vertex interface {
@@ -15438,6 +15440,9 @@ type (
                 // edges is map[source]targets
                 edges map[Key]set.Set[Key]
         }
+
+        // keyType makes it easy to switch on, and by being an int makes sorting of keys easier
+        keyType int
 )
 
 const (
@@ -15454,6 +15459,13 @@ const (
         NotReadyMax
 )
 
+const (
+        keyTypeProperty keyType = iota
+        keyTypeEdge
+        keyTypeGraphState
+        keyTypePathExpand
+)
+
 func NewEvaluator(ctx solution_context.SolutionContext) *Evaluator <span class="cov0" title="0">{
         return &amp;Evaluator{
                 Solution:    ctx,
@@ -15463,14 +15475,36 @@ func NewEvaluator(ctx solution_context.SolutionContext) *Evaluator <span class="
         }
 }</span>
 
-func (key Key) String() string <span class="cov0" title="0">{
+func (key Key) keyType() keyType <span class="cov0" title="0">{
         if !key.Ref.Resource.IsZero() </span><span class="cov0" title="0">{
-                return key.Ref.String()
+                return keyTypeProperty
         }</span>
         <span class="cov0" title="0">if key.GraphState != "" </span><span class="cov0" title="0">{
-                return string(key.GraphState)
+                return keyTypeGraphState
         }</span>
         <span class="cov0" title="0">if key.PathSatisfication != (knowledgebase.EdgePathSatisfaction{}) </span><span class="cov0" title="0">{
+                return keyTypePathExpand
+        }</span>
+        // make sure edge is last because PathExpand also has an edge
+        <span class="cov0" title="0">if key.Edge != (construct.SimpleEdge{}) </span><span class="cov0" title="0">{
+                return keyTypeEdge
+        }</span>
+        <span class="cov0" title="0">return -1</span>
+}
+
+func (key Key) String() string <span class="cov0" title="0">{
+        kt := key.keyType()
+        switch kt </span>{
+        case keyTypeProperty:<span class="cov0" title="0">
+                return key.Ref.String()</span>
+
+        case keyTypeEdge:<span class="cov0" title="0">
+                return key.Edge.String()</span>
+
+        case keyTypeGraphState:<span class="cov0" title="0">
+                return string(key.GraphState)</span>
+
+        case keyTypePathExpand:<span class="cov0" title="0">
                 args := []string{
                         key.Edge.String(),
                 }
@@ -15485,51 +15519,33 @@ func (key Key) String() string <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return fmt.Sprintf("Expand(%s)", strings.Join(args, ", "))</span>
         }
-        <span class="cov0" title="0">if key.Edge != (construct.SimpleEdge{}) </span><span class="cov0" title="0">{
-                return key.Edge.String()
-        }</span>
-        <span class="cov0" title="0">if key.Internal != "" </span><span class="cov0" title="0">{
-                return fmt.Sprintf("|%s|", key.Internal)
-        }</span>
         <span class="cov0" title="0">return "&lt;empty&gt;"</span>
 }
 
 func (key Key) Less(other Key) bool <span class="cov0" title="0">{
-        if !key.Ref.Resource.IsZero() </span><span class="cov0" title="0">{
-                if other.Ref.Resource.IsZero() </span><span class="cov0" title="0">{
-                        return true
-                }</span>
-                <span class="cov0" title="0">if key.Ref.Resource != other.Ref.Resource </span><span class="cov0" title="0">{
+        myKT := key.keyType()
+        otherKT := other.keyType()
+        if myKT != otherKT </span><span class="cov0" title="0">{
+                return myKT &lt; otherKT
+        }</span>
+        <span class="cov0" title="0">switch myKT </span>{
+        case keyTypeProperty:<span class="cov0" title="0">
+                if key.Ref.Resource != other.Ref.Resource </span><span class="cov0" title="0">{
                         return construct.ResourceIdLess(key.Ref.Resource, other.Ref.Resource)
                 }</span>
                 <span class="cov0" title="0">return key.Ref.Property &lt; other.Ref.Property</span>
-        }
-        <span class="cov0" title="0">if key.GraphState != "" </span><span class="cov0" title="0">{
-                if other.GraphState == "" </span><span class="cov0" title="0">{
-                        return true
-                }</span>
-                <span class="cov0" title="0">return key.GraphState &lt; other.GraphState</span>
-        }
-        // if key.PathSatisfication.valid {
-        //         if !other.PathSatisfication.valid {
-        //                 return true
-        //         }
-        //         if key.PathSatisfication.Classification != other.PathSatisfication.Classification {
-        //                 return key.PathSatisfication.Classification &lt; other.PathSatisfication.Classification
-        //         }
-        //         return key.Edge.Less(other.Edge)
-        // }
-        <span class="cov0" title="0">if key.Edge != (construct.SimpleEdge{}) </span><span class="cov0" title="0">{
-                if other.Edge == (construct.SimpleEdge{}) </span><span class="cov0" title="0">{
-                        return true
+
+        case keyTypeEdge:<span class="cov0" title="0">
+                return key.Edge.Less(other.Edge)</span>
+
+        case keyTypeGraphState:<span class="cov0" title="0">
+                return key.GraphState &lt; other.GraphState</span>
+
+        case keyTypePathExpand:<span class="cov0" title="0">
+                if key.PathSatisfication.Classification != other.PathSatisfication.Classification </span><span class="cov0" title="0">{
+                        return key.PathSatisfication.Classification &lt; other.PathSatisfication.Classification
                 }</span>
                 <span class="cov0" title="0">return key.Edge.Less(other.Edge)</span>
-        }
-        <span class="cov0" title="0">if key.Internal != "" </span><span class="cov0" title="0">{
-                if other.Internal == "" </span><span class="cov0" title="0">{
-                        return true
-                }</span>
-                <span class="cov0" title="0">return key.Internal &lt; other.Internal</span>
         }
         // Empty key, put that last, though it should never happen
         <span class="cov0" title="0">return false</span>
@@ -17358,8 +17374,26 @@ func (action *operationalResourceAction) createUniqueResources(resource *constru
 func (action *operationalResourceAction) useAvailableResources(resource *construct.Resource) error <span class="cov7" title="4">{
         configCtx := solution_context.DynamicCtx(action.ruleCtx.Solution)
         availableResources := make(set.Set[*construct.Resource])
+
+        var err error
+        var directDeps, oppositeDeps map[construct.ResourceId]map[construct.ResourceId]construct.Edge
+        if action.Step.Direction == knowledgebase.DirectionDownstream </span><span class="cov7" title="4">{
+                var perr error
+                directDeps, err = action.ruleCtx.Solution.DataflowGraph().AdjacencyMap()
+                oppositeDeps, perr = action.ruleCtx.Solution.DataflowGraph().PredecessorMap()
+                err = errors.Join(err, perr)
+        }</span> else<span class="cov0" title="0"> {
+                var perr error
+                directDeps, err = action.ruleCtx.Solution.DataflowGraph().PredecessorMap()
+                oppositeDeps, perr = action.ruleCtx.Solution.DataflowGraph().AdjacencyMap()
+                err = errors.Join(err, perr)
+        }</span>
+        <span class="cov7" title="4">if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
         // Next we will loop through and try to use available resources if the unique flag is not set
-        for _, resourceSelector := range action.Step.Resources </span><span class="cov8" title="5">{
+        <span class="cov7" title="4">for _, resourceSelector := range action.Step.Resources </span><span class="cov8" title="5">{
                 ids, err := resourceSelector.ExtractResourceIds(configCtx, action.ruleCtx.Data)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
@@ -17431,11 +17465,70 @@ func (action *operationalResourceAction) useAvailableResources(resource *constru
                                 } else<span class="cov4" title="2"> if err != nil </span><span class="cov0" title="0">{
                                         return fmt.Errorf("error checking %s satisfies namespace: %w", resId, err)
                                 }</span>
-                                <span class="cov4" title="2">availableResources.Add(res)</span>
+
+                                <span class="cov4" title="2">var edge construct.SimpleEdge
+                                if action.Step.Direction == knowledgebase.DirectionDownstream </span><span class="cov4" title="2">{
+                                        edge = construct.SimpleEdge{Source: resource.ID, Target: res.ID}
+                                }</span> else<span class="cov0" title="0"> {
+                                        edge = construct.SimpleEdge{Source: res.ID, Target: resource.ID}
+                                }</span>
+                                // Check to see if the edge already exists, if it does, then we should be able to reuse the resource
+                                <span class="cov4" title="2">_, err = action.ruleCtx.Solution.RawView().Edge(edge.Source, edge.Target)
+                                if err == nil </span><span class="cov0" title="0">{
+                                        availableResources.Add(res)
+                                        continue</span>
+                                } else<span class="cov4" title="2"> if !errors.Is(err, graph.ErrEdgeNotFound) </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
+                                <span class="cov4" title="2">edgeTmpl := action.ruleCtx.Solution.KnowledgeBase().GetEdgeTemplate(edge.Source, edge.Target)
+                                if edgeTmpl == nil </span><span class="cov0" title="0">{
+                                        continue</span>
+                                }
+                                <span class="cov4" title="2">if edgeTmpl.Unique == (knowledgebase.Unique{}) </span><span class="cov4" title="2">{
+                                        // many-to-many is okay
+                                        availableResources.Add(res)
+                                        continue</span>
+                                }
+                                <span class="cov0" title="0">switch action.Step.Direction </span>{
+                                case knowledgebase.DirectionDownstream:<span class="cov0" title="0">
+                                        if !edgeTmpl.Unique.Target </span><span class="cov0" title="0">{
+                                                // one-to-many is okay
+                                                availableResources.Add(res)
+                                                continue</span>
+                                        }
+
+                                case knowledgebase.DirectionUpstream:<span class="cov0" title="0">
+                                        if !edgeTmpl.Unique.Source </span><span class="cov0" title="0">{
+                                                // many-to-one are okay
+                                                availableResources.Add(res)
+                                                continue</span>
+                                        }
+                                }
+
+                                // is unique, check to see if we already have one
+                                // this works for both up/downstream because `directDeps` is the correct direction
+                                <span class="cov0" title="0">hasType := false
+                                for d := range directDeps[resource.ID] </span><span class="cov0" title="0">{
+                                        if d.QualifiedTypeName() == res.ID.QualifiedTypeName() </span><span class="cov0" title="0">{
+                                                hasType = true
+                                                break</span>
+                                        }
+                                }
+                                <span class="cov0" title="0">if !hasType </span><span class="cov0" title="0">{
+                                        for d := range oppositeDeps[res.ID] </span><span class="cov0" title="0">{
+                                                if d.QualifiedTypeName() == resource.ID.QualifiedTypeName() </span><span class="cov0" title="0">{
+                                                        hasType = true
+                                                        break</span>
+                                                }
+                                        }
+                                }
+                                <span class="cov0" title="0">if !hasType </span><span class="cov0" title="0">{
+                                        availableResources.Add(res)
+                                }</span>
                         }
                 }
         }
-        <span class="cov7" title="4">err := action.placeResources(resource, availableResources)
+        <span class="cov7" title="4">err = action.placeResources(resource, availableResources)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error during operational resource action while placing resources: %w", err)
         }</span>
@@ -18706,56 +18799,56 @@ type (
         }
 )
 
-func NewSolutionContext(kb knowledgebase.TemplateKB) *solutionContext <span class="cov0" title="0">{
+func NewSolutionContext(kb knowledgebase.TemplateKB) *solutionContext <span class="cov1" title="3">{
         ctx := &amp;solutionContext{
                 KB: kb,
                 Dataflow: graph_addons.LoggingGraph[construct.ResourceId, *construct.Resource]{
                         Log:   zap.L().With(zap.String("graph", "dataflow")).Sugar(),
                         Graph: construct.NewGraph(),
-                        Hash:  func(r *construct.Resource) construct.ResourceId </span><span class="cov0" title="0">{ return r.ID }</span>,
+                        Hash:  func(r *construct.Resource) construct.ResourceId </span><span class="cov4" title="51">{ return r.ID }</span>,
                 },
                 Deployment:      construct.NewAcyclicGraph(),
                 decisions:       &amp;solution_context.MemoryRecord{},
                 mappedResources: make(map[construct.ResourceId]construct.ResourceId),
         }
-        <span class="cov0" title="0">ctx.propertyEval = property_eval.NewEvaluator(ctx)
+        <span class="cov1" title="3">ctx.propertyEval = property_eval.NewEvaluator(ctx)
         return ctx</span>
 }
 
-func (s solutionContext) Solve() error <span class="cov0" title="0">{
+func (s solutionContext) Solve() error <span class="cov1" title="3">{
         return s.propertyEval.Evaluate()
 }</span>
 
-func (s solutionContext) With(key string, value any) solution_context.SolutionContext <span class="cov0" title="0">{
+func (s solutionContext) With(key string, value any) solution_context.SolutionContext <span class="cov6" title="595">{
         s.stack = append(s.stack, solution_context.KV{Key: key, Value: value})
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov0" title="0">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov8" title="6386">{
         return solution_context.NewRawView(ctx)
 }</span>
 
-func (ctx solutionContext) OperationalView() solution_context.OperationalView <span class="cov0" title="0">{
+func (ctx solutionContext) OperationalView() solution_context.OperationalView <span class="cov5" title="190">{
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov0" title="0">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov5" title="168">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov0" title="0">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="21004">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov0" title="0">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="20960">{
         return ctx.KB
 }</span>
 
-func (ctx solutionContext) Constraints() *constraints.Constraints <span class="cov0" title="0">{
+func (ctx solutionContext) Constraints() *constraints.Constraints <span class="cov6" title="283">{
         return ctx.constraints
 }</span>
 
-func (ctx solutionContext) LoadGraph(graph construct.Graph) error <span class="cov0" title="0">{
+func (ctx solutionContext) LoadGraph(graph construct.Graph) error <span class="cov1" title="3">{
         // Since often the input `graph` is loaded from a yaml file, we need to transform all the property values
         // to make sure they are of the correct type (eg, a string to ResourceId).
         err := knowledgebase.TransformAllPropertyValues(knowledgebase.DynamicValueContext{
@@ -18765,11 +18858,11 @@ func (ctx solutionContext) LoadGraph(graph construct.Graph) error <span class="c
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">op := ctx.OperationalView()
+        <span class="cov1" title="3">op := ctx.OperationalView()
         if err := op.AddVerticesFrom(graph); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">return op.AddEdgesFrom(graph)</span>
+        <span class="cov1" title="3">return op.AddEdgesFrom(graph)</span>
 }
 
 func (c solutionContext) GetDecisions() solution_context.DecisionRecords <span class="cov0" title="0">{
@@ -18777,7 +18870,7 @@ func (c solutionContext) GetDecisions() solution_context.DecisionRecords <span c
 }</span>
 
 // RecordDecision snapshots the current stack and records the decision
-func (c solutionContext) RecordDecision(d solution_context.SolveDecision) <span class="cov0" title="0">{
+func (c solutionContext) RecordDecision(d solution_context.SolveDecision) <span class="cov6" title="284">{
         c.decisions.AddRecord(c.stack, d)
 }</span>
 
@@ -18813,48 +18906,48 @@ func (view MakeOperationalView) Traits() *graph.Traits <span class="cov0" title=
         return view.Dataflow.Traits()
 }</span>
 
-func (view MakeOperationalView) AddVertex(value *construct.Resource, options ...func(*graph.VertexProperties)) error <span class="cov0" title="0">{
+func (view MakeOperationalView) AddVertex(value *construct.Resource, options ...func(*graph.VertexProperties)) error <span class="cov6" title="30">{
         err := view.raw().AddVertex(value, options...)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">return view.MakeResourcesOperational([]*construct.Resource{value})</span>
+        <span class="cov6" title="30">return view.MakeResourcesOperational([]*construct.Resource{value})</span>
 }
 
-func (view MakeOperationalView) AddVerticesFrom(g construct.Graph) error <span class="cov0" title="0">{
+func (view MakeOperationalView) AddVerticesFrom(g construct.Graph) error <span class="cov2" title="3">{
         ordered, err := construct.ReverseTopologicalSort(g)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">raw := view.raw()
+        <span class="cov2" title="3">raw := view.raw()
         var errs error
         var resources []*construct.Resource
 
-        add := func(id construct.ResourceId) </span><span class="cov0" title="0">{
+        add := func(id construct.ResourceId) </span><span class="cov4" title="13">{
                 res, err := g.Vertex(id)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, err)
                         return
                 }</span>
-                <span class="cov0" title="0">errs = errors.Join(errs, raw.AddVertex(res))
+                <span class="cov4" title="13">errs = errors.Join(errs, raw.AddVertex(res))
                 resources = append(resources, res)</span>
         }
 
-        <span class="cov0" title="0">for _, rid := range ordered </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">for _, rid := range ordered </span><span class="cov4" title="13">{
                 add(rid)
         }</span>
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">if errs != nil </span><span class="cov0" title="0">{
                 return errs
         }</span>
-        <span class="cov0" title="0">return view.MakeResourcesOperational(resources)</span>
+        <span class="cov2" title="3">return view.MakeResourcesOperational(resources)</span>
 }
 
-func (view MakeOperationalView) raw() solution_context.RawAccessView <span class="cov0" title="0">{
+func (view MakeOperationalView) raw() solution_context.RawAccessView <span class="cov10" title="323">{
         return solution_context.NewRawView(solutionContext(view))
 }</span>
 
-func (view MakeOperationalView) MakeResourcesOperational(resources []*construct.Resource) error <span class="cov0" title="0">{
+func (view MakeOperationalView) MakeResourcesOperational(resources []*construct.Resource) error <span class="cov6" title="33">{
         return view.propertyEval.AddResources(resources...)
 }</span>
 
@@ -18862,7 +18955,7 @@ func (view MakeOperationalView) UpdateResourceID(oldId, newId construct.Resource
         return view.propertyEval.UpdateId(oldId, newId)
 }</span>
 
-func (view MakeOperationalView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov0" title="0">{
+func (view MakeOperationalView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="229">{
         return view.raw().Vertex(hash)
 }</span>
 
@@ -18877,48 +18970,48 @@ func (view MakeOperationalView) RemoveVertex(hash construct.ResourceId) error <s
         )
 }</span>
 
-func (view MakeOperationalView) AddEdge(source, target construct.ResourceId, options ...func(*graph.EdgeProperties)) (err error) <span class="cov0" title="0">{
+func (view MakeOperationalView) AddEdge(source, target construct.ResourceId, options ...func(*graph.EdgeProperties)) (err error) <span class="cov7" title="67">{
         var dep construct.ResourceEdge
         var errs error
         dep.Source, err = view.Vertex(source)
         if err != nil </span><span class="cov0" title="0">{
                 errs = errors.Join(errs, fmt.Errorf("no source found: %w", err))
         }</span>
-        <span class="cov0" title="0">dep.Target, err = view.Vertex(target)
+        <span class="cov7" title="67">dep.Target, err = view.Vertex(target)
         if err != nil </span><span class="cov0" title="0">{
                 errs = errors.Join(errs, fmt.Errorf("no target found: %w", err))
         }</span>
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov7" title="67">if errs != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("cannot add edge %s -&gt; %s: %w", source, target, errs)
         }</span>
         // Only add to view if there is an edge template, otherwise theres the potential to cause circular dependencies since path
         // solving will not have been run on the edge yet for intermediate resource
-        <span class="cov0" title="0">if view.KB.GetEdgeTemplate(source, target) != nil </span><span class="cov0" title="0">{
+        <span class="cov7" title="67">if view.KB.GetEdgeTemplate(source, target) != nil </span><span class="cov7" title="61">{
                 err = view.raw().AddEdge(source, target)
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("cannot add edge %s -&gt; %s: %w", source, target, err)
                 }</span>
         }
-        <span class="cov0" title="0">return view.propertyEval.AddEdges(graph.Edge[construct.ResourceId]{Source: source, Target: target})</span>
+        <span class="cov7" title="67">return view.propertyEval.AddEdges(graph.Edge[construct.ResourceId]{Source: source, Target: target})</span>
 }
 
 func (view MakeOperationalView) MakeEdgesOperational(edges []construct.Edge) error <span class="cov0" title="0">{
         return view.propertyEval.AddEdges(edges...)
 }</span>
 
-func (view MakeOperationalView) AddEdgesFrom(g construct.Graph) error <span class="cov0" title="0">{
+func (view MakeOperationalView) AddEdgesFrom(g construct.Graph) error <span class="cov2" title="3">{
         edges, err := g.Edges()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">var errs error
-        for _, edge := range edges </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">var errs error
+        for _, edge := range edges </span><span class="cov5" title="19">{
                 errs = errors.Join(errs, view.AddEdge(edge.Source, edge.Target))
         }</span>
-        <span class="cov0" title="0">return errs</span>
+        <span class="cov2" title="3">return errs</span>
 }
 
-func (view MakeOperationalView) Edge(source, target construct.ResourceId) (construct.ResourceEdge, error) <span class="cov0" title="0">{
+func (view MakeOperationalView) Edge(source, target construct.ResourceId) (construct.ResourceEdge, error) <span class="cov5" title="14">{
         return view.Dataflow.Edge(source, target)
 }</span>
 
@@ -19006,7 +19099,7 @@ type Topology struct {
         Edges map[construct.SimpleEdge]construct.Path
 }
 
-func (e *Engine) VisualizeViews(ctx solution_context.SolutionContext) ([]klotho_io.File, error) <span class="cov0" title="0">{
+func (e *Engine) VisualizeViews(ctx solution_context.SolutionContext) ([]klotho_io.File, error) <span class="cov2" title="3">{
         iac_topo := &amp;visualizer.File{
                 FilenamePrefix: "iac-",
                 Provider:       "aws",
@@ -19021,20 +19114,20 @@ func (e *Engine) VisualizeViews(ctx solution_context.SolutionContext) ([]klotho_
         return []klotho_io.File{iac_topo, dataflow_topo}, err
 }</span>
 
-func (e *Engine) GetResourceVizTag(view string, resource construct.ResourceId) Tag <span class="cov0" title="0">{
+func (e *Engine) GetResourceVizTag(view string, resource construct.ResourceId) Tag <span class="cov8" title="133">{
         template, err := e.Kb.GetResourceTemplate(resource)
 
         if template == nil || err != nil </span><span class="cov0" title="0">{
                 return NoRenderTag
         }</span>
-        <span class="cov0" title="0">tag, found := template.Views[view]
-        if !found </span><span class="cov0" title="0">{
+        <span class="cov8" title="133">tag, found := template.Views[view]
+        if !found </span><span class="cov5" title="12">{
                 return NoRenderTag
         }</span>
-        <span class="cov0" title="0">return Tag(tag)</span>
+        <span class="cov8" title="121">return Tag(tag)</span>
 }
 
-func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (construct.Graph, error) <span class="cov0" title="0">{
+func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (construct.Graph, error) <span class="cov2" title="3">{
         topo := Topology{
                 Nodes: make(map[string]*TopologyNode),
                 Edges: make(map[construct.SimpleEdge]construct.Path),
@@ -19046,8 +19139,8 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov0" title="0">var errs error
-        for _, src := range resources </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">var errs error
+        for _, src := range resources </span><span class="cov7" title="43">{
                 node := &amp;TopologyNode{
                         Resource: src,
                         Children: make(set.Set[construct.ResourceId]),
@@ -19056,16 +19149,16 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
 
                 tag := e.GetResourceVizTag(string(DataflowView), src)
                 switch tag </span>{
-                case ParentIconTag, BigIconTag:<span class="cov0" title="0">
+                case ParentIconTag, BigIconTag:<span class="cov4" title="10">
                         topo.Nodes[src.String()] = node</span>
-                case SmallIconTag, NoRenderTag:<span class="cov0" title="0">
+                case SmallIconTag, NoRenderTag:<span class="cov6" title="33">
                         continue</span>
                 default:<span class="cov0" title="0">
                         errs = errors.Join(errs, fmt.Errorf("unknown tag %s, for resource %s", tag, src))
                         continue</span>
                 }
 
-                <span class="cov0" title="0">deps, err := construct.DownstreamDependencies(
+                <span class="cov4" title="10">deps, err := construct.DownstreamDependencies(
                         df,
                         src,
                         knowledgebase.DependenciesSkipEdgeLayer(df, e.Kb, src, knowledgebase.FirstFunctionalLayer),
@@ -19074,17 +19167,17 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov0" title="0">zap.S().Debugf("%s paths: %d", src, len(deps.Paths))
-                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov0" title="0">{
+                <span class="cov4" title="10">zap.S().Debugf("%s paths: %d", src, len(deps.Paths))
+                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov9" title="200">{
                         return len(deps.Paths[i]) &lt; len(deps.Paths[j])
                 }</span>)
-                <span class="cov0" title="0">seenSmall := make(set.Set[construct.ResourceId])
-                for _, path := range deps.Paths </span><span class="cov0" title="0">{
+                <span class="cov4" title="10">seenSmall := make(set.Set[construct.ResourceId])
+                for _, path := range deps.Paths </span><span class="cov8" title="85">{
                         dst := path[len(path)-1]
-                        if dst == src </span><span class="cov0" title="0">{
+                        if dst == src </span><span class="cov4" title="10">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">dstTag := e.GetResourceVizTag(string(DataflowView), dst)
+                        <span class="cov7" title="75">dstTag := e.GetResourceVizTag(string(DataflowView), dst)
                         switch dstTag </span>{
                         case ParentIconTag:<span class="cov0" title="0">
                                 if node.Parent.IsZero() </span><span class="cov0" title="0">{
@@ -19106,22 +19199,22 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                                                 errs = errors.Join(errs, createEdgeIfPath(topo, ctx, src, dst, path))
                                         }</span>
                                 }
-                        case BigIconTag:<span class="cov0" title="0">
+                        case BigIconTag:<span class="cov4" title="9">
                                 errs = errors.Join(errs, createEdgeIfPath(topo, ctx, src, dst, path))</span>
-                        case SmallIconTag:<span class="cov0" title="0">
+                        case SmallIconTag:<span class="cov7" title="57">
                                 if seenSmall.Contains(dst) </span><span class="cov0" title="0">{
                                         continue</span>
                                 }
-                                <span class="cov0" title="0">seenSmall.Add(dst)
+                                <span class="cov7" title="57">seenSmall.Add(dst)
                                 isSideEffect, err := knowledgebase.IsOperationalResourceSideEffect(df, ctx.KnowledgeBase(), src, dst)
                                 if err != nil </span><span class="cov0" title="0">{
                                         errs = errors.Join(errs, err)
                                         continue</span>
                                 }
-                                <span class="cov0" title="0">if isSideEffect </span><span class="cov0" title="0">{
+                                <span class="cov7" title="57">if isSideEffect </span><span class="cov5" title="12">{
                                         node.Children.Add(dst)
                                 }</span>
-                        case NoRenderTag:<span class="cov0" title="0">
+                        case NoRenderTag:<span class="cov4" title="9">
                                 continue</span>
                         default:<span class="cov0" title="0">
                                 errs = errors.Join(errs, fmt.Errorf("unknown tag %s, for resource %s", dstTag, dst))</span>
@@ -19129,190 +19222,190 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                 }
 
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">if errs != nil </span><span class="cov0" title="0">{
                 return nil, errs
         }</span>
 
-        <span class="cov0" title="0">for _, node := range topo.Nodes </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">for _, node := range topo.Nodes </span><span class="cov4" title="10">{
                 childrenIds := make([]string, len(node.Children))
                 children := node.Children.ToSlice()
-                sort.Slice(children, func(i, j int) bool </span><span class="cov0" title="0">{
+                sort.Slice(children, func(i, j int) bool </span><span class="cov4" title="8">{
                         return construct.ResourceIdLess(children[i], children[j])
                 }</span>)
-                <span class="cov0" title="0">for i, child := range children </span><span class="cov0" title="0">{
+                <span class="cov4" title="10">for i, child := range children </span><span class="cov5" title="12">{
                         childrenIds[i] = child.String()
                 }</span>
-                <span class="cov0" title="0">properties := map[string]string{}
-                if len(node.Children) &gt; 0 </span><span class="cov0" title="0">{
+                <span class="cov4" title="10">properties := map[string]string{}
+                if len(node.Children) &gt; 0 </span><span class="cov3" title="4">{
                         properties[string(visualizer.ChildrenKey)] = strings.Join(childrenIds, ",")
                 }</span>
-                <span class="cov0" title="0">if !node.Parent.IsZero() </span><span class="cov0" title="0">{
+                <span class="cov4" title="10">if !node.Parent.IsZero() </span><span class="cov2" title="3">{
                         properties[string(visualizer.ParentKey)] = node.Parent.String()
                 }</span>
-                <span class="cov0" title="0">res, err := df.Vertex(node.Resource)
+                <span class="cov4" title="10">res, err := df.Vertex(node.Resource)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov0" title="0">errs = errors.Join(errs, viewDag.AddVertex(res, graph.VertexAttributes(properties)))</span>
+                <span class="cov4" title="10">errs = errors.Join(errs, viewDag.AddVertex(res, graph.VertexAttributes(properties)))</span>
 
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">if errs != nil </span><span class="cov0" title="0">{
                 return nil, errs
         }</span>
 
         // Remove edges between children and parents
-        <span class="cov0" title="0">for _, node := range topo.Nodes </span><span class="cov0" title="0">{
-                if !node.Parent.IsZero() </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">for _, node := range topo.Nodes </span><span class="cov4" title="10">{
+                if !node.Parent.IsZero() </span><span class="cov2" title="3">{
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Resource, Target: node.Parent})
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Parent, Target: node.Resource})
                 }</span>
-                <span class="cov0" title="0">for edge := range topo.Edges </span><span class="cov0" title="0">{
-                        if edge.Source == node.Parent || edge.Target == node.Parent </span><span class="cov0" title="0">{
+                <span class="cov4" title="10">for edge := range topo.Edges </span><span class="cov5" title="20">{
+                        if edge.Source == node.Parent || edge.Target == node.Parent </span><span class="cov1" title="1">{
                                 delete(topo.Edges, edge)
                                 delete(topo.Edges, edge)
                         }</span>
                 }
         }
 
-        <span class="cov0" title="0">for edge, path := range topo.Edges </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">for edge, path := range topo.Edges </span><span class="cov2" title="3">{
                 pathStrings := make([]string, len(path))
-                for i, res := range path </span><span class="cov0" title="0">{
+                for i, res := range path </span><span class="cov2" title="3">{
                         pathStrings[i] = res.String()
                 }</span>
-                <span class="cov0" title="0">data := map[string]interface{}{}
-                if len(path) &gt; 0 </span><span class="cov0" title="0">{
+                <span class="cov2" title="3">data := map[string]interface{}{}
+                if len(path) &gt; 0 </span><span class="cov2" title="3">{
                         data["path"] = strings.Join(pathStrings, ",")
                 }</span>
-                <span class="cov0" title="0">errs = errors.Join(errs, viewDag.AddEdge(edge.Source, edge.Target, graph.EdgeData(data)))</span>
+                <span class="cov2" title="3">errs = errors.Join(errs, viewDag.AddEdge(edge.Source, edge.Target, graph.EdgeData(data)))</span>
         }
 
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov2" title="3">if errs != nil </span><span class="cov0" title="0">{
                 return nil, errs
         }</span>
 
-        <span class="cov0" title="0">return viewDag, nil</span>
+        <span class="cov2" title="3">return viewDag, nil</span>
 }
 
 func createEdgeIfPath(topo Topology,
         ctx solution_context.SolutionContext,
         src, dst construct.ResourceId,
         path construct.Path,
-) error <span class="cov0" title="0">{
+) error <span class="cov4" title="9">{
         hasPath, err := HasPath(topo, ctx, src, dst)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">if hasPath </span><span class="cov0" title="0">{
+        <span class="cov4" title="9">if hasPath </span><span class="cov3" title="6">{
                 edge := construct.SimpleEdge{
                         Source: src,
                         Target: dst,
                 }
                 topo.Edges[edge] = path[1 : len(path)-1]
         }</span>
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov4" title="9">return nil</span>
 }
 
-func (e *Engine) getParentFromNamespace(resource construct.ResourceId, resources []construct.ResourceId) construct.ResourceId <span class="cov0" title="0">{
-        if resource.Namespace != "" </span><span class="cov0" title="0">{
-                for _, potentialParent := range resources </span><span class="cov0" title="0">{
-                        if potentialParent.Name == resource.Namespace &amp;&amp; e.GetResourceVizTag(string(DataflowView), potentialParent) == ParentIconTag </span><span class="cov0" title="0">{
+func (e *Engine) getParentFromNamespace(resource construct.ResourceId, resources []construct.ResourceId) construct.ResourceId <span class="cov7" title="43">{
+        if resource.Namespace != "" </span><span class="cov5" title="15">{
+                for _, potentialParent := range resources </span><span class="cov10" title="265">{
+                        if potentialParent.Name == resource.Namespace &amp;&amp; e.GetResourceVizTag(string(DataflowView), potentialParent) == ParentIconTag </span><span class="cov5" title="15">{
                                 return potentialParent
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return construct.ResourceId{}</span>
+        <span class="cov6" title="28">return construct.ResourceId{}</span>
 }
 
 func HasParent(topo Topology, sol solution_context.SolutionContext, source, target construct.ResourceId) (bool, error) <span class="cov0" title="0">{
         return checkPaths(topo, sol, source, target)
 }</span>
 
-func HasPath(topo Topology, sol solution_context.SolutionContext, source, target construct.ResourceId) (bool, error) <span class="cov0" title="0">{
+func HasPath(topo Topology, sol solution_context.SolutionContext, source, target construct.ResourceId) (bool, error) <span class="cov4" title="9">{
         srcTemplate, err := sol.KnowledgeBase().GetResourceTemplate(source)
         if err != nil || srcTemplate == nil </span><span class="cov0" title="0">{
                 return false, fmt.Errorf("has path could not find source resource %s: %w", source, err)
         }</span>
-        <span class="cov0" title="0">targetTemplate, err := sol.KnowledgeBase().GetResourceTemplate(target)
+        <span class="cov4" title="9">targetTemplate, err := sol.KnowledgeBase().GetResourceTemplate(target)
         if err != nil || targetTemplate == nil </span><span class="cov0" title="0">{
                 return false, fmt.Errorf("has path could not find target resource %s: %w", target, err)
         }</span>
-        <span class="cov0" title="0">if len(targetTemplate.PathSatisfaction.AsTarget) == 0 || len(srcTemplate.PathSatisfaction.AsSource) == 0 </span><span class="cov0" title="0">{
+        <span class="cov4" title="9">if len(targetTemplate.PathSatisfaction.AsTarget) == 0 || len(srcTemplate.PathSatisfaction.AsSource) == 0 </span><span class="cov0" title="0">{
                 return false, nil
         }</span>
-        <span class="cov0" title="0">sourceRes, err := sol.RawView().Vertex(source)
+        <span class="cov4" title="9">sourceRes, err := sol.RawView().Vertex(source)
         if err != nil </span><span class="cov0" title="0">{
                 return false, fmt.Errorf("has path could not find source resource %s: %w", source, err)
         }</span>
-        <span class="cov0" title="0">targetRes, err := sol.RawView().Vertex(target)
+        <span class="cov4" title="9">targetRes, err := sol.RawView().Vertex(target)
         if err != nil </span><span class="cov0" title="0">{
                 return false, fmt.Errorf("has path could not find target resource %s: %w", target, err)
         }</span>
 
-        <span class="cov0" title="0">consumed, err := knowledgebase.HasConsumedFromResource(sourceRes, targetRes,
+        <span class="cov4" title="9">consumed, err := knowledgebase.HasConsumedFromResource(sourceRes, targetRes,
                 solution_context.DynamicCtx(sol))
         if err != nil </span><span class="cov0" title="0">{
                 return false, err
         }</span>
-        <span class="cov0" title="0">if !consumed </span><span class="cov0" title="0">{
+        <span class="cov4" title="9">if !consumed </span><span class="cov0" title="0">{
                 return false, nil
         }</span>
-        <span class="cov0" title="0">return checkPaths(topo, sol, source, target)</span>
+        <span class="cov4" title="9">return checkPaths(topo, sol, source, target)</span>
 
 }
 
-func checkPaths(topo Topology, sol solution_context.SolutionContext, source, target construct.ResourceId) (bool, error) <span class="cov0" title="0">{
+func checkPaths(topo Topology, sol solution_context.SolutionContext, source, target construct.ResourceId) (bool, error) <span class="cov4" title="9">{
         var errs error
         pathsCache := map[construct.SimpleEdge][][]construct.ResourceId{}
         pathSatisfactions, err := sol.KnowledgeBase().GetPathSatisfactionsFromEdge(source, target)
         if err != nil </span><span class="cov0" title="0">{
                 return false, err
         }</span>
-        <span class="cov0" title="0">sourceRes, err := sol.RawView().Vertex(source)
+        <span class="cov4" title="9">sourceRes, err := sol.RawView().Vertex(source)
         if err != nil </span><span class="cov0" title="0">{
                 return false, fmt.Errorf("has path could not find source resource %s: %w", source, err)
         }</span>
-        <span class="cov0" title="0">targetRes, err := sol.RawView().Vertex(target)
+        <span class="cov4" title="9">targetRes, err := sol.RawView().Vertex(target)
         if err != nil </span><span class="cov0" title="0">{
                 return false, fmt.Errorf("has path could not find target resource %s: %w", target, err)
         }</span>
-        <span class="cov0" title="0">edge := construct.ResourceEdge{Source: sourceRes, Target: targetRes}
-        for _, satisfaction := range pathSatisfactions </span><span class="cov0" title="0">{
+        <span class="cov4" title="9">edge := construct.ResourceEdge{Source: sourceRes, Target: targetRes}
+        for _, satisfaction := range pathSatisfactions </span><span class="cov5" title="15">{
                 expansions, err := operational_eval.DeterminePathSatisfactionInputs(sol, satisfaction, edge)
                 if err != nil </span><span class="cov0" title="0">{
                         return false, err
                 }</span>
-                <span class="cov0" title="0">for _, expansion := range expansions </span><span class="cov0" title="0">{
+                <span class="cov5" title="15">for _, expansion := range expansions </span><span class="cov5" title="15">{
                         simple := construct.SimpleEdge{Source: expansion.Dep.Source.ID, Target: expansion.Dep.Target.ID}
                         paths, found := pathsCache[simple]
-                        if !found </span><span class="cov0" title="0">{
+                        if !found </span><span class="cov4" title="9">{
                                 var err error
                                 paths, err = graph.AllPathsBetween(sol.RawView(), expansion.Dep.Source.ID, expansion.Dep.Target.ID)
                                 if err != nil </span><span class="cov0" title="0">{
                                         errs = errors.Join(errs, err)
                                         continue</span>
                                 }
-                                <span class="cov0" title="0">pathsCache[simple] = paths</span>
+                                <span class="cov4" title="9">pathsCache[simple] = paths</span>
                         }
-                        <span class="cov0" title="0">if len(paths) == 0 </span><span class="cov0" title="0">{
+                        <span class="cov5" title="15">if len(paths) == 0 </span><span class="cov0" title="0">{
                                 return false, nil
                         }</span>
-                        <span class="cov0" title="0">containedClassification := false
-                        if expansion.Classification != "" </span><span class="cov0" title="0">{
+                        <span class="cov5" title="15">containedClassification := false
+                        if expansion.Classification != "" </span><span class="cov5" title="15">{
                         PATHS:
-                                for _, path := range paths </span><span class="cov0" title="0">{
-                                        for i, res := range path </span><span class="cov0" title="0">{
-                                                if i == 0 </span><span class="cov0" title="0">{
+                                for _, path := range paths </span><span class="cov6" title="29">{
+                                        for i, res := range path </span><span class="cov8" title="97">{
+                                                if i == 0 </span><span class="cov6" title="29">{
                                                         continue</span>
                                                 }
-                                                <span class="cov0" title="0">if et := sol.KnowledgeBase().GetEdgeTemplate(path[i-1], res); et != nil &amp;&amp; et.DirectEdgeOnly </span><span class="cov0" title="0">{
+                                                <span class="cov7" title="68">if et := sol.KnowledgeBase().GetEdgeTemplate(path[i-1], res); et != nil &amp;&amp; et.DirectEdgeOnly </span><span class="cov4" title="9">{
                                                         continue PATHS</span>
                                                 }
-                                                <span class="cov0" title="0">if i &lt; len(path)-1 &amp;&amp; (topo.Nodes[res.String()] != nil &amp;&amp; res != source &amp;&amp; res != target) </span><span class="cov0" title="0">{
+                                                <span class="cov7" title="59">if i &lt; len(path)-1 &amp;&amp; (topo.Nodes[res.String()] != nil &amp;&amp; res != source &amp;&amp; res != target) </span><span class="cov4" title="8">{
                                                         continue PATHS</span>
                                                 }
                                         }
-                                        <span class="cov0" title="0">if path_selection.PathSatisfiesClassification(sol.KnowledgeBase(), path, expansion.Classification) </span><span class="cov0" title="0">{
+                                        <span class="cov5" title="12">if path_selection.PathSatisfiesClassification(sol.KnowledgeBase(), path, expansion.Classification) </span><span class="cov5" title="12">{
                                                 containedClassification = true
                                                 break</span>
                                         }
@@ -19320,12 +19413,12 @@ func checkPaths(topo Topology, sol solution_context.SolutionContext, source, tar
                         } else<span class="cov0" title="0"> {
                                 containedClassification = true
                         }</span>
-                        <span class="cov0" title="0">if !containedClassification </span><span class="cov0" title="0">{
+                        <span class="cov5" title="15">if !containedClassification </span><span class="cov2" title="3">{
                                 return false, nil
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return true, nil</span>
+        <span class="cov3" title="6">return true, nil</span>
 }
 </pre>
 		
@@ -19354,13 +19447,13 @@ type FileFormat struct {
         Graph       construct2.Graph
 }
 
-func (ff FileFormat) MarshalYAML() (interface{}, error) <span class="cov8" title="1">{
+func (ff FileFormat) MarshalYAML() (interface{}, error) <span class="cov1" title="1">{
         constraintsNode := &amp;yaml.Node{}
         err := constraintsNode.Encode(ff.Constraints.ToList())
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov8" title="1">if len(constraintsNode.Content) == 0 </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if len(constraintsNode.Content) == 0 </span><span class="cov0" title="0">{
                 // this makes `constraints: {}` like `constraints:`
                 constraintsNode = &amp;yaml.Node{
                         Kind:  yaml.ScalarNode,
@@ -19369,13 +19462,13 @@ func (ff FileFormat) MarshalYAML() (interface{}, error) <span class="cov8" title
                 }
         }</span>
 
-        <span class="cov8" title="1">graphNode := &amp;yaml.Node{}
+        <span class="cov1" title="1">graphNode := &amp;yaml.Node{}
         err = graphNode.Encode(construct2.YamlGraph{Graph: ff.Graph})
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">root := &amp;yaml.Node{
+        <span class="cov1" title="1">root := &amp;yaml.Node{
                 Kind: yaml.MappingNode,
                 Content: []*yaml.Node{
                         {
@@ -19389,7 +19482,7 @@ func (ff FileFormat) MarshalYAML() (interface{}, error) <span class="cov8" title
         return root, nil</span>
 }
 
-func (ff *FileFormat) UnmarshalYAML(node *yaml.Node) error <span class="cov8" title="1">{
+func (ff *FileFormat) UnmarshalYAML(node *yaml.Node) error <span class="cov10" title="4">{
         var constraints struct {
                 Constraints constraints.ConstraintList `yaml:"constraints"`
         }
@@ -19397,17 +19490,17 @@ func (ff *FileFormat) UnmarshalYAML(node *yaml.Node) error <span class="cov8" ti
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">ff.Constraints, err = constraints.Constraints.ToConstraints()
+        <span class="cov10" title="4">ff.Constraints, err = constraints.Constraints.ToConstraints()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov8" title="1">var graph construct2.YamlGraph
+        <span class="cov10" title="4">var graph construct2.YamlGraph
         err = node.Decode(&amp;graph)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">ff.Graph = graph.Graph
+        <span class="cov10" title="4">ff.Graph = graph.Graph
 
         return nil</span>
 }
@@ -19874,30 +19967,30 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                 <span class="cov6" title="7">file := fileR
 
                 var unprocessedDeps []string
-                for dep := range resolvedDeps </span><span class="cov8" title="12">{
+                for dep := range resolvedDeps </span><span class="cov8" title="14">{
                         unprocessedDeps = append(unprocessedDeps, dep)
                 }</span>
 
                 <span class="cov6" title="7">processedDeps := make(map[string]struct{})
-                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="23">{
+                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="27">{
 
                         dep := unprocessedDeps[0]
                         unprocessedDeps = unprocessedDeps[1:]
                         imports := fileDeps[dep]
 
-                        for importedFilePath := range imports </span><span class="cov8" title="14">{
+                        for importedFilePath := range imports </span><span class="cov8" title="17">{
                                 if unit.Get(importedFilePath) == nil </span><span class="cov0" title="0">{
                                         return nil, fmt.Errorf("file '%s' imported by '%s' not found", importedFilePath, dep)
                                 }</span>
-                                <span class="cov8" title="14">if file.Path() == importedFilePath </span><span class="cov5" title="5">{
+                                <span class="cov8" title="17">if file.Path() == importedFilePath </span><span class="cov5" title="6">{
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="14">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov7" title="11">{
+                                <span class="cov8" title="17">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="13">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
-                        <span class="cov10" title="23">processedDeps[dep] = struct{}{}</span>
+                        <span class="cov10" title="27">processedDeps[dep] = struct{}{}</span>
                 }
         }
         <span class="cov4" title="3">return resolvedDeps, nil</span>
@@ -20346,7 +20439,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111909">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111973">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -20414,7 +20507,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111909">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111973">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -35353,7 +35446,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="115">{
+func (f *PackageFile) Path() string <span class="cov10" title="114">{
         return f.FPath
 }</span>
 
@@ -39113,7 +39206,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="117">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="115">{
         return pf.path
 }</span>
 
@@ -39606,7 +39699,7 @@ var (
 func init() <span class="cov1" title="1">{
         for l := range levelColours </span><span class="cov8" title="7">{
                 ll := len(l.String())
-                if levelWidth &lt; ll </span><span class="cov3" title="2">{
+                if levelWidth &lt; ll </span><span class="cov1" title="1">{
                         levelWidth = ll
                 }</span>
         }
