@@ -245,7 +245,7 @@
 				
 				<option value="file94">github.com/klothoplatform/klotho/pkg/engine2/operational_rule/resource_placer.go (84.3%)</option>
 				
-				<option value="file95">github.com/klothoplatform/klotho/pkg/engine2/reconciler/reconciler.go (0.0%)</option>
+				<option value="file95">github.com/klothoplatform/klotho/pkg/engine2/reconciler/reconciler.go (33.6%)</option>
 				
 				<option value="file96">github.com/klothoplatform/klotho/pkg/engine2/solution_context.go (76.0%)</option>
 				
@@ -18693,6 +18693,14 @@ func RemoveResource(c solution_context.SolutionContext, resource construct.Resou
                 return err
         }</span>
 
+        <span class="cov0" title="0">namespacedResources, err := findAllResourcesInNamespace(c, resource)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">for _, res := range namespacedResources.ToSlice() </span><span class="cov0" title="0">{
+                // Since we are explicitly deleting the namespace resource, we will explicitly delete the resources namespaced to it
+                errs = errors.Join(errs, RemoveResource(c, res, explicit))
+        }</span>
         // try to cleanup, if the resource is removable
         <span class="cov0" title="0">for res := range upstreams.Union(downstreams) </span><span class="cov0" title="0">{
                 errs = errors.Join(errs, RemoveResource(c, res, false))
@@ -18707,26 +18715,20 @@ func canDeleteResource(
         template *knowledgebase.ResourceTemplate,
         upstreamNodes set.Set[construct.ResourceId],
         downstreamNodes set.Set[construct.ResourceId],
-) (bool, error) <span class="cov0" title="0">{
-        if template.GetFunctionality() != knowledgebase.Unknown &amp;&amp; !explicit </span><span class="cov0" title="0">{
+) (bool, error) <span class="cov5" title="3">{
+        if template.GetFunctionality() != knowledgebase.Unknown &amp;&amp; !explicit </span><span class="cov1" title="1">{
                 return false, nil
         }</span>
 
-        <span class="cov0" title="0">log := zap.S().With(zap.String("id", resource.String()))
+        <span class="cov3" title="2">log := zap.S().With(zap.String("id", resource.String()))
         deletionCriteria := template.DeleteContext
 
-        ignoreUpstream, err := ignoreCriteria(ctx, resource, upstreamNodes)
-        if err != nil </span><span class="cov0" title="0">{
-                return false, err
-        }</span>
-        <span class="cov0" title="0">ignoreDownstream, err := ignoreCriteria(ctx, resource, downstreamNodes)
-        if err != nil </span><span class="cov0" title="0">{
-                return false, err
-        }</span>
+        ignoreUpstream := ignoreCriteria(ctx, resource, upstreamNodes, knowledgebase.DirectionUpstream)
+        ignoreDownstream := ignoreCriteria(ctx, resource, downstreamNodes, knowledgebase.DirectionDownstream)
 
         // Check to see if there are upstream nodes for the resource trying to be deleted
         // If upstream nodes exist, attempt to delete the resources upstream of the resource before deciding that the deletion process cannot continue
-        <span class="cov0" title="0">if deletionCriteria.RequiresNoUpstream &amp;&amp; !explicit &amp;&amp; len(upstreamNodes) &gt; 0 </span><span class="cov0" title="0">{
+        if deletionCriteria.RequiresNoUpstream &amp;&amp; !explicit &amp;&amp; len(upstreamNodes) &gt; 0 </span><span class="cov0" title="0">{
                 log.Debugf("Cannot delete resource %s as it still has upstream dependencies", resource)
                 if !ignoreUpstream </span><span class="cov0" title="0">{
                         return false, nil
@@ -18746,7 +18748,7 @@ func canDeleteResource(
                         return false, fmt.Errorf("cannot delete resource %s as it still has %d upstream dependencies", resource, len(upstream))
                 }</span>
         }
-        <span class="cov0" title="0">if deletionCriteria.RequiresNoDownstream &amp;&amp; !explicit &amp;&amp; len(downstreamNodes) &gt; 0 </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if deletionCriteria.RequiresNoDownstream &amp;&amp; !explicit &amp;&amp; len(downstreamNodes) &gt; 0 </span><span class="cov0" title="0">{
                 log.Debugf("Cannot delete resource %s as it still has downstream dependencies", resource)
                 if !ignoreDownstream </span><span class="cov0" title="0">{
                         return false, nil
@@ -18766,7 +18768,7 @@ func canDeleteResource(
                         return false, fmt.Errorf("cannot delete resource %s as it still has %d downstream dependencies", resource, len(downstream))
                 }</span>
         }
-        <span class="cov0" title="0">if deletionCriteria.RequiresNoUpstreamOrDownstream &amp;&amp; !explicit &amp;&amp; len(downstreamNodes) &gt; 0 &amp;&amp; len(upstreamNodes) &gt; 0 </span><span class="cov0" title="0">{
+        <span class="cov3" title="2">if deletionCriteria.RequiresNoUpstreamOrDownstream &amp;&amp; !explicit &amp;&amp; len(downstreamNodes) &gt; 0 &amp;&amp; len(upstreamNodes) &gt; 0 </span><span class="cov0" title="0">{
                 log.Debugf("Cannot delete resource %s as it still has downstream dependencies", resource)
                 if !ignoreUpstream &amp;&amp; !ignoreDownstream </span><span class="cov0" title="0">{
                         return false, nil
@@ -18802,33 +18804,76 @@ func canDeleteResource(
                         )
                 }</span>
         }
-        <span class="cov0" title="0">return true, nil</span>
+        <span class="cov3" title="2">return true, nil</span>
 }
 
-// ignoreCriteria determines if we can delete a resource because the knowledge base in use by the engine, shows that the initial resource is dependent on the sub resource for deletion.
-// If the sub resource is deletion dependent on any of the dependent resources passed in then we will determine weather we can delete the dependent resource first.
-func ignoreCriteria(ctx solution_context.SolutionContext, resource construct.ResourceId, dependentResources set.Set[construct.ResourceId]) (bool, error) <span class="cov0" title="0">{
-        upstreams, downstreams, err := construct.Neighbors(ctx.DataflowGraph(), resource)
-        if err != nil </span><span class="cov0" title="0">{
-                return false, err
+// ignoreCriteria determines if we can delete a resource because the knowledge base in use by the engine,
+// shows that the initial resource is dependent on the sub resource for deletion.
+// If the sub resource is deletion dependent on any of the dependent resources passed in then we will determine weather
+// we can delete the dependent resource first.
+func ignoreCriteria(
+        ctx solution_context.SolutionContext,
+        resource construct.ResourceId,
+        nodes set.Set[construct.ResourceId],
+        direction knowledgebase.Direction,
+) bool <span class="cov10" title="9">{
+        if direction == knowledgebase.DirectionDownstream </span><span class="cov6" title="4">{
+                for down := range nodes </span><span class="cov6" title="4">{
+                        t := ctx.KnowledgeBase().GetEdgeTemplate(resource, down)
+                        if t == nil || !t.DeletionDependent </span><span class="cov3" title="2">{
+                                return false
+                        }</span>
+                }
+        } else<span class="cov7" title="5"> {
+                for up := range nodes </span><span class="cov6" title="4">{
+                        t := ctx.KnowledgeBase().GetEdgeTemplate(up, resource)
+                        if t == nil || !t.DeletionDependent </span><span class="cov3" title="2">{
+                                return false
+                        }</span>
+                }
+        }
+        <span class="cov7" title="5">return true</span>
+}
+
+func findAllResourcesInNamespace(ctx solution_context.SolutionContext, namespace construct.ResourceId) (set.Set[construct.ResourceId], error) <span class="cov6" title="4">{
+        namespacedResources := make(set.Set[construct.ResourceId])
+        err := construct.WalkGraph(ctx.RawView(), func(id construct.ResourceId, resource *construct.Resource, nerr error) error </span><span class="cov8" title="6">{
+                if id.Namespace == "" || id.Namespace != namespace.Name </span><span class="cov3" title="2">{
+                        return nerr
+                }</span>
+                <span class="cov6" title="4">rt, err := ctx.KnowledgeBase().GetResourceTemplate(id)
+                if err != nil </span><span class="cov0" title="0">{
+                        return errors.Join(nerr, err)
+                }</span>
+                <span class="cov6" title="4">if rt == nil </span><span class="cov0" title="0">{
+                        return errors.Join(nerr, fmt.Errorf("unable to find resource template for %s", id))
+                }</span>
+                <span class="cov6" title="4">err = rt.LoopProperties(resource, func(p knowledgebase.Property) error </span><span class="cov6" title="4">{
+                        if !p.Details().Namespace </span><span class="cov0" title="0">{
+                                return nil
+                        }</span>
+                        <span class="cov6" title="4">propVal, err := resource.GetProperty(p.Details().Path)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                        <span class="cov6" title="4">switch val := propVal.(type) </span>{
+                        case construct.ResourceId:<span class="cov3" title="2">
+                                if val.Matches(namespace) </span><span class="cov3" title="2">{
+                                        namespacedResources.Add(id)
+                                }</span>
+                        case construct.PropertyRef:<span class="cov1" title="1">
+                                if val.Resource.Matches(namespace) </span><span class="cov1" title="1">{
+                                        namespacedResources.Add(id)
+                                }</span>
+                        }
+                        <span class="cov6" title="4">return nil</span>
+                })
+                <span class="cov6" title="4">return errors.Join(nerr, err)</span>
+        })
+        <span class="cov6" title="4">if err != nil </span><span class="cov0" title="0">{
+                return nil, err
         }</span>
-
-        <span class="cov0" title="0">upstreams = upstreams.Intersection(dependentResources)
-        downstreams = downstreams.Intersection(dependentResources)
-
-        for up := range upstreams </span><span class="cov0" title="0">{
-                t := ctx.KnowledgeBase().GetEdgeTemplate(up, resource)
-                if t == nil || !t.DeletetionDependent </span><span class="cov0" title="0">{
-                        return false, nil
-                }</span>
-        }
-        <span class="cov0" title="0">for down := range downstreams </span><span class="cov0" title="0">{
-                t := ctx.KnowledgeBase().GetEdgeTemplate(resource, down)
-                if t == nil || !t.DeletetionDependent </span><span class="cov0" title="0">{
-                        return false, nil
-                }</span>
-        }
-        <span class="cov0" title="0">return true, nil</span>
+        <span class="cov6" title="4">return namespacedResources, nil</span>
 }
 </pre>
 		
@@ -18883,7 +18928,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov8" title="24323">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov8" title="24398">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -18895,11 +18940,11 @@ func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" 
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="75986">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="76131">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="94258">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="94304">{
         return ctx.KB
 }</span>
 
@@ -19227,15 +19272,15 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                         continue</span>
                 }
                 <span class="cov4" title="23">zap.S().Debugf("%s paths: %d", src, len(deps.Paths))
-                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov9" title="1713">{
+                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov9" title="1675">{
                         li, lj := len(deps.Paths[i]), len(deps.Paths[j])
-                        if li != lj </span><span class="cov9" title="1225">{
+                        if li != lj </span><span class="cov9" title="1197">{
                                 return li &lt; lj
                         }</span>
-                        <span class="cov8" title="488">for pathIdx := 0; pathIdx &lt; li; pathIdx++ </span><span class="cov9" title="1825">{
+                        <span class="cov8" title="478">for pathIdx := 0; pathIdx &lt; li; pathIdx++ </span><span class="cov9" title="1797">{
                                 resI := deps.Paths[i][pathIdx]
                                 resJ := deps.Paths[j][pathIdx]
-                                if resI != resJ </span><span class="cov8" title="488">{
+                                if resI != resJ </span><span class="cov8" title="478">{
                                         return construct.ResourceIdLess(resI, resJ)
                                 }</span>
                         }
@@ -19300,7 +19345,7 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
         <span class="cov3" title="6">for _, node := range topo.Nodes </span><span class="cov4" title="23">{
                 childrenIds := make([]string, len(node.Children))
                 children := node.Children.ToSlice()
-                sort.Slice(children, func(i, j int) bool </span><span class="cov3" title="11">{
+                sort.Slice(children, func(i, j int) bool </span><span class="cov3" title="12">{
                         return construct.ResourceIdLess(children[i], children[j])
                 }</span>)
                 <span class="cov4" title="23">for i, child := range children </span><span class="cov4" title="17">{
@@ -19331,7 +19376,7 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Resource, Target: node.Parent})
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Parent, Target: node.Resource})
                 }</span>
-                <span class="cov4" title="23">for edge := range topo.Edges </span><span class="cov5" title="46">{
+                <span class="cov4" title="23">for edge := range topo.Edges </span><span class="cov5" title="41">{
                         if edge.Source == node.Parent || edge.Target == node.Parent </span><span class="cov1" title="1">{
                                 delete(topo.Edges, edge)
                                 delete(topo.Edges, edge)
@@ -19464,15 +19509,15 @@ func checkPaths(topo Topology, sol solution_context.SolutionContext, source, tar
                         <span class="cov5" title="40">containedClassification := false
                         if expansion.Classification != "" </span><span class="cov5" title="40">{
                         PATHS:
-                                for _, path := range paths </span><span class="cov8" title="776">{
-                                        for i, res := range path </span><span class="cov10" title="2359">{
-                                                if i == 0 </span><span class="cov8" title="776">{
+                                for _, path := range paths </span><span class="cov8" title="771">{
+                                        for i, res := range path </span><span class="cov10" title="2343">{
+                                                if i == 0 </span><span class="cov8" title="771">{
                                                         continue</span>
                                                 }
-                                                <span class="cov9" title="1583">if et := sol.KnowledgeBase().GetEdgeTemplate(path[i-1], res); et != nil &amp;&amp; et.DirectEdgeOnly </span><span class="cov7" title="370">{
+                                                <span class="cov9" title="1572">if et := sol.KnowledgeBase().GetEdgeTemplate(path[i-1], res); et != nil &amp;&amp; et.DirectEdgeOnly </span><span class="cov7" title="370">{
                                                         continue PATHS</span>
                                                 }
-                                                <span class="cov9" title="1213">if i &lt; len(path)-1 &amp;&amp; (topo.Nodes[res.String()] != nil &amp;&amp; res != source &amp;&amp; res != target) </span><span class="cov7" title="374">{
+                                                <span class="cov9" title="1202">if i &lt; len(path)-1 &amp;&amp; (topo.Nodes[res.String()] != nil &amp;&amp; res != source &amp;&amp; res != target) </span><span class="cov7" title="369">{
                                                         continue PATHS</span>
                                                 }
                                         }
@@ -19989,18 +20034,18 @@ type (
         }
 )
 
-func (resolver SourceFilesResolver) Resolve(unit *types.ExecutionUnit) (map[string]struct{}, error) <span class="cov3" title="2">{
+func (resolver SourceFilesResolver) Resolve(unit *types.ExecutionUnit) (map[string]struct{}, error) <span class="cov2" title="2">{
 
         var entrypoints []string
-        for entrypoint := range unit.Executable.Entrypoints </span><span class="cov3" title="2">{
+        for entrypoint := range unit.Executable.Entrypoints </span><span class="cov2" title="2">{
                 entrypoints = append(entrypoints, entrypoint)
         }</span>
 
         // Including the upstream check here ensures that the files containing annotations
         // representing upstream entrypoints relative to unit's existing entrypoints
         // are always included in the dependency graph.
-        <span class="cov3" title="2">var upstreamFiles []string
-        for _, fileR := range unit.Files() </span><span class="cov7" title="8">{
+        <span class="cov2" title="2">var upstreamFiles []string
+        for _, fileR := range unit.Files() </span><span class="cov6" title="8">{
                 for _, annotation := range resolver.UpstreamAnnotations </span><span class="cov4" title="3">{
                         if upstreamFile, ok := fileR.(*types.SourceFile); ok &amp;&amp; upstreamFile.IsAnnotatedWith(annotation) </span><span class="cov1" title="1">{
                                 upstreamDeps, err := resolver.resolveDependencies(unit, []string{upstreamFile.Path()})
@@ -20016,7 +20061,7 @@ func (resolver SourceFilesResolver) Resolve(unit *types.ExecutionUnit) (map[stri
                 }
         }
 
-        <span class="cov3" title="2">return resolver.resolveDependencies(unit, append(entrypoints, upstreamFiles...))</span>
+        <span class="cov2" title="2">return resolver.resolveDependencies(unit, append(entrypoints, upstreamFiles...))</span>
 }
 
 func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUnit, entrypoints []string) (map[string]struct{}, error) <span class="cov4" title="3">{
@@ -20026,42 +20071,42 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
         }</span>
         <span class="cov4" title="3">resolvedDeps := map[string]struct{}{}
 
-        for _, entrypoint := range entrypoints </span><span class="cov5" title="4">{
+        for _, entrypoint := range entrypoints </span><span class="cov4" title="4">{
                 resolvedDeps[entrypoint] = struct{}{}
         }</span>
 
         <span class="cov4" title="3">for _, fileR := range unit.Files() </span><span class="cov7" title="11">{
-                if _, ok := resolvedDeps[fileR.Path()]; ok </span><span class="cov5" title="4">{
+                if _, ok := resolvedDeps[fileR.Path()]; ok </span><span class="cov4" title="4">{
                         continue</span>
                 }
 
                 <span class="cov6" title="7">file := fileR
 
                 var unprocessedDeps []string
-                for dep := range resolvedDeps </span><span class="cov8" title="12">{
+                for dep := range resolvedDeps </span><span class="cov7" title="12">{
                         unprocessedDeps = append(unprocessedDeps, dep)
                 }</span>
 
                 <span class="cov6" title="7">processedDeps := make(map[string]struct{})
-                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="22">{
+                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="25">{
 
                         dep := unprocessedDeps[0]
                         unprocessedDeps = unprocessedDeps[1:]
                         imports := fileDeps[dep]
 
-                        for importedFilePath := range imports </span><span class="cov8" title="14">{
+                        for importedFilePath := range imports </span><span class="cov8" title="16">{
                                 if unit.Get(importedFilePath) == nil </span><span class="cov0" title="0">{
                                         return nil, fmt.Errorf("file '%s' imported by '%s' not found", importedFilePath, dep)
                                 }</span>
-                                <span class="cov8" title="14">if file.Path() == importedFilePath </span><span class="cov5" title="5">{
+                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov6" title="6">{
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="14">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov7" title="10">{
+                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="13">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
-                        <span class="cov10" title="22">processedDeps[dep] = struct{}{}</span>
+                        <span class="cov10" title="25">processedDeps[dep] = struct{}{}</span>
                 }
         }
         <span class="cov4" title="3">return resolvedDeps, nil</span>
@@ -20510,7 +20555,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="112092">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111693">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -20578,7 +20623,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="112092">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111693">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -24913,10 +24958,10 @@ func NewEdgeKB(edges EdgeMap) EdgeKB <span class="cov1" title="1">{
         edgesByType := map[reflect.Type]*ResourceEdges{}
         for edge := range edges </span><span class="cov10" title="7">{
                 edgeMap[edge] = edges[edge]
-                if _, found := edgesByType[edge.Source]; !found </span><span class="cov4" title="2">{
+                if _, found := edgesByType[edge.Source]; !found </span><span class="cov1" title="1">{
                         edgesByType[edge.Source] = &amp;ResourceEdges{}
                 }</span>
-                <span class="cov10" title="7">if _, found := edgesByType[edge.Destination]; !found </span><span class="cov6" title="3">{
+                <span class="cov10" title="7">if _, found := edgesByType[edge.Destination]; !found </span><span class="cov7" title="4">{
                         edgesByType[edge.Destination] = &amp;ResourceEdges{}
                 }</span>
                 <span class="cov10" title="7">edgesByType[edge.Source].Outgoing = append(edgesByType[edge.Source].Outgoing, edge)
@@ -26539,7 +26584,7 @@ type (
                 // DeletetionDependent is used to specify edges which should not influence the deletion criteria of a resource
                 // a true value specifies the target being deleted is dependent on the source and do not need to depend on
                 // satisfication of the deletion criteria to attempt to delete the true source of the edge.
-                DeletetionDependent bool `yaml:"deletion_dependent"`
+                DeletionDependent bool `yaml:"deletion_dependent"`
 
                 // Unique see type [Unique]
                 Unique Unique `yaml:"unique"`
@@ -26568,7 +26613,7 @@ type (
                 // DeletetionDependent is used to specify edges which should not influence the deletion criteria of a resource
                 // a true value specifies the target being deleted is dependent on the source and do not need to depend on
                 // satisfication of the deletion criteria to attempt to delete the true source of the edge.
-                DeletetionDependent bool `yaml:"deletion_dependent"`
+                DeletionDependent bool `yaml:"deletion_dependent"`
 
                 // Unique see type [Unique]
                 Unique Unique `yaml:"unique"`
@@ -26607,7 +26652,7 @@ func EdgeTemplatesFromMulti(multi MultiEdgeTemplate) []EdgeTemplate <span class=
                         Target:                  multi.Resource,
                         DirectEdgeOnly:          multi.DirectEdgeOnly,
                         DeploymentOrderReversed: multi.DeploymentOrderReversed,
-                        DeletetionDependent:     multi.DeletetionDependent,
+                        DeletionDependent:       multi.DeletionDependent,
                         Unique:                  multi.Unique,
                         OperationalRules:        multi.OperationalRules,
                         EdgeWeightMultiplier:    multi.EdgeWeightMultiplier,
@@ -26620,7 +26665,7 @@ func EdgeTemplatesFromMulti(multi MultiEdgeTemplate) []EdgeTemplate <span class=
                         Target:                  target,
                         DirectEdgeOnly:          multi.DirectEdgeOnly,
                         DeploymentOrderReversed: multi.DeploymentOrderReversed,
-                        DeletetionDependent:     multi.DeletetionDependent,
+                        DeletionDependent:       multi.DeletionDependent,
                         Unique:                  multi.Unique,
                         OperationalRules:        multi.OperationalRules,
                         EdgeWeightMultiplier:    multi.EdgeWeightMultiplier,
@@ -40533,7 +40578,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="115">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="117">{
         return pf.path
 }</span>
 
@@ -41026,7 +41071,7 @@ var (
 func init() <span class="cov1" title="1">{
         for l := range levelColours </span><span class="cov8" title="7">{
                 ll := len(l.String())
-                if levelWidth &lt; ll </span><span class="cov3" title="2">{
+                if levelWidth &lt; ll </span><span class="cov5" title="3">{
                         levelWidth = ll
                 }</span>
         }
