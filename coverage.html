@@ -19631,7 +19631,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov8" title="29327">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov8" title="29371">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -19643,11 +19643,11 @@ func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" 
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="100938">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="100958">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="110678">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="110690">{
         return ctx.KB
 }</span>
 
@@ -19975,15 +19975,15 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                         continue</span>
                 }
                 <span class="cov4" title="26">zap.S().Debugf("%s paths: %d", src, len(deps.Paths))
-                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov9" title="1786">{
+                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov9" title="1839">{
                         li, lj := len(deps.Paths[i]), len(deps.Paths[j])
-                        if li != lj </span><span class="cov9" title="1396">{
+                        if li != lj </span><span class="cov9" title="1443">{
                                 return li &lt; lj
                         }</span>
-                        <span class="cov7" title="390">for pathIdx := 0; pathIdx &lt; li; pathIdx++ </span><span class="cov9" title="2244">{
+                        <span class="cov7" title="396">for pathIdx := 0; pathIdx &lt; li; pathIdx++ </span><span class="cov9" title="2355">{
                                 resI := deps.Paths[i][pathIdx]
                                 resJ := deps.Paths[j][pathIdx]
-                                if resI != resJ </span><span class="cov7" title="390">{
+                                if resI != resJ </span><span class="cov7" title="396">{
                                         return construct.ResourceIdLess(resI, resJ)
                                 }</span>
                         }
@@ -20079,7 +20079,7 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Resource, Target: node.Parent})
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Parent, Target: node.Resource})
                 }</span>
-                <span class="cov4" title="26">for edge := range topo.Edges </span><span class="cov5" title="43">{
+                <span class="cov4" title="26">for edge := range topo.Edges </span><span class="cov5" title="47">{
                         if edge.Source == node.Parent || edge.Target == node.Parent </span><span class="cov1" title="1">{
                                 delete(topo.Edges, edge)
                                 delete(topo.Edges, edge)
@@ -20213,14 +20213,14 @@ func checkPaths(topo Topology, sol solution_context.SolutionContext, source, tar
                         if expansion.Classification != "" </span><span class="cov5" title="43">{
                         PATHS:
                                 for _, path := range paths </span><span class="cov8" title="775">{
-                                        for i, res := range path </span><span class="cov10" title="2353">{
+                                        for i, res := range path </span><span class="cov10" title="2367">{
                                                 if i == 0 </span><span class="cov8" title="775">{
                                                         continue</span>
                                                 }
-                                                <span class="cov9" title="1578">if et := sol.KnowledgeBase().GetEdgeTemplate(path[i-1], res); et != nil &amp;&amp; et.DirectEdgeOnly </span><span class="cov7" title="370">{
+                                                <span class="cov9" title="1592">if et := sol.KnowledgeBase().GetEdgeTemplate(path[i-1], res); et != nil &amp;&amp; et.DirectEdgeOnly </span><span class="cov7" title="370">{
                                                         continue PATHS</span>
                                                 }
-                                                <span class="cov9" title="1208">if i &lt; len(path)-1 &amp;&amp; (topo.Nodes[res.String()] != nil &amp;&amp; res != source &amp;&amp; res != target) </span><span class="cov7" title="369">{
+                                                <span class="cov9" title="1222">if i &lt; len(path)-1 &amp;&amp; (topo.Nodes[res.String()] != nil &amp;&amp; res != source &amp;&amp; res != target) </span><span class="cov7" title="369">{
                                                         continue PATHS</span>
                                                 }
                                         }
@@ -21258,7 +21258,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111923">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111766">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -21326,7 +21326,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111923">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111766">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -30068,7 +30068,7 @@ func (s *SetProperty) Contains(value any, contains any) bool <span class="cov5" 
                 return false
         }</span>
 
-        <span class="cov5" title="3">for _, val := range valSet.M </span><span class="cov8" title="6">{
+        <span class="cov5" title="3">for _, val := range valSet.M </span><span class="cov7" title="5">{
                 if reflect.DeepEqual(contains, val) </span><span class="cov1" title="1">{
                         return true
                 }</span>
@@ -41391,7 +41391,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="116">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="119">{
         return pf.path
 }</span>
 
