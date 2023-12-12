@@ -153,7 +153,7 @@
 				
 				<option value="file48">github.com/klothoplatform/klotho/pkg/construct2/graphtest/graph_changes.go (0.0%)</option>
 				
-				<option value="file49">github.com/klothoplatform/klotho/pkg/construct2/graphtest/ids.go (0.0%)</option>
+				<option value="file49">github.com/klothoplatform/klotho/pkg/construct2/graphtest/ids.go (21.1%)</option>
 				
 				<option value="file50">github.com/klothoplatform/klotho/pkg/construct2/id_sort.go (0.0%)</option>
 				
@@ -4013,12 +4013,12 @@ func findBestMatch(paths []string, path string) projectFileMatch <span class="co
         basepath := path
         for range strings.Split(path, string(filepath.Separator)) </span><span class="cov8" title="13">{
                 basepath = filepath.Dir(basepath)
-                for _, p := range paths </span><span class="cov8" title="16">{
+                for _, p := range paths </span><span class="cov8" title="15">{
                         match, err := filepath.Match(basepath, filepath.Dir(p))
                         if err != nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov8" title="16">if match </span><span class="cov7" title="9">{
+                        <span class="cov8" title="15">if match </span><span class="cov7" title="9">{
                                 return projectFileMatch{
                                         path:         p,
                                         exactMatch:   basepath == filepath.Dir(path),
@@ -6569,7 +6569,6 @@ func NewGraph(options ...func(*graph.Traits)) Graph <span class="cov0" title="0"
                 graph_addons.NewMemoryStore[ResourceId, *Resource](),
                 append(options,
                         graph.Directed(),
-                        graph.Weighted(),
                 )...,
         ))
 }</span>
@@ -7362,6 +7361,7 @@ func WalkGraphReverse(g Graph, fn WalkGraphFunc) error <span class="cov0" title=
 
 import (
         "errors"
+        "fmt"
         "testing"
 
         "github.com/dominikbraun/graph"
@@ -7371,15 +7371,15 @@ import (
 
 func AssertGraphEqual(t *testing.T, expect, actual construct2.Graph, message string, args ...any) <span class="cov4" title="5">{
         assert := assert.New(t)
-        must := func(v any, err error) any </span><span class="cov8" title="30">{
+        must := func(v any, err error) any </span><span class="cov7" title="30">{
                 if err != nil </span><span class="cov0" title="0">{
                         t.Fatal(err)
                 }</span>
-                <span class="cov8" title="30">return v</span>
+                <span class="cov7" title="30">return v</span>
         }
 
-        <span class="cov4" title="5">msg := func(subMessage string) []any </span><span class="cov7" title="15">{
-                if message == "" </span><span class="cov7" title="15">{
+        <span class="cov4" title="5">msg := func(subMessage string) []any </span><span class="cov6" title="15">{
+                if message == "" </span><span class="cov6" title="15">{
                         return []any{subMessage}
                 }</span>
                 <span class="cov0" title="0">return append([]any{message + ": " + subMessage}, args...)</span>
@@ -7416,10 +7416,32 @@ func AssertGraphContains(t *testing.T, expect, actual construct2.Graph) <span cl
         }</span>
 }
 
+func stringToGraphElement(e string) (any, error) <span class="cov8" title="36">{
+        var id construct2.ResourceId
+        idErr := id.UnmarshalText([]byte(e))
+        if idErr == nil </span><span class="cov3" title="3">{
+                return id, nil
+        }</span>
+        <span class="cov8" title="33">var edge construct2.SimpleEdge
+        edgeErr := edge.UnmarshalText([]byte(e))
+        if edgeErr == nil </span><span class="cov7" title="29">{
+                return edge, nil
+        }</span>
+
+        <span class="cov3" title="4">var path construct2.Path
+        pathErr := path.UnmarshalText([]byte(e))
+        if pathErr == nil </span><span class="cov3" title="4">{
+                return path, nil
+        }</span>
+
+        <span class="cov0" title="0">return nil, errors.Join(idErr, edgeErr, pathErr)</span>
+}
+
 // MakeGraph is a utility function for creating a graph from a list of elements which can be of types:
 // - ResourceId : adds an empty resource with the given ID
 // - Resource, *Resource : adds the given resource
 // - Edge : adds the given edge
+// - Path : adds all the edges in the path
 // - string : parses the string as either a ResourceId or an Edge and add it as above
 //
 // The input graph is so it can be either via NewGraph or NewAcyclicGraph.
@@ -7428,16 +7450,32 @@ func AssertGraphContains(t *testing.T, expect, actual construct2.Graph) <span cl
 //        makeGraph := func(elements ...any) Graph {
 //                return MakeGraph(t, NewGraph(), elements...)
 //        }
-func MakeGraph(t *testing.T, g construct2.Graph, elements ...any) construct2.Graph <span class="cov6" title="10">{
-        must := func(err error) </span><span class="cov10" title="58">{
+func MakeGraph(t *testing.T, g construct2.Graph, elements ...any) construct2.Graph <span class="cov6" title="14">{
+        must := func(err error) </span><span class="cov10" title="81">{
                 if err != nil </span><span class="cov0" title="0">{
                         t.Fatal(err)
                 }</span>
         }
-        <span class="cov6" title="10">for _, e := range elements </span><span class="cov8" title="35">{
-                switch e := e.(type) </span>{
-                case construct2.ResourceId:<span class="cov0" title="0">
-                        must(g.AddVertex(&amp;construct2.Resource{ID: e}))</span>
+        <span class="cov6" title="14">addIfMissing := func(res *construct2.Resource) </span><span class="cov9" title="73">{
+                if _, err := g.Vertex(res.ID); errors.Is(err, graph.ErrVertexNotFound) </span><span class="cov8" title="38">{
+                        must(g.AddVertex(res))
+                }</span> else<span class="cov8" title="35"> if err != nil </span><span class="cov0" title="0">{
+                        t.Fatal(fmt.Errorf("could check vertex %s: %w", res.ID, err))
+                }</span>
+        }
+        <span class="cov6" title="14">failed := false
+        for i, e := range elements </span><span class="cov8" title="42">{
+                if estr, ok := e.(string); ok </span><span class="cov8" title="36">{
+                        var err error
+                        e, err = stringToGraphElement(estr)
+                        if err != nil </span><span class="cov0" title="0">{
+                                t.Errorf("invalid element[%d] %q (type %[2]T) Parse errors: %v", i, e, err)
+                                failed = true
+                        }</span>
+                }
+                <span class="cov8" title="42">switch e := e.(type) </span>{
+                case construct2.ResourceId:<span class="cov3" title="3">
+                        addIfMissing(&amp;construct2.Resource{ID: e})</span>
 
                 case construct2.Resource:<span class="cov0" title="0">
                         must(g.AddVertex(&amp;e))</span>
@@ -7446,34 +7484,38 @@ func MakeGraph(t *testing.T, g construct2.Graph, elements ...any) construct2.Gra
                         must(g.AddVertex(e))</span>
 
                 case construct2.Edge:<span class="cov0" title="0">
+                        addIfMissing(&amp;construct2.Resource{ID: e.Source})
+                        addIfMissing(&amp;construct2.Resource{ID: e.Target})
                         must(g.AddEdge(e.Source, e.Target))</span>
 
-                case string:<span class="cov8" title="29">
-                        var id construct2.ResourceId
-                        idErr := id.UnmarshalText([]byte(e))
-                        if idErr == nil </span><span class="cov3" title="3">{
-                                must(g.AddVertex(&amp;construct2.Resource{ID: id}))
-                                continue</span>
-                        }
-                        <span class="cov8" title="26">var edge construct2.SimpleEdge
-                        edgeErr := edge.UnmarshalText([]byte(e))
-                        if edgeErr == nil </span><span class="cov8" title="26">{
-                                if _, getErr := g.Vertex(edge.Source); errors.Is(getErr, graph.ErrVertexNotFound) </span><span class="cov5" title="7">{
-                                        must(g.AddVertex(&amp;construct2.Resource{ID: edge.Source}))
-                                }</span>
-                                <span class="cov8" title="26">if _, getErr := g.Vertex(edge.Target); errors.Is(getErr, graph.ErrVertexNotFound) </span><span class="cov7" title="16">{
-                                        must(g.AddVertex(&amp;construct2.Resource{ID: edge.Target}))
-                                }</span>
-                                <span class="cov8" title="26">must(g.AddEdge(edge.Source, edge.Target))
-                                continue</span>
-                        }
+                case construct2.ResourceEdge:<span class="cov0" title="0">
+                        addIfMissing(e.Source)
+                        addIfMissing(e.Target)
+                        must(g.AddEdge(e.Source.ID, e.Target.ID))</span>
 
-                        <span class="cov0" title="0">t.Fatalf("invalid element %q (type %[1]T) Parse errors: %v", e, errors.Join(idErr, edgeErr))</span>
-                default:<span class="cov0" title="0"></span>
+                case construct2.SimpleEdge:<span class="cov7" title="29">
+                        addIfMissing(&amp;construct2.Resource{ID: e.Source})
+                        addIfMissing(&amp;construct2.Resource{ID: e.Target})
+                        must(g.AddEdge(e.Source, e.Target))</span>
+
+                case construct2.Path:<span class="cov3" title="4">
+                        for i, id := range e </span><span class="cov6" title="12">{
+                                addIfMissing(&amp;construct2.Resource{ID: id})
+                                if i &gt; 0 </span><span class="cov5" title="8">{
+                                        must(g.AddEdge(e[i-1], id))
+                                }</span>
+                        }
+                default:<span class="cov0" title="0">
+                        t.Errorf("invalid element[%d] of type %T", i, e)
+                        failed = true</span>
                 }
         }
+        <span class="cov6" title="14">if failed </span><span class="cov0" title="0">{
+                // Fail now because if the graph didn't parse correctly, then the rest of the test is likely to fail
+                t.FailNow()
+        }</span>
 
-        <span class="cov6" title="10">return g</span>
+        <span class="cov6" title="14">return g</span>
 }
 </pre>
 		
@@ -7624,6 +7666,15 @@ func ParseRef(t *testing.T, str string) construct.PropertyRef <span class="cov0"
         }</span>
         <span class="cov0" title="0">return ref</span>
 }
+
+func ParsePath(t *testing.T, str string) construct.Path <span class="cov10" title="4">{
+        var path construct.Path
+        err := path.UnmarshalText([]byte(str))
+        if err != nil </span><span class="cov0" title="0">{
+                t.Fatalf("failed to parse path %q: %v", str, err)
+        }</span>
+        <span class="cov10" title="4">return path</span>
+}
 </pre>
 		
 		<pre class="file" id="file50" style="display: none">package construct2
@@ -7695,6 +7746,24 @@ func (p Path) Contains(id ResourceId) bool <span class="cov0" title="0">{
                 }</span>
         }
         <span class="cov0" title="0">return false</span>
+}
+
+func (p Path) MarshalText() ([]byte, error) <span class="cov0" title="0">{
+        return []byte(p.String()), nil
+}</span>
+
+func (p *Path) UnmarshalText(text []byte) error <span class="cov0" title="0">{
+        parts := strings.Split(string(text), " -&gt; ")
+        *p = make(Path, len(parts))
+        for i, part := range parts </span><span class="cov0" title="0">{
+                var id ResourceId
+                err := id.UnmarshalText([]byte(part))
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">(*p)[i] = id</span>
+        }
+        <span class="cov0" title="0">return nil</span>
 }
 
 func (d *Dependencies) Add(p Path) <span class="cov0" title="0">{
@@ -7785,6 +7854,9 @@ func bellmanFord(g Graph, source ResourceId, skipEdge func(Edge) bool) (*bellman
                                 if skipEdge(edge) </span><span class="cov0" title="0">{
                                         continue</span>
                                 }
+                                <span class="cov0" title="0">if edge.Source == edge.Target </span><span class="cov0" title="0">{
+                                        continue</span>
+                                }
                                 <span class="cov0" title="0">edgeWeight := edge.Properties.Weight
                                 if !g.Traits().IsWeighted </span><span class="cov0" title="0">{
                                         edgeWeight = 1
@@ -7829,6 +7901,18 @@ func (b bellmanFordResult) ShortestPath(target ResourceId) (Path, error) <span c
                 if _, ok := b.prev[u]; !ok </span><span class="cov0" title="0">{
                         return nil, graph.ErrTargetNotReachable
                 }</span>
+                <span class="cov0" title="0">if len(path) &gt; 5000 </span><span class="cov0" title="0">{
+                        // This is "slow" but if there's this many path elements, something's wrong
+                        // and this debug info will be useful.
+                        for i, e := range path </span><span class="cov0" title="0">{
+                                for j := i - 1; j &gt;= 0; j-- </span><span class="cov0" title="0">{
+                                        if path[j] == e </span><span class="cov0" title="0">{
+                                                return nil, fmt.Errorf("path contains a cycle: %s", Path(path[j:i+1]))
+                                        }</span>
+                                }
+                        }
+                        <span class="cov0" title="0">return nil, errors.New("path too long")</span>
+                }
                 <span class="cov0" title="0">path = append([]ResourceId{u}, path...)
                 u = b.prev[u]</span>
         }
@@ -19631,7 +19715,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov8" title="29371">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov8" title="29321">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -19643,11 +19727,11 @@ func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" 
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="100958">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="100903">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="110690">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="110687">{
         return ctx.KB
 }</span>
 
@@ -19975,15 +20059,15 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                         continue</span>
                 }
                 <span class="cov4" title="26">zap.S().Debugf("%s paths: %d", src, len(deps.Paths))
-                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov9" title="1839">{
+                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov9" title="1872">{
                         li, lj := len(deps.Paths[i]), len(deps.Paths[j])
-                        if li != lj </span><span class="cov9" title="1443">{
+                        if li != lj </span><span class="cov9" title="1339">{
                                 return li &lt; lj
                         }</span>
-                        <span class="cov7" title="396">for pathIdx := 0; pathIdx &lt; li; pathIdx++ </span><span class="cov9" title="2355">{
+                        <span class="cov8" title="533">for pathIdx := 0; pathIdx &lt; li; pathIdx++ </span><span class="cov9" title="1904">{
                                 resI := deps.Paths[i][pathIdx]
                                 resJ := deps.Paths[j][pathIdx]
-                                if resI != resJ </span><span class="cov7" title="396">{
+                                if resI != resJ </span><span class="cov8" title="533">{
                                         return construct.ResourceIdLess(resI, resJ)
                                 }</span>
                         }
@@ -20048,7 +20132,7 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
         <span class="cov3" title="7">for _, node := range topo.Nodes </span><span class="cov4" title="26">{
                 childrenIds := make([]string, len(node.Children))
                 children := node.Children.ToSlice()
-                sort.Slice(children, func(i, j int) bool </span><span class="cov4" title="15">{
+                sort.Slice(children, func(i, j int) bool </span><span class="cov4" title="16">{
                         return construct.ResourceIdLess(children[i], children[j])
                 }</span>)
                 <span class="cov4" title="26">for i, child := range children </span><span class="cov4" title="23">{
@@ -20079,7 +20163,7 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Resource, Target: node.Parent})
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Parent, Target: node.Resource})
                 }</span>
-                <span class="cov4" title="26">for edge := range topo.Edges </span><span class="cov5" title="47">{
+                <span class="cov4" title="26">for edge := range topo.Edges </span><span class="cov5" title="41">{
                         if edge.Source == node.Parent || edge.Target == node.Parent </span><span class="cov1" title="1">{
                                 delete(topo.Edges, edge)
                                 delete(topo.Edges, edge)
@@ -20212,19 +20296,19 @@ func checkPaths(topo Topology, sol solution_context.SolutionContext, source, tar
                         <span class="cov5" title="43">containedClassification := false
                         if expansion.Classification != "" </span><span class="cov5" title="43">{
                         PATHS:
-                                for _, path := range paths </span><span class="cov8" title="775">{
-                                        for i, res := range path </span><span class="cov10" title="2367">{
-                                                if i == 0 </span><span class="cov8" title="775">{
+                                for _, path := range paths </span><span class="cov8" title="774">{
+                                        for i, res := range path </span><span class="cov10" title="2365">{
+                                                if i == 0 </span><span class="cov8" title="774">{
                                                         continue</span>
                                                 }
-                                                <span class="cov9" title="1592">if et := sol.KnowledgeBase().GetEdgeTemplate(path[i-1], res); et != nil &amp;&amp; et.DirectEdgeOnly </span><span class="cov7" title="370">{
+                                                <span class="cov9" title="1591">if et := sol.KnowledgeBase().GetEdgeTemplate(path[i-1], res); et != nil &amp;&amp; et.DirectEdgeOnly </span><span class="cov7" title="370">{
                                                         continue PATHS</span>
                                                 }
-                                                <span class="cov9" title="1222">if i &lt; len(path)-1 &amp;&amp; (topo.Nodes[res.String()] != nil &amp;&amp; res != source &amp;&amp; res != target) </span><span class="cov7" title="369">{
+                                                <span class="cov9" title="1221">if i &lt; len(path)-1 &amp;&amp; (topo.Nodes[res.String()] != nil &amp;&amp; res != source &amp;&amp; res != target) </span><span class="cov7" title="369">{
                                                         continue PATHS</span>
                                                 }
                                         }
-                                        <span class="cov5" title="36">if path_selection.PathSatisfiesClassification(sol.KnowledgeBase(), path, expansion.Classification) </span><span class="cov5" title="35">{
+                                        <span class="cov5" title="35">if path_selection.PathSatisfiesClassification(sol.KnowledgeBase(), path, expansion.Classification) </span><span class="cov5" title="35">{
                                                 containedClassification = true
                                                 break</span>
                                         }
@@ -20791,7 +20875,7 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                 }</span>
 
                 <span class="cov6" title="7">processedDeps := make(map[string]struct{})
-                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="26">{
+                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="25">{
 
                         dep := unprocessedDeps[0]
                         unprocessedDeps = unprocessedDeps[1:]
@@ -20801,15 +20885,15 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                                 if unit.Get(importedFilePath) == nil </span><span class="cov0" title="0">{
                                         return nil, fmt.Errorf("file '%s' imported by '%s' not found", importedFilePath, dep)
                                 }</span>
-                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov5" title="6">{
+                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov6" title="6">{
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="14">{
+                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="13">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
-                        <span class="cov10" title="26">processedDeps[dep] = struct{}{}</span>
+                        <span class="cov10" title="25">processedDeps[dep] = struct{}{}</span>
                 }
         }
         <span class="cov4" title="3">return resolvedDeps, nil</span>
@@ -21258,7 +21342,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111766">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111980">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -21326,7 +21410,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111766">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111980">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -35038,14 +35122,14 @@ func (h *restAPIHandler) findMiddleware(n *sitter.Node) []*sitter.Node <span cla
 }
 
 func (h *restAPIHandler) findFileForFunctionName(files []*types.SourceFile, funcName string) (f *types.SourceFile, functionNode *sitter.Node) <span class="cov4" title="4">{
-        for _, f := range files </span><span class="cov6" title="8">{
+        for _, f := range files </span><span class="cov6" title="7">{
                 nextMatch := doQuery(f.Tree().RootNode(), findFunction)
-                for </span><span class="cov8" title="13">{
+                for </span><span class="cov7" title="11">{
                         match, found := nextMatch()
-                        if !found </span><span class="cov5" title="5">{
+                        if !found </span><span class="cov4" title="4">{
                                 break</span>
                         }
-                        <span class="cov6" title="8">function_name, function := match["function_name"], match["function"]
+                        <span class="cov6" title="7">function_name, function := match["function_name"], match["function"]
 
                         if query.NodeContentEquals(function_name, funcName) </span><span class="cov4" title="3">{
                                 return f, function
@@ -35568,7 +35652,7 @@ import (
 )
 
 // doQuery is a thin wrapper around `query.Exec` to use go as the Language.
-func doQuery(c *sitter.Node, q string) query.NextMatchFunc <span class="cov10" title="145">{
+func doQuery(c *sitter.Node, q string) query.NextMatchFunc <span class="cov10" title="144">{
         return query.Exec(Language, c, q)
 }</span>
 </pre>
@@ -41391,7 +41475,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="119">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="116">{
         return pf.path
 }</span>
 
