@@ -11236,12 +11236,12 @@ func (e *Engine) GenerateCombinations() []*SolveContext <span class="cov1" title
         <span class="cov1" title="1">var combinations []map[construct.ResourceId]*ExpansionSolution
         for resId, sol := range e.Context.constructExpansionSolutions </span><span class="cov2" title="2">{
                 if len(combinations) == 0 </span><span class="cov1" title="1">{
-                        for _, s := range sol </span><span class="cov1" title="1">{
+                        for _, s := range sol </span><span class="cov2" title="2">{
                                 combinations = append(combinations, map[construct.ResourceId]*ExpansionSolution{resId: s})
                         }</span>
                 } else<span class="cov1" title="1"> {
                         var newCombinations []map[construct.ResourceId]*ExpansionSolution
-                        for _, comb := range combinations </span><span class="cov1" title="1">{
+                        for _, comb := range combinations </span><span class="cov2" title="2">{
                                 for _, s := range sol </span><span class="cov2" title="2">{
                                         newComb := make(map[construct.ResourceId]*ExpansionSolution)
                                         for k, v := range comb </span><span class="cov2" title="2">{
@@ -19788,7 +19788,7 @@ func ignoreCriteria(
                         }</span>
                 }
         } else<span class="cov7" title="5"> {
-                for up := range nodes </span><span class="cov6" title="4">{
+                for up := range nodes </span><span class="cov5" title="3">{
                         t := ctx.KnowledgeBase().GetEdgeTemplate(up, resource)
                         if t == nil || !t.DeletionDependent </span><span class="cov3" title="2">{
                                 return false
@@ -20105,7 +20105,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="47690">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="47781">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -20117,11 +20117,11 @@ func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" 
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="154520">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="154613">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="176344">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="176335">{
         return ctx.KB
 }</span>
 
@@ -20460,15 +20460,15 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                         continue</span>
                 }
                 <span class="cov5" title="38">zap.S().Debugf("%s paths: %d", src, len(deps.Paths))
-                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov9" title="2390">{
+                sort.Slice(deps.Paths, func(i, j int) bool </span><span class="cov9" title="2435">{
                         li, lj := len(deps.Paths[i]), len(deps.Paths[j])
-                        if li != lj </span><span class="cov9" title="1661">{
+                        if li != lj </span><span class="cov9" title="1700">{
                                 return li &lt; lj
                         }</span>
-                        <span class="cov8" title="729">for pathIdx := 0; pathIdx &lt; li; pathIdx++ </span><span class="cov9" title="2403">{
+                        <span class="cov8" title="735">for pathIdx := 0; pathIdx &lt; li; pathIdx++ </span><span class="cov9" title="2396">{
                                 resI := deps.Paths[i][pathIdx]
                                 resJ := deps.Paths[j][pathIdx]
-                                if resI != resJ </span><span class="cov8" title="729">{
+                                if resI != resJ </span><span class="cov8" title="735">{
                                         return construct.ResourceIdLess(resI, resJ)
                                 }</span>
                         }
@@ -20564,7 +20564,7 @@ func (e *Engine) GetViewsDag(view View, ctx solution_context.SolutionContext) (c
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Resource, Target: node.Parent})
                         delete(topo.Edges, construct.SimpleEdge{Source: node.Parent, Target: node.Resource})
                 }</span>
-                <span class="cov5" title="38">for edge := range topo.Edges </span><span class="cov5" title="51">{
+                <span class="cov5" title="38">for edge := range topo.Edges </span><span class="cov5" title="54">{
                         if edge.Source == node.Parent || edge.Target == node.Parent </span><span class="cov1" title="1">{
                                 delete(topo.Edges, edge)
                                 delete(topo.Edges, edge)
@@ -20659,7 +20659,7 @@ func HasPath(topo Topology, sol solution_context.SolutionContext, source, target
 
 func checkPaths(topo Topology, sol solution_context.SolutionContext, source, target construct.ResourceId) (bool, error) <span class="cov4" title="33">{
         paths, err := path_selection.GetPaths(sol, source, target, func(source, target construct.ResourceId, path []construct.ResourceId) bool </span><span class="cov6" title="105">{
-                for i, res := range path </span><span class="cov7" title="369">{
+                for i, res := range path </span><span class="cov7" title="378">{
                         if i &lt; len(path)-1 &amp;&amp; (topo.Nodes[res.String()] != nil &amp;&amp; res != source &amp;&amp; res != target) </span><span class="cov5" title="45">{
                                 return false
                         }</span>
@@ -21215,12 +21215,12 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                 <span class="cov6" title="7">file := fileR
 
                 var unprocessedDeps []string
-                for dep := range resolvedDeps </span><span class="cov7" title="12">{
+                for dep := range resolvedDeps </span><span class="cov7" title="10">{
                         unprocessedDeps = append(unprocessedDeps, dep)
                 }</span>
 
                 <span class="cov6" title="7">processedDeps := make(map[string]struct{})
-                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="25">{
+                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="24">{
 
                         dep := unprocessedDeps[0]
                         unprocessedDeps = unprocessedDeps[1:]
@@ -21234,11 +21234,11 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="15">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="13">{
+                                <span class="cov8" title="15">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="14">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
-                        <span class="cov10" title="25">processedDeps[dep] = struct{}{}</span>
+                        <span class="cov10" title="24">processedDeps[dep] = struct{}{}</span>
                 }
         }
         <span class="cov4" title="3">return resolvedDeps, nil</span>
@@ -21687,7 +21687,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111906">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111847">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -21755,7 +21755,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111906">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111847">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -24099,15 +24099,18 @@ func addPulumiKubernetesProviders(g construct.Graph) error <span class="cov0" ti
                 if !ok </span><span class="cov0" title="0">{
                         return errors.Join(nerr, fmt.Errorf("resource %s is a kubernetes resource but does not have an id as cluster property (is: %T)", id, cluster))
                 }</span>
-                <span class="cov0" title="0">clusterRes, err := g.Vertex(clusterId)
+                <span class="cov0" title="0">upstreams, err := construct.DirectUpstreamDependencies(g, clusterId)
                 if err != nil </span><span class="cov0" title="0">{
                         return errors.Join(nerr, err)
                 }</span>
-                <span class="cov0" title="0">kubeconfig, err := clusterRes.GetProperty("KubeConfig")
-                if err != nil </span><span class="cov0" title="0">{
-                        return errors.Join(nerr, err)
-                }</span>
-                <span class="cov0" title="0">provider, ok := providers[kubeconfig.(construct.ResourceId)]
+                <span class="cov0" title="0">var kubeconfig construct.ResourceId
+                for _, upstream := range upstreams </span><span class="cov0" title="0">{
+                        if kubeconfigId.Matches(upstream) </span><span class="cov0" title="0">{
+                                kubeconfig = upstream
+                                break</span>
+                        }
+                }
+                <span class="cov0" title="0">provider, ok := providers[kubeconfig]
                 if !ok </span><span class="cov0" title="0">{
                         return errors.Join(nerr, fmt.Errorf("resource %s is a kubernetes resource but does not have a provider resource for cluster %s", id, clusterId))
                 }</span>
@@ -27995,12 +27998,9 @@ func ConsumeFromResource(consumer, emitter *construct.Resource, ctx DynamicConte
                                         addErr(consume, emit, err)
                                         continue</span>
                                 }
-                                <span class="cov0" title="0">pval, err := resource.GetProperty(consume.PropertyPath)
-                                if err != nil </span><span class="cov0" title="0">{
-                                        addErr(consume, emit, err)
-                                        continue</span>
-                                }
-                                <span class="cov0" title="0">if consume.Converter != "" </span><span class="cov0" title="0">{
+                                // we ignore the error here because if we cant get the property we will attempt to apply it as a constraint later on
+                                <span class="cov0" title="0">pval, _ := resource.GetProperty(consume.PropertyPath)
+                                if consume.Converter != "" </span><span class="cov0" title="0">{
                                         val, err = consume.Convert(val, id, ctx)
                                         if err != nil </span><span class="cov0" title="0">{
                                                 addErr(consume, emit, err)
@@ -38265,7 +38265,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="114">{
+func (f *PackageFile) Path() string <span class="cov10" title="117">{
         return f.FPath
 }</span>
 
@@ -42025,7 +42025,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="117">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="115">{
         return pf.path
 }</span>
 
@@ -42518,7 +42518,7 @@ var (
 func init() <span class="cov1" title="1">{
         for l := range levelColours </span><span class="cov8" title="7">{
                 ll := len(l.String())
-                if levelWidth &lt; ll </span><span class="cov3" title="2">{
+                if levelWidth &lt; ll </span><span class="cov5" title="3">{
                         levelWidth = ll
                 }</span>
         }
