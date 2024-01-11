@@ -14756,21 +14756,21 @@ import (
 
         construct "github.com/klothoplatform/klotho/pkg/construct2"
         "github.com/klothoplatform/klotho/pkg/dot"
-        knowledgebase2 "github.com/klothoplatform/klotho/pkg/knowledge_base2"
+        knowledgebase "github.com/klothoplatform/klotho/pkg/knowledge_base2"
 )
 
-func dotAttributes(kb knowledgebase2.TemplateKB, r *construct.Resource) map[string]string <span class="cov0" title="0">{
+func dotAttributes(kb knowledgebase.TemplateKB, r *construct.Resource) map[string]string <span class="cov0" title="0">{
         a := make(map[string]string)
         a["label"] = r.ID.String()
         a["shape"] = "box"
         tmpl, _ := kb.GetResourceTemplate(r.ID)
-        if tmpl != nil </span><span class="cov0" title="0">{
+        if tmpl != nil &amp;&amp; len(tmpl.Classification.Is) &gt; 0 </span><span class="cov0" title="0">{
                 a["label"] += fmt.Sprintf("\n%v", tmpl.Classification.Is)
         }</span>
         <span class="cov0" title="0">return a</span>
 }
 
-func dotEdgeAttributes(e construct.ResourceEdge) map[string]string <span class="cov0" title="0">{
+func dotEdgeAttributes(kb knowledgebase.TemplateKB, g construct.Graph, e construct.ResourceEdge) map[string]string <span class="cov0" title="0">{
         a := make(map[string]string)
         _ = e.Source.WalkProperties(func(path construct.PropertyPath, nerr error) error </span><span class="cov0" title="0">{
                 v := path.Get()
@@ -14787,10 +14787,14 @@ func dotEdgeAttributes(e construct.ResourceEdge) map[string]string <span class="
                         a["label"] = fmt.Sprintf("%s\n%d", a["label"], e.Properties.Weight)
                 }</span>
         }
+        <span class="cov0" title="0">sideEffect, err := knowledgebase.IsOperationalResourceSideEffect(g, kb, e.Source.ID, e.Target.ID)
+        if err == nil &amp;&amp; sideEffect </span><span class="cov0" title="0">{
+                a["color"] = "green"
+        }</span>
         <span class="cov0" title="0">return a</span>
 }
 
-func GraphToDOT(kb knowledgebase2.TemplateKB, g construct.Graph, out io.Writer) error <span class="cov0" title="0">{
+func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) error <span class="cov0" title="0">{
         ids, err := construct.TopologicalSort(g)
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -14837,13 +14841,13 @@ func GraphToDOT(kb knowledgebase2.TemplateKB, g construct.Graph, out io.Writer) 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov0" title="0">printf("  %q -&gt; %q%s\n", e.Source, e.Target, dot.AttributesToString(dotEdgeAttributes(edge)))</span>
+                <span class="cov0" title="0">printf("  %q -&gt; %q%s\n", e.Source, e.Target, dot.AttributesToString(dotEdgeAttributes(kb, g, edge)))</span>
         }
         <span class="cov0" title="0">printf("}\n")
         return errs</span>
 }
 
-func GraphToSVG(kb knowledgebase2.TemplateKB, g construct.Graph, prefix string) error <span class="cov0" title="0">{
+func GraphToSVG(kb knowledgebase.TemplateKB, g construct.Graph, prefix string) error <span class="cov0" title="0">{
         if debugDir := os.Getenv("KLOTHO_DEBUG_DIR"); debugDir != "" </span><span class="cov0" title="0">{
                 prefix = filepath.Join(debugDir, prefix)
         }</span>
@@ -20355,7 +20359,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="92326">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="92282">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -20363,15 +20367,15 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1747">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1750">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="248629">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="248556">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="232893">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="232855">{
         return ctx.KB
 }</span>
 
@@ -20817,18 +20821,18 @@ func (e *Engine) setupAncestry(
 }
 
 func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v *visualizer.VisResource) error <span class="cov5" title="46">{
-        glue, err := knowledgebase.Downstream(
+        local, err := knowledgebase.Downstream(
                 sol.DataflowGraph(),
                 sol.KnowledgeBase(),
                 v.ID,
                 knowledgebase.ResourceLocalLayer,
         )
         if err != nil </span><span class="cov0" title="0">{
-                return fmt.Errorf("failed to get glue layer for %s: %w", v.ID, err)
+                return fmt.Errorf("failed to get local layer for %s: %w", v.ID, err)
         }</span>
-        <span class="cov5" title="46">for _, glueElem := range glue </span><span class="cov7" title="169">{
-                if GetResourceVizTag(e.Kb, view, glueElem) == SmallIconTag </span><span class="cov5" title="50">{
-                        v.Children.Add(glueElem)
+        <span class="cov5" title="46">for _, localElem := range local </span><span class="cov7" title="169">{
+                if GetResourceVizTag(e.Kb, view, localElem) == SmallIconTag </span><span class="cov5" title="50">{
+                        v.Children.Add(localElem)
                 }</span>
         }
 
@@ -20848,7 +20852,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="546">for _, p := range tmpl.Properties </span><span class="cov10" title="1946">{
+                <span class="cov8" title="546">for _, p := range tmpl.Properties </span><span class="cov10" title="1948">{
                         if p.Details().Namespace </span><span class="cov8" title="546">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -20887,8 +20891,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="8">for _, p := range tmpl.Properties </span><span class="cov5" title="45">{
-                        if !p.Details().Namespace </span><span class="cov5" title="37">{
+                <span class="cov3" title="8">for _, p := range tmpl.Properties </span><span class="cov5" title="30">{
+                        if !p.Details().Namespace </span><span class="cov4" title="22">{
                                 continue</span>
                         }
                         <span class="cov3" title="8">v, err := thisRes.GetProperty(p.Details().Path)
@@ -21172,9 +21176,9 @@ func (p EnvVarInjection) Transform(input *types.InputFiles, fileDeps *types.File
         <span class="cov6" title="7">return errs.ErrOrNil()</span>
 }
 
-func validateValue(kind string, value string) bool <span class="cov8" title="13">{
-        for _, v := range SupportedKindValues[kind] </span><span class="cov10" title="20">{
-                if v == value </span><span class="cov8" title="11">{
+func validateValue(kind string, value string) bool <span class="cov8" title="14">{
+        for _, v := range SupportedKindValues[kind] </span><span class="cov10" title="21">{
+                if v == value </span><span class="cov8" title="12">{
                         return true
                 }</span>
         }
@@ -21193,18 +21197,18 @@ func ParseDirectiveToEnvVars(cap *annotation.Capability) (EnvironmentVariableDir
         if envVars == nil </span><span class="cov0" title="0">{
                 return EnvironmentVariableDirectiveResult{}, nil
         }</span>
-        <span class="cov8" title="13">for name, v := range envVars </span><span class="cov9" title="17">{
+        <span class="cov8" title="13">for name, v := range envVars </span><span class="cov9" title="18">{
 
                 v, ok := v.(string)
                 if !ok </span><span class="cov0" title="0">{
                         return EnvironmentVariableDirectiveResult{}, errors.New("environment variable directive must have values as strings")
                 }</span>
-                <span class="cov9" title="17">valueSplit := strings.Split(v, ".")
+                <span class="cov9" title="18">valueSplit := strings.Split(v, ".")
                 if len(valueSplit) != 2 </span><span class="cov1" title="1">{
                         return EnvironmentVariableDirectiveResult{}, errors.New("invalid environment variable directive value")
                 }</span>
 
-                <span class="cov9" title="16">kind := valueSplit[0]
+                <span class="cov9" title="17">kind := valueSplit[0]
                 value := valueSplit[1]
 
                 _, ok = SupportedKindValues[kind]
@@ -21212,17 +21216,17 @@ func ParseDirectiveToEnvVars(cap *annotation.Capability) (EnvironmentVariableDir
                         return EnvironmentVariableDirectiveResult{}, errors.New("invalid value for 'kind' of environment variable value")
                 }</span>
 
-                <span class="cov8" title="13">if !validateValue(kind, value) </span><span class="cov3" title="2">{
+                <span class="cov8" title="14">if !validateValue(kind, value) </span><span class="cov3" title="2">{
                         return EnvironmentVariableDirectiveResult{}, fmt.Errorf("value, %s, is not valid for kind, %s", value, kind)
                 }</span>
 
-                <span class="cov8" title="11">if overallKind == "" </span><span class="cov6" title="6">{
+                <span class="cov8" title="12">if overallKind == "" </span><span class="cov6" title="7">{
                         overallKind = kind
                 }</span> else<span class="cov5" title="5"> if overallKind != kind </span><span class="cov1" title="1">{
                         return EnvironmentVariableDirectiveResult{}, errors.New("cannot have multiple resource kinds in environment variables for single annotation")
                 }</span>
 
-                <span class="cov7" title="10">foundVariable := types.NewEnvironmentVariable(name, nil, value)
+                <span class="cov8" title="11">foundVariable := types.NewEnvironmentVariable(name, nil, value)
 
                 foundVars.Add(foundVariable)</span>
         }
@@ -21560,12 +21564,12 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                 <span class="cov6" title="7">file := fileR
 
                 var unprocessedDeps []string
-                for dep := range resolvedDeps </span><span class="cov8" title="14">{
+                for dep := range resolvedDeps </span><span class="cov7" title="12">{
                         unprocessedDeps = append(unprocessedDeps, dep)
                 }</span>
 
                 <span class="cov6" title="7">processedDeps := make(map[string]struct{})
-                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="26">{
+                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="27">{
 
                         dep := unprocessedDeps[0]
                         unprocessedDeps = unprocessedDeps[1:]
@@ -21575,15 +21579,15 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                                 if unit.Get(importedFilePath) == nil </span><span class="cov0" title="0">{
                                         return nil, fmt.Errorf("file '%s' imported by '%s' not found", importedFilePath, dep)
                                 }</span>
-                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov5" title="5">{
+                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov5" title="6">{
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov7" title="12">{
+                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="15">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
-                        <span class="cov10" title="26">processedDeps[dep] = struct{}{}</span>
+                        <span class="cov10" title="27">processedDeps[dep] = struct{}{}</span>
                 }
         }
         <span class="cov4" title="3">return resolvedDeps, nil</span>
@@ -22032,7 +22036,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="112029">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111660">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -22100,7 +22104,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="112029">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111660">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -31142,7 +31146,7 @@ func (s *SetProperty) Contains(value any, contains any) bool <span class="cov5" 
                 return false
         }</span>
 
-        <span class="cov5" title="3">for _, val := range valSet.M </span><span class="cov7" title="5">{
+        <span class="cov5" title="3">for _, val := range valSet.M </span><span class="cov8" title="6">{
                 if reflect.DeepEqual(contains, val) </span><span class="cov1" title="1">{
                         return true
                 }</span>
@@ -36232,14 +36236,14 @@ func (h *restAPIHandler) findMiddleware(n *sitter.Node) []*sitter.Node <span cla
 }
 
 func (h *restAPIHandler) findFileForFunctionName(files []*types.SourceFile, funcName string) (f *types.SourceFile, functionNode *sitter.Node) <span class="cov4" title="4">{
-        for _, f := range files </span><span class="cov6" title="8">{
+        for _, f := range files </span><span class="cov6" title="6">{
                 nextMatch := doQuery(f.Tree().RootNode(), findFunction)
-                for </span><span class="cov8" title="13">{
+                for </span><span class="cov7" title="9">{
                         match, found := nextMatch()
-                        if !found </span><span class="cov5" title="5">{
+                        if !found </span><span class="cov4" title="3">{
                                 break</span>
                         }
-                        <span class="cov6" title="8">function_name, function := match["function_name"], match["function"]
+                        <span class="cov6" title="6">function_name, function := match["function_name"], match["function"]
 
                         if query.NodeContentEquals(function_name, funcName) </span><span class="cov4" title="3">{
                                 return f, function
@@ -36762,7 +36766,7 @@ import (
 )
 
 // doQuery is a thin wrapper around `query.Exec` to use go as the Language.
-func doQuery(c *sitter.Node, q string) query.NextMatchFunc <span class="cov10" title="145">{
+func doQuery(c *sitter.Node, q string) query.NextMatchFunc <span class="cov10" title="143">{
         return query.Exec(Language, c, q)
 }</span>
 </pre>
@@ -38825,7 +38829,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="116">{
+func (f *PackageFile) Path() string <span class="cov10" title="114">{
         return f.FPath
 }</span>
 
@@ -42585,7 +42589,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="115">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="118">{
         return pf.path
 }</span>
 
