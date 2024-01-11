@@ -20359,7 +20359,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="92282">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="91750">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -20367,15 +20367,15 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1750">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1746">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="248556">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="247434">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="232855">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="232208">{
         return ctx.KB
 }</span>
 
@@ -20852,7 +20852,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="546">for _, p := range tmpl.Properties </span><span class="cov10" title="1948">{
+                <span class="cov8" title="546">for _, p := range tmpl.Properties </span><span class="cov10" title="1936">{
                         if p.Details().Namespace </span><span class="cov8" title="546">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -20891,8 +20891,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="8">for _, p := range tmpl.Properties </span><span class="cov5" title="30">{
-                        if !p.Details().Namespace </span><span class="cov4" title="22">{
+                <span class="cov3" title="8">for _, p := range tmpl.Properties </span><span class="cov5" title="48">{
+                        if !p.Details().Namespace </span><span class="cov5" title="40">{
                                 continue</span>
                         }
                         <span class="cov3" title="8">v, err := thisRes.GetProperty(p.Details().Path)
@@ -21564,30 +21564,30 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                 <span class="cov6" title="7">file := fileR
 
                 var unprocessedDeps []string
-                for dep := range resolvedDeps </span><span class="cov7" title="12">{
+                for dep := range resolvedDeps </span><span class="cov7" title="10">{
                         unprocessedDeps = append(unprocessedDeps, dep)
                 }</span>
 
                 <span class="cov6" title="7">processedDeps := make(map[string]struct{})
-                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="27">{
+                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="24">{
 
                         dep := unprocessedDeps[0]
                         unprocessedDeps = unprocessedDeps[1:]
                         imports := fileDeps[dep]
 
-                        for importedFilePath := range imports </span><span class="cov8" title="16">{
+                        for importedFilePath := range imports </span><span class="cov8" title="15">{
                                 if unit.Get(importedFilePath) == nil </span><span class="cov0" title="0">{
                                         return nil, fmt.Errorf("file '%s' imported by '%s' not found", importedFilePath, dep)
                                 }</span>
-                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov5" title="6">{
+                                <span class="cov8" title="15">if file.Path() == importedFilePath </span><span class="cov6" title="6">{
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="15">{
+                                <span class="cov8" title="15">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="14">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
-                        <span class="cov10" title="27">processedDeps[dep] = struct{}{}</span>
+                        <span class="cov10" title="24">processedDeps[dep] = struct{}{}</span>
                 }
         }
         <span class="cov4" title="3">return resolvedDeps, nil</span>
@@ -22036,7 +22036,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111660">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111774">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -22104,7 +22104,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111660">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111774">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -26504,10 +26504,10 @@ func NewEdgeKB(edges EdgeMap) EdgeKB <span class="cov1" title="1">{
         edgesByType := map[reflect.Type]*ResourceEdges{}
         for edge := range edges </span><span class="cov10" title="7">{
                 edgeMap[edge] = edges[edge]
-                if _, found := edgesByType[edge.Source]; !found </span><span class="cov1" title="1">{
+                if _, found := edgesByType[edge.Source]; !found </span><span class="cov4" title="2">{
                         edgesByType[edge.Source] = &amp;ResourceEdges{}
                 }</span>
-                <span class="cov10" title="7">if _, found := edgesByType[edge.Destination]; !found </span><span class="cov7" title="4">{
+                <span class="cov10" title="7">if _, found := edgesByType[edge.Destination]; !found </span><span class="cov6" title="3">{
                         edgesByType[edge.Destination] = &amp;ResourceEdges{}
                 }</span>
                 <span class="cov10" title="7">edgesByType[edge.Source].Outgoing = append(edgesByType[edge.Source].Outgoing, edge)
@@ -31146,7 +31146,7 @@ func (s *SetProperty) Contains(value any, contains any) bool <span class="cov5" 
                 return false
         }</span>
 
-        <span class="cov5" title="3">for _, val := range valSet.M </span><span class="cov8" title="6">{
+        <span class="cov5" title="3">for _, val := range valSet.M </span><span class="cov7" title="5">{
                 if reflect.DeepEqual(contains, val) </span><span class="cov1" title="1">{
                         return true
                 }</span>
@@ -36236,14 +36236,14 @@ func (h *restAPIHandler) findMiddleware(n *sitter.Node) []*sitter.Node <span cla
 }
 
 func (h *restAPIHandler) findFileForFunctionName(files []*types.SourceFile, funcName string) (f *types.SourceFile, functionNode *sitter.Node) <span class="cov4" title="4">{
-        for _, f := range files </span><span class="cov6" title="6">{
+        for _, f := range files </span><span class="cov6" title="8">{
                 nextMatch := doQuery(f.Tree().RootNode(), findFunction)
-                for </span><span class="cov7" title="9">{
+                for </span><span class="cov8" title="13">{
                         match, found := nextMatch()
-                        if !found </span><span class="cov4" title="3">{
+                        if !found </span><span class="cov5" title="5">{
                                 break</span>
                         }
-                        <span class="cov6" title="6">function_name, function := match["function_name"], match["function"]
+                        <span class="cov6" title="8">function_name, function := match["function_name"], match["function"]
 
                         if query.NodeContentEquals(function_name, funcName) </span><span class="cov4" title="3">{
                                 return f, function
@@ -36766,7 +36766,7 @@ import (
 )
 
 // doQuery is a thin wrapper around `query.Exec` to use go as the Language.
-func doQuery(c *sitter.Node, q string) query.NextMatchFunc <span class="cov10" title="143">{
+func doQuery(c *sitter.Node, q string) query.NextMatchFunc <span class="cov10" title="145">{
         return query.Exec(Language, c, q)
 }</span>
 </pre>
@@ -38829,7 +38829,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="114">{
+func (f *PackageFile) Path() string <span class="cov10" title="116">{
         return f.FPath
 }</span>
 
@@ -42589,7 +42589,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="118">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="116">{
         return pf.path
 }</span>
 
