@@ -231,7 +231,7 @@
 				
 				<option value="file87">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/evaluator.go (6.2%)</option>
 				
-				<option value="file88">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/graph.go (0.0%)</option>
+				<option value="file88">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/graph.go (2.1%)</option>
 				
 				<option value="file89">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_edge.go (0.0%)</option>
 				
@@ -239,7 +239,7 @@
 				
 				<option value="file91">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_path_expand.go (0.0%)</option>
 				
-				<option value="file92">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_property.go (0.0%)</option>
+				<option value="file92">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_property.go (8.1%)</option>
 				
 				<option value="file93">github.com/klothoplatform/klotho/pkg/engine2/operational_rule/operational_action.go (52.7%)</option>
 				
@@ -14877,11 +14877,12 @@ func GraphToSVG(kb knowledgebase2.TemplateKB, g construct.Graph, prefix string) 
 		<pre class="file" id="file80" style="display: none">package engine2
 
 import (
-        "github.com/klothoplatform/klotho/pkg/engine2/solution_context"
         "os"
         "slices"
         "sync"
         "time"
+
+        "github.com/klothoplatform/klotho/pkg/engine2/solution_context"
 
         "github.com/alitto/pond"
         "github.com/dominikbraun/graph"
@@ -14976,8 +14977,11 @@ func (e *Engine) EdgeCanBeExpanded(ctx *solutionContext, source construct.Resour
                                 Source: tempSource,
                                 Target: tempTarget,
                         }, ctx.KnowledgeBase(), classification)
+                if err != nil </span><span class="cov0" title="0">{
+                        return false, cacheable, err
+                }</span>
 
-                tempSourceResource, err := tempGraph.Vertex(tempSource)
+                <span class="cov0" title="0">tempSourceResource, err := tempGraph.Vertex(tempSource)
                 if err != nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
@@ -17007,14 +17011,14 @@ func (eval *Evaluator) pathVertices(source, target construct.ResourceId) (graphC
         <span class="cov0" title="0">return changes, errs</span>
 }
 
-func UpdateEdgeId(e construct.SimpleEdge, oldId, newId construct.ResourceId) construct.SimpleEdge <span class="cov0" title="0">{
+func UpdateEdgeId(e construct.SimpleEdge, oldId, newId construct.ResourceId) construct.SimpleEdge <span class="cov8" title="1">{
         switch </span>{
-        case e.Source == oldId:<span class="cov0" title="0">
+        case e.Source == oldId:<span class="cov8" title="1">
                 e.Source = newId</span>
         case e.Target == oldId:<span class="cov0" title="0">
                 e.Target = newId</span>
         }
-        <span class="cov0" title="0">return e</span>
+        <span class="cov8" title="1">return e</span>
 }
 
 func (eval *Evaluator) resourceVertices(
@@ -17966,6 +17970,7 @@ import (
         "fmt"
         "strings"
 
+        "github.com/dominikbraun/graph"
         construct "github.com/klothoplatform/klotho/pkg/construct2"
         "github.com/klothoplatform/klotho/pkg/engine2/constraints"
         "github.com/klothoplatform/klotho/pkg/engine2/operational_rule"
@@ -18080,6 +18085,11 @@ func (v *propertyVertex) Evaluate(eval *Evaluator) error <span class="cov0" titl
         <span class="cov0" title="0">if err := v.evaluateConstraints(sol, res); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
+        <span class="cov0" title="0">opCtx := operational_rule.OperationalRuleContext{
+                Solution: sol,
+                Property: v.Template,
+                Data:     knowledgebase.DynamicValueData{Resource: res.ID},
+        }
 
         // we know we cannot change properties of imported resources only users through constraints
         // we still want to be able to update ids in case they are setting the property of a namespaced resource
@@ -18087,15 +18097,13 @@ func (v *propertyVertex) Evaluate(eval *Evaluator) error <span class="cov0" titl
         //
         // we still need to run the resource operational rules though,
         // to make sure dependencies exist where properties have operational rules set
-        <span class="cov0" title="0">if err := v.evaluateResourceOperational(sol, res); err != nil </span><span class="cov0" title="0">{
+        if err := v.evaluateResourceOperational(res, &amp;opCtx); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">if !res.Imported </span><span class="cov0" title="0">{
-                if err := v.evaluateEdgeOperational(sol, res); err != nil </span><span class="cov0" title="0">{
-                        return err
-                }</span>
-        }
+        <span class="cov0" title="0">if err := v.evaluateEdgeOperational(res, &amp;opCtx); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
 
         <span class="cov0" title="0">if err := eval.UpdateId(v.Ref.Resource, res.ID); err != nil </span><span class="cov0" title="0">{
                 return err
@@ -18232,44 +18240,38 @@ func (v *propertyVertex) evaluateConstraints(sol solution_context.SolutionContex
         <span class="cov0" title="0">return nil</span>
 }
 
-func (v *propertyVertex) evaluateResourceOperational(sol solution_context.SolutionContext, res *construct.Resource) error <span class="cov0" title="0">{
+func (v *propertyVertex) evaluateResourceOperational(
+        res *construct.Resource,
+        opCtx operational_rule.OpRuleHandler,
+) error <span class="cov8" title="1">{
         if v.Template == nil || v.Template.Details().OperationalRule == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
 
-        <span class="cov0" title="0">opCtx := operational_rule.OperationalRuleContext{
-                Solution: sol,
-                Property: v.Template,
-                Data:     knowledgebase.DynamicValueData{Resource: res.ID},
-        }
-
-        err := opCtx.HandlePropertyRule(*v.Template.Details().OperationalRule)
+        <span class="cov8" title="1">err := opCtx.HandlePropertyRule(*v.Template.Details().OperationalRule)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not apply operational rule for %s: %w", v.Ref, err)
         }</span>
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (v *propertyVertex) evaluateEdgeOperational(sol solution_context.SolutionContext, res *construct.Resource) error <span class="cov0" title="0">{
+func (v *propertyVertex) evaluateEdgeOperational(
+        res *construct.Resource,
+        opCtx operational_rule.OpRuleHandler,
+) error <span class="cov8" title="1">{
         oldId := v.Ref.Resource
-
-        opCtx := operational_rule.OperationalRuleContext{
-                Solution: sol,
-                Property: v.Template,
-                Data:     knowledgebase.DynamicValueData{Resource: res.ID},
-        }
-
         var errs error
-        for edge, rules := range v.EdgeRules </span><span class="cov0" title="0">{
-                for _, rule := range rules </span><span class="cov0" title="0">{
+        for edge, rules := range v.EdgeRules </span><span class="cov8" title="1">{
+                for _, rule := range rules </span><span class="cov8" title="1">{
                         // In case one of the previous rules changed the ID, update it
                         edge = UpdateEdgeId(edge, oldId, res.ID)
 
-                        opCtx.Data.Edge = &amp;construct.Edge{
-                                Source: edge.Source,
-                                Target: edge.Target,
-                        }
+                        opCtx.SetData(knowledgebase.DynamicValueData{
+                                Resource: res.ID,
+                                Edge:     &amp;graph.Edge[construct.ResourceId]{Source: edge.Source, Target: edge.Target},
+                        })
+
                         err := opCtx.HandleOperationalRule(rule)
                         if err != nil </span><span class="cov0" title="0">{
                                 errs = errors.Join(errs, fmt.Errorf(
@@ -18279,7 +18281,7 @@ func (v *propertyVertex) evaluateEdgeOperational(sol solution_context.SolutionCo
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return errs</span>
+        <span class="cov8" title="1">return errs</span>
 }
 
 func (v *propertyVertex) Ready(eval *Evaluator) (ReadyPriority, error) <span class="cov0" title="0">{
@@ -18802,15 +18804,23 @@ import (
         "go.uber.org/zap"
 )
 
+//go:generate         mockgen -source=./operational_rule.go --destination=../operational_eval/operational_rule_mock_test.go --package=operational_eval
+
 type (
         OperationalRuleContext struct {
                 Solution solution_context.SolutionContext
                 Property knowledgebase.Property
                 Data     knowledgebase.DynamicValueData
         }
+
+        OpRuleHandler interface {
+                HandleOperationalRule(rule knowledgebase.OperationalRule) error
+                HandlePropertyRule(rule knowledgebase.PropertyRule) error
+                SetData(data knowledgebase.DynamicValueData)
+        }
 )
 
-func (ctx OperationalRuleContext) HandleOperationalRule(rule knowledgebase.OperationalRule) error <span class="cov0" title="0">{
+func (ctx *OperationalRuleContext) HandleOperationalRule(rule knowledgebase.OperationalRule) error <span class="cov0" title="0">{
         shouldRun, err := EvaluateIfCondition(rule.If, ctx.Solution, ctx.Data)
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -18838,7 +18848,7 @@ func (ctx OperationalRuleContext) HandleOperationalRule(rule knowledgebase.Opera
         <span class="cov0" title="0">return errs</span>
 }
 
-func (ctx OperationalRuleContext) HandlePropertyRule(rule knowledgebase.PropertyRule) error <span class="cov0" title="0">{
+func (ctx *OperationalRuleContext) HandlePropertyRule(rule knowledgebase.PropertyRule) error <span class="cov0" title="0">{
         if ctx.Property == nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("property rule has no property")
         }</span>
@@ -18887,6 +18897,10 @@ func (ctx OperationalRuleContext) HandlePropertyRule(rule knowledgebase.Property
         }
         <span class="cov0" title="0">return errs</span>
 }
+
+func (ctx *OperationalRuleContext) SetData(data knowledgebase.DynamicValueData) <span class="cov0" title="0">{
+        ctx.Data = data
+}</span>
 
 // CleanProperty clears the property associated with the rule if it no longer matches the rule.
 // For array properties, each element must match at least one step selector and non-matching
@@ -19440,7 +19454,6 @@ type (
 
                 SetCtx(ctx OperationalRuleContext)
         }
-
         SpreadPlacer struct {
                 ctx OperationalRuleContext
         }
@@ -20342,7 +20355,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="92618">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="92326">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -20350,15 +20363,15 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1749">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1747">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="249220">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="248629">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="233188">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="232893">{
         return ctx.KB
 }</span>
 
@@ -20835,7 +20848,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="546">for _, p := range tmpl.Properties </span><span class="cov10" title="1961">{
+                <span class="cov8" title="546">for _, p := range tmpl.Properties </span><span class="cov10" title="1946">{
                         if p.Details().Namespace </span><span class="cov8" title="546">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -20874,8 +20887,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="8">for _, p := range tmpl.Properties </span><span class="cov5" title="40">{
-                        if !p.Details().Namespace </span><span class="cov5" title="32">{
+                <span class="cov3" title="8">for _, p := range tmpl.Properties </span><span class="cov5" title="45">{
+                        if !p.Details().Namespace </span><span class="cov5" title="37">{
                                 continue</span>
                         }
                         <span class="cov3" title="8">v, err := thisRes.GetProperty(p.Details().Path)
@@ -21159,9 +21172,9 @@ func (p EnvVarInjection) Transform(input *types.InputFiles, fileDeps *types.File
         <span class="cov6" title="7">return errs.ErrOrNil()</span>
 }
 
-func validateValue(kind string, value string) bool <span class="cov8" title="14">{
-        for _, v := range SupportedKindValues[kind] </span><span class="cov10" title="21">{
-                if v == value </span><span class="cov8" title="12">{
+func validateValue(kind string, value string) bool <span class="cov8" title="13">{
+        for _, v := range SupportedKindValues[kind] </span><span class="cov10" title="20">{
+                if v == value </span><span class="cov8" title="11">{
                         return true
                 }</span>
         }
@@ -21180,18 +21193,18 @@ func ParseDirectiveToEnvVars(cap *annotation.Capability) (EnvironmentVariableDir
         if envVars == nil </span><span class="cov0" title="0">{
                 return EnvironmentVariableDirectiveResult{}, nil
         }</span>
-        <span class="cov8" title="13">for name, v := range envVars </span><span class="cov9" title="18">{
+        <span class="cov8" title="13">for name, v := range envVars </span><span class="cov9" title="17">{
 
                 v, ok := v.(string)
                 if !ok </span><span class="cov0" title="0">{
                         return EnvironmentVariableDirectiveResult{}, errors.New("environment variable directive must have values as strings")
                 }</span>
-                <span class="cov9" title="18">valueSplit := strings.Split(v, ".")
+                <span class="cov9" title="17">valueSplit := strings.Split(v, ".")
                 if len(valueSplit) != 2 </span><span class="cov1" title="1">{
                         return EnvironmentVariableDirectiveResult{}, errors.New("invalid environment variable directive value")
                 }</span>
 
-                <span class="cov9" title="17">kind := valueSplit[0]
+                <span class="cov9" title="16">kind := valueSplit[0]
                 value := valueSplit[1]
 
                 _, ok = SupportedKindValues[kind]
@@ -21199,17 +21212,17 @@ func ParseDirectiveToEnvVars(cap *annotation.Capability) (EnvironmentVariableDir
                         return EnvironmentVariableDirectiveResult{}, errors.New("invalid value for 'kind' of environment variable value")
                 }</span>
 
-                <span class="cov8" title="14">if !validateValue(kind, value) </span><span class="cov3" title="2">{
+                <span class="cov8" title="13">if !validateValue(kind, value) </span><span class="cov3" title="2">{
                         return EnvironmentVariableDirectiveResult{}, fmt.Errorf("value, %s, is not valid for kind, %s", value, kind)
                 }</span>
 
-                <span class="cov8" title="12">if overallKind == "" </span><span class="cov6" title="7">{
+                <span class="cov8" title="11">if overallKind == "" </span><span class="cov6" title="6">{
                         overallKind = kind
                 }</span> else<span class="cov5" title="5"> if overallKind != kind </span><span class="cov1" title="1">{
                         return EnvironmentVariableDirectiveResult{}, errors.New("cannot have multiple resource kinds in environment variables for single annotation")
                 }</span>
 
-                <span class="cov8" title="11">foundVariable := types.NewEnvironmentVariable(name, nil, value)
+                <span class="cov7" title="10">foundVariable := types.NewEnvironmentVariable(name, nil, value)
 
                 foundVars.Add(foundVariable)</span>
         }
@@ -21547,7 +21560,7 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                 <span class="cov6" title="7">file := fileR
 
                 var unprocessedDeps []string
-                for dep := range resolvedDeps </span><span class="cov7" title="12">{
+                for dep := range resolvedDeps </span><span class="cov8" title="14">{
                         unprocessedDeps = append(unprocessedDeps, dep)
                 }</span>
 
@@ -21562,11 +21575,11 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                                 if unit.Get(importedFilePath) == nil </span><span class="cov0" title="0">{
                                         return nil, fmt.Errorf("file '%s' imported by '%s' not found", importedFilePath, dep)
                                 }</span>
-                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov5" title="6">{
+                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov5" title="5">{
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="14">{
+                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov7" title="12">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
@@ -22019,7 +22032,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="112026">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="112029">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -22087,7 +22100,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="112026">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="112029">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -38812,7 +38825,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="114">{
+func (f *PackageFile) Path() string <span class="cov10" title="116">{
         return f.FPath
 }</span>
 
@@ -42572,7 +42585,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="116">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="115">{
         return pf.path
 }</span>
 
