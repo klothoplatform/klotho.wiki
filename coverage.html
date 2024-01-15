@@ -159,7 +159,7 @@
 				
 				<option value="file51">github.com/klothoplatform/klotho/pkg/construct2/paths.go (0.0%)</option>
 				
-				<option value="file52">github.com/klothoplatform/klotho/pkg/construct2/properties.go (60.8%)</option>
+				<option value="file52">github.com/klothoplatform/klotho/pkg/construct2/properties.go (72.5%)</option>
 				
 				<option value="file53">github.com/klothoplatform/klotho/pkg/construct2/property_ref.go (0.0%)</option>
 				
@@ -8092,7 +8092,7 @@ func (r *Resource) PropertyPath(pathStr string) (PropertyPath, error) <span clas
                 }</span>
                 <span class="cov7" title="73">if value.IsValid() </span><span class="cov7" title="71">{
                         if value.Kind() == reflect.Struct </span><span class="cov0" title="0">{
-                                _, ok := value.Interface().(set.HashedSet[string, any])
+                                hs, ok := value.Interface().(set.HashedSet[string, any])
                                 if !ok </span><span class="cov0" title="0">{
                                         return &amp;PropertyPathError{
                                                 Path:  pathParts[:i],
@@ -8100,7 +8100,7 @@ func (r *Resource) PropertyPath(pathStr string) (PropertyPath, error) <span clas
                                         }
                                 }</span>
                                 // NOTE: this depends on the internals of set.HashedSet
-                                <span class="cov0" title="0">value = value.FieldByName("M")</span>
+                                <span class="cov0" title="0">value = reflect.ValueOf(hs.M)</span>
                         } else<span class="cov7" title="71"> if value.Kind() != reflect.Map </span><span class="cov2" title="2">{
                                 return &amp;PropertyPathError{
                                         Path:  pathParts[:i-1],
@@ -8414,15 +8414,15 @@ func (i *mapValuePathItem) Remove(value any) (err error) <span class="cov3" titl
         return nil</span>
 }
 
-func (i *mapValuePathItem) Get() any <span class="cov6" title="29">{
+func (i *mapValuePathItem) Get() any <span class="cov6" title="42">{
         if !i.m.IsValid() </span><span class="cov1" title="1">{
                 return nil
         }</span>
-        <span class="cov6" title="28">v := i.m.MapIndex(i.key)
+        <span class="cov6" title="41">v := i.m.MapIndex(i.key)
         if !v.IsValid() </span><span class="cov3" title="4">{
                 return nil
         }</span>
-        <span class="cov5" title="24">return v.Interface()</span>
+        <span class="cov6" title="37">return v.Interface()</span>
 }
 
 func (i *mapValuePathItem) parent() PropertyPathItem <span class="cov5" title="14">{
@@ -8507,7 +8507,7 @@ func (i *arrayIndexPathItem) Remove(value any) (err error) <span class="cov3" ti
         return nil</span>
 }
 
-func (i *arrayIndexPathItem) Get() any <span class="cov4" title="11">{
+func (i *arrayIndexPathItem) Get() any <span class="cov5" title="14">{
         return i.a.Index(i.index).Interface()
 }</span>
 
@@ -8533,7 +8533,7 @@ func (i PropertyPath) Remove(value any) error <span class="cov4" title="10">{
 }</span>
 
 // Get returns the value at this path item.
-func (i PropertyPath) Get() any <span class="cov6" title="40">{
+func (i PropertyPath) Get() any <span class="cov7" title="56">{
         return i[len(i)-1].Get()
 }</span>
 
@@ -8541,30 +8541,30 @@ func (i PropertyPath) parent() PropertyPathItem <span class="cov0" title="0">{
         return i[len(i)-1].parent()
 }</span>
 
-func (i PropertyPath) Parts() []string <span class="cov4" title="9">{
+func (i PropertyPath) Parts() []string <span class="cov6" title="30">{
         parts := make([]string, len(i))
-        for idx, item := range i </span><span class="cov5" title="16">{
+        for idx, item := range i </span><span class="cov7" title="51">{
                 switch item := item.(type) </span>{
-                case *mapValuePathItem:<span class="cov5" title="14">
+                case *mapValuePathItem:<span class="cov6" title="43">
                         key := item.key.String()
-                        if strings.ContainsAny(key, ".[") </span><span class="cov1" title="1">{
+                        if strings.ContainsAny(key, ".[") </span><span class="cov3" title="4">{
                                 key = "[" + key + "]"
-                        }</span> else<span class="cov4" title="13"> if idx &gt; 0 </span><span class="cov3" title="4">{
+                        }</span> else<span class="cov6" title="39"> if idx &gt; 0 </span><span class="cov4" title="11">{
                                 key = "." + key
                         }</span>
-                        <span class="cov5" title="14">parts[idx] = key</span>
-                case *arrayIndexPathItem:<span class="cov2" title="2">
+                        <span class="cov6" title="43">parts[idx] = key</span>
+                case *arrayIndexPathItem:<span class="cov4" title="8">
                         parts[idx] = fmt.Sprintf("[%d]", item.index)</span>
                 }
         }
-        <span class="cov4" title="9">return parts</span>
+        <span class="cov6" title="30">return parts</span>
 }
 
-func (i PropertyPath) String() string <span class="cov0" title="0">{
+func (i PropertyPath) String() string <span class="cov5" title="21">{
         return strings.Join(i.Parts(), "")
 }</span>
 
-func (i PropertyPath) Last() PropertyPathItem <span class="cov0" title="0">{
+func (i PropertyPath) Last() PropertyPathItem <span class="cov4" title="9">{
         return i[len(i)-1]
 }</span>
 
@@ -8572,12 +8572,12 @@ type WalkPropertiesFunc func(path PropertyPath, err error) error
 
 var stringerType = reflect.TypeOf((*fmt.Stringer)(nil)).Elem()
 
-func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov0" title="0">{
+func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title="8">{
         var toString func(elem reflect.Value) string
         keyType := m.Type().Key()
         switch </span>{
-        case keyType.Kind() == reflect.String:<span class="cov0" title="0">
-                toString = func(elem reflect.Value) string </span><span class="cov0" title="0">{ return elem.String() }</span>
+        case keyType.Kind() == reflect.String:<span class="cov4" title="8">
+                toString = func(elem reflect.Value) string </span><span class="cov4" title="12">{ return elem.String() }</span>
 
         case keyType.Implements(stringerType):<span class="cov0" title="0">
                 toString = func(elem reflect.Value) string </span><span class="cov0" title="0">{ return elem.Interface().(fmt.Stringer).String() }</span>
@@ -8586,13 +8586,13 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov0" title=
                 return nil, fmt.Errorf("expected map[string|fmt.Stringer]..., got %s", m.Type())</span>
         }
 
-        <span class="cov0" title="0">keys := m.MapKeys()
-        sort.Slice(keys, func(i, j int) bool </span><span class="cov0" title="0">{
+        <span class="cov4" title="8">keys := m.MapKeys()
+        sort.Slice(keys, func(i, j int) bool </span><span class="cov3" title="6">{
                 a := toString(keys[i])
                 b := toString(keys[j])
                 return a &lt; b
         }</span>)
-        <span class="cov0" title="0">return keys, nil</span>
+        <span class="cov4" title="8">return keys, nil</span>
 }
 
 var SkipProperty = fmt.Errorf("skip property")
@@ -8601,56 +8601,85 @@ var SkipProperty = fmt.Errorf("skip property")
 // SkipProperty, the property and its decendants (if a map or array type) is skipped. If fn returns
 // StopWalk, the walk is stopped.
 // NOTE: does not walk over the _keys_ of any maps, only values.
-func (r *Resource) WalkProperties(fn WalkPropertiesFunc) error <span class="cov0" title="0">{
+func (r *Resource) WalkProperties(fn WalkPropertiesFunc) error <span class="cov3" title="5">{
         queue := make([]PropertyPath, len(r.Properties))
         props := reflect.ValueOf(r.Properties)
         keys, _ := mapKeys(props)
-        for i, k := range keys </span><span class="cov0" title="0">{
+        for i, k := range keys </span><span class="cov4" title="7">{
                 queue[i] = PropertyPath{&amp;mapValuePathItem{m: props, key: k}}
         }</span>
 
-        <span class="cov0" title="0">var err error
-        var item PropertyPath
-        for len(queue) &gt; 0 </span><span class="cov0" title="0">{
-                item, queue = queue[0], queue[1:]
+        <span class="cov3" title="5">var err error
+        var current PropertyPath
+        for len(queue) &gt; 0 </span><span class="cov5" title="16">{
+                current, queue = queue[0], queue[1:]
 
-                err = fn(item, err)
+                appendPath := func(item PropertyPathItem) PropertyPath </span><span class="cov4" title="9">{
+                        n := make(PropertyPath, len(current)+1)
+                        copy(n, current)
+                        n[len(n)-1] = item
+                        return n
+                }</span>
+
+                <span class="cov5" title="16">err = fn(current, err)
                 if err == StopWalk </span><span class="cov0" title="0">{
                         return nil
                 }</span>
-                <span class="cov0" title="0">if err == SkipProperty </span><span class="cov0" title="0">{
+                <span class="cov5" title="16">if err == SkipProperty </span><span class="cov0" title="0">{
                         err = nil
                         continue</span>
                 }
 
-                <span class="cov0" title="0">v := reflect.ValueOf(item.Get())
+                <span class="cov5" title="16">added := make(set.Set[string])
+                v := reflect.ValueOf(current.Get())
                 switch v.Kind() </span>{
-                case reflect.Map:<span class="cov0" title="0">
+                case reflect.Map:<span class="cov1" title="1">
                         keys, err := mapKeys(v)
                         if err != nil </span><span class="cov0" title="0">{
                                 return err
                         }</span>
-                        <span class="cov0" title="0">for _, k := range keys </span><span class="cov0" title="0">{
-                                queue = append(queue, append(item, &amp;mapValuePathItem{
-                                        _parent: item.Last(),
+                        <span class="cov1" title="1">for _, k := range keys </span><span class="cov2" title="2">{
+                                queue = append(queue, appendPath(&amp;mapValuePathItem{
+                                        _parent: current.Last(),
+                                        m:       v,
+                                        key:     k,
+                                }))
+                                added.Add(queue[len(queue)-1].String())
+                        }</span>
+
+                case reflect.Array, reflect.Slice:<span class="cov1" title="1">
+                        // Go backwards so that if the walk function removes an item, we don't skip items (or cause a panic)
+                        // due to items shifting down.
+                        for i := v.Len() - 1; i &gt;= 0; i-- </span><span class="cov2" title="3">{
+                                queue = append(queue, appendPath(&amp;arrayIndexPathItem{
+                                        _parent: current.Last(),
+                                        a:       v,
+                                        index:   i,
+                                }))
+                                added.Add(queue[len(queue)-1].String())
+                        }</span>
+
+                case reflect.Struct:<span class="cov2" title="2">
+                        // Only support HashedSet[string, any]
+                        hs, ok := v.Interface().(set.HashedSet[string, any])
+                        if !ok </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov2" title="2">v = reflect.ValueOf(hs.M)
+                        keys, err := mapKeys(v)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                        <span class="cov2" title="2">for _, k := range keys </span><span class="cov3" title="4">{
+                                queue = append(queue, appendPath(&amp;mapValuePathItem{
+                                        _parent: current.Last(),
                                         m:       v,
                                         key:     k,
                                 }))
                         }</span>
-
-                case reflect.Array, reflect.Slice:<span class="cov0" title="0">
-                        // Go backwards so that if the walk function removes an item, we don't skip items (or cause a panic)
-                        // due to items shifting down.
-                        for i := v.Len() - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                                queue = append(queue, append(item, &amp;arrayIndexPathItem{
-                                        _parent: item.Last(),
-                                        a:       v,
-                                        index:   i,
-                                }))
-                        }</span>
                 }
         }
-        <span class="cov0" title="0">return err</span>
+        <span class="cov3" title="5">return err</span>
 }
 
 func (p Properties) MarshalYAML() (interface{}, error) <span class="cov0" title="0">{
@@ -20340,7 +20369,7 @@ func NewSolutionContext(kb knowledgebase.TemplateKB) *solutionContext <span clas
                 Dataflow: graph_addons.LoggingGraph[construct.ResourceId, *construct.Resource]{
                         Log:   zap.L().With(zap.String("graph", "dataflow")).Sugar(),
                         Graph: construct.NewGraph(),
-                        Hash:  func(r *construct.Resource) construct.ResourceId </span><span class="cov5" title="454">{ return r.ID }</span>,
+                        Hash:  func(r *construct.Resource) construct.ResourceId </span><span class="cov5" title="453">{ return r.ID }</span>,
                 },
                 Deployment:      construct.NewAcyclicGraph(),
                 decisions:       &amp;solution_context.MemoryRecord{},
@@ -20354,32 +20383,32 @@ func (s solutionContext) Solve() error <span class="cov3" title="16">{
         return s.propertyEval.Evaluate()
 }</span>
 
-func (s solutionContext) With(key string, value any) solution_context.SolutionContext <span class="cov7" title="4359">{
+func (s solutionContext) With(key string, value any) solution_context.SolutionContext <span class="cov7" title="4343">{
         s.stack = append(s.stack, solution_context.KV{Key: key, Value: value})
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="92290">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="92166">{
         return solution_context.NewRawView(ctx)
 }</span>
 
-func (ctx solutionContext) OperationalView() solution_context.OperationalView <span class="cov6" title="1662">{
+func (ctx solutionContext) OperationalView() solution_context.OperationalView <span class="cov6" title="1661">{
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1747">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1756">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="248530">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="248184">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="232646">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="232357">{
         return ctx.KB
 }</span>
 
-func (ctx solutionContext) Constraints() *constraints.Constraints <span class="cov6" title="2199">{
+func (ctx solutionContext) Constraints() *constraints.Constraints <span class="cov6" title="2191">{
         return ctx.constraints
 }</span>
 
@@ -20404,7 +20433,7 @@ func (ctx solutionContext) LoadGraph(graph construct.Graph) error <span class="c
 
         // ensure any deployment dependencies due to properties are in place
         <span class="cov3" title="16">return construct.WalkGraph(ctx.RawView(), func(id construct.ResourceId, resource *construct.Resource, nerr error) error </span><span class="cov4" title="123">{
-                return errors.Join(nerr, resource.WalkProperties(func(path construct.PropertyPath, werr error) error </span><span class="cov5" title="557">{
+                return errors.Join(nerr, resource.WalkProperties(func(path construct.PropertyPath, werr error) error </span><span class="cov5" title="673">{
                         prop := path.Get()
                         err := solution_context.AddDeploymentDependenciesFromVal(ctx, resource, prop)
                         return errors.Join(werr, err)
@@ -20417,7 +20446,7 @@ func (c solutionContext) GetDecisions() solution_context.DecisionRecords <span c
 }</span>
 
 // RecordDecision snapshots the current stack and records the decision
-func (c solutionContext) RecordDecision(d solution_context.SolveDecision) <span class="cov6" title="3473">{
+func (c solutionContext) RecordDecision(d solution_context.SolveDecision) <span class="cov6" title="3462">{
         c.decisions.AddRecord(c.stack, d)
 }</span>
 
@@ -20453,12 +20482,12 @@ func (view MakeOperationalView) Traits() *graph.Traits <span class="cov0" title=
         return view.Dataflow.Traits()
 }</span>
 
-func (view MakeOperationalView) AddVertex(value *construct.Resource, options ...func(*graph.VertexProperties)) error <span class="cov6" title="227">{
+func (view MakeOperationalView) AddVertex(value *construct.Resource, options ...func(*graph.VertexProperties)) error <span class="cov6" title="226">{
         err := view.raw().AddVertex(value, options...)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov6" title="227">return view.MakeResourcesOperational([]*construct.Resource{value})</span>
+        <span class="cov6" title="226">return view.MakeResourcesOperational([]*construct.Resource{value})</span>
 }
 
 func (view MakeOperationalView) AddVerticesFrom(g construct.Graph) error <span class="cov4" title="16">{
@@ -20490,11 +20519,11 @@ func (view MakeOperationalView) AddVerticesFrom(g construct.Graph) error <span c
         <span class="cov4" title="16">return view.MakeResourcesOperational(resources)</span>
 }
 
-func (view MakeOperationalView) raw() solution_context.RawAccessView <span class="cov10" title="3598">{
+func (view MakeOperationalView) raw() solution_context.RawAccessView <span class="cov10" title="3597">{
         return solution_context.NewRawView(solutionContext(view))
 }</span>
 
-func (view MakeOperationalView) MakeResourcesOperational(resources []*construct.Resource) error <span class="cov7" title="243">{
+func (view MakeOperationalView) MakeResourcesOperational(resources []*construct.Resource) error <span class="cov7" title="242">{
         return view.propertyEval.AddResources(resources...)
 }</span>
 
@@ -20649,17 +20678,17 @@ func (e *Engine) VisualizeViews(ctx solution_context.SolutionContext) ([]klotho_
         return []klotho_io.File{iac_topo, dataflow_topo}, err</span>
 }
 
-func GetResourceVizTag(kb knowledgebase.TemplateKB, view View, resource construct.ResourceId) Tag <span class="cov9" title="1443">{
+func GetResourceVizTag(kb knowledgebase.TemplateKB, view View, resource construct.ResourceId) Tag <span class="cov9" title="1440">{
         template, err := kb.GetResourceTemplate(resource)
 
         if template == nil || err != nil </span><span class="cov0" title="0">{
                 return NoRenderTag
         }</span>
-        <span class="cov9" title="1443">tag, found := template.Views[string(view)]
+        <span class="cov9" title="1440">tag, found := template.Views[string(view)]
         if !found </span><span class="cov8" title="440">{
                 return NoRenderTag
         }</span>
-        <span class="cov9" title="1003">return Tag(tag)</span>
+        <span class="cov9" title="1000">return Tag(tag)</span>
 }
 
 func (e *Engine) GetViewsDag(view View, sol solution_context.SolutionContext) (visualizer.VisGraph, error) <span class="cov4" title="16">{
@@ -20689,10 +20718,10 @@ func (e *Engine) GetViewsDag(view View, sol solution_context.SolutionContext) (v
         <span class="cov4" title="16">var errs error
 
         // First pass gets all the vertices (groups or big icons)
-        for _, id := range ids </span><span class="cov7" title="309">{
+        for _, id := range ids </span><span class="cov7" title="308">{
                 var err error
                 switch tag := GetResourceVizTag(e.Kb, view, id); tag </span>{
-                case NoRenderTag, SmallIconTag:<span class="cov7" title="263">
+                case NoRenderTag, SmallIconTag:<span class="cov7" title="262">
                         continue</span>
                 case ParentIconTag, BigIconTag:<span class="cov5" title="46">
                         err = viewDag.AddVertex(&amp;visualizer.VisResource{
@@ -20710,7 +20739,7 @@ func (e *Engine) GetViewsDag(view View, sol solution_context.SolutionContext) (v
         }</span>
 
         // Second pass sets up the small icons &amp; parents
-        <span class="cov4" title="16">for _, id := range ids </span><span class="cov7" title="309">{
+        <span class="cov4" title="16">for _, id := range ids </span><span class="cov7" title="308">{
                 switch tag := GetResourceVizTag(e.Kb, view, id); tag </span>{
                 case ParentIconTag, BigIconTag:<span class="cov5" title="46">
                         err := e.setupAncestry(sol, view, viewDag, id)
@@ -20721,7 +20750,7 @@ func (e *Engine) GetViewsDag(view View, sol solution_context.SolutionContext) (v
         }
 
         // Third pass for the edges. Needs to happen after parents to exclude edges to a node's ancestry
-        <span class="cov4" title="16">for _, id := range ids </span><span class="cov7" title="309">{
+        <span class="cov4" title="16">for _, id := range ids </span><span class="cov7" title="308">{
                 switch tag := GetResourceVizTag(e.Kb, view, id); tag </span>{
                 case ParentIconTag, BigIconTag:<span class="cov5" title="46">
                         err := e.makeEdges(sol, view, viewDag, id)
@@ -20843,8 +20872,8 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
         }</span>
 
         <span class="cov5" title="46">var errs error
-        for _, id := range ids </span><span class="cov9" title="1205">{
-                if id.Namespace == "" </span><span class="cov8" title="659">{
+        for _, id := range ids </span><span class="cov9" title="1203">{
+                if id.Namespace == "" </span><span class="cov8" title="657">{
                         continue</span>
                 }
                 <span class="cov8" title="546">tmpl, err := sol.KnowledgeBase().GetResourceTemplate(id)
@@ -20852,7 +20881,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="546">for _, p := range tmpl.Properties </span><span class="cov10" title="1949">{
+                <span class="cov8" title="546">for _, p := range tmpl.Properties </span><span class="cov10" title="1952">{
                         if p.Details().Namespace </span><span class="cov8" title="546">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -20891,8 +20920,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="8">for _, p := range tmpl.Properties </span><span class="cov5" title="39">{
-                        if !p.Details().Namespace </span><span class="cov5" title="31">{
+                <span class="cov3" title="8">for _, p := range tmpl.Properties </span><span class="cov5" title="57">{
+                        if !p.Details().Namespace </span><span class="cov5" title="49">{
                                 continue</span>
                         }
                         <span class="cov3" title="8">v, err := thisRes.GetProperty(p.Details().Path)
@@ -21569,7 +21598,7 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                 }</span>
 
                 <span class="cov6" title="7">processedDeps := make(map[string]struct{})
-                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="26">{
+                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="27">{
 
                         dep := unprocessedDeps[0]
                         unprocessedDeps = unprocessedDeps[1:]
@@ -21583,11 +21612,11 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="14">{
+                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="15">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
-                        <span class="cov10" title="26">processedDeps[dep] = struct{}{}</span>
+                        <span class="cov10" title="27">processedDeps[dep] = struct{}{}</span>
                 }
         }
         <span class="cov4" title="3">return resolvedDeps, nil</span>
@@ -22036,7 +22065,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111698">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111921">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -22104,7 +22133,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111698">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111921">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -38829,7 +38858,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="113">{
+func (f *PackageFile) Path() string <span class="cov10" title="116">{
         return f.FPath
 }</span>
 
@@ -42589,7 +42618,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="118">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="119">{
         return pf.path
 }</span>
 
