@@ -8577,7 +8577,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         keyType := m.Type().Key()
         switch </span>{
         case keyType.Kind() == reflect.String:<span class="cov4" title="8">
-                toString = func(elem reflect.Value) string </span><span class="cov4" title="12">{ return elem.String() }</span>
+                toString = func(elem reflect.Value) string </span><span class="cov5" title="14">{ return elem.String() }</span>
 
         case keyType.Implements(stringerType):<span class="cov0" title="0">
                 toString = func(elem reflect.Value) string </span><span class="cov0" title="0">{ return elem.Interface().(fmt.Stringer).String() }</span>
@@ -8587,7 +8587,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         }
 
         <span class="cov4" title="8">keys := m.MapKeys()
-        sort.Slice(keys, func(i, j int) bool </span><span class="cov3" title="6">{
+        sort.Slice(keys, func(i, j int) bool </span><span class="cov4" title="7">{
                 a := toString(keys[i])
                 b := toString(keys[j])
                 return a &lt; b
@@ -8941,16 +8941,16 @@ import (
         "go.uber.org/zap"
 )
 
-func (e *Engine) ListResources() []construct.Resource <span class="cov7" title="25">{
+func (e *Engine) ListResources() []construct.Resource <span class="cov7" title="26">{
         var resources []construct.Resource
-        for _, res := range e.Guardrails.AllowedResources </span><span class="cov10" title="100">{
+        for _, res := range e.Guardrails.AllowedResources </span><span class="cov10" title="104">{
                 resource, err := e.CreateResourceFromId(res)
                 if err != nil </span><span class="cov0" title="0">{
                         zap.S().Warnf("Error creating resource from id (%s) during ListResources: %s", res, err)
                 }</span>
-                <span class="cov10" title="100">resources = append(resources, resource)</span>
+                <span class="cov10" title="104">resources = append(resources, resource)</span>
         }
-        <span class="cov7" title="25">return resources</span>
+        <span class="cov7" title="26">return resources</span>
 }
 
 func (e *Engine) ListResourcesByType() []string <span class="cov0" title="0">{
@@ -10102,22 +10102,22 @@ func (e *Engine) ExpandConstructs() <span class="cov1" title="1">{
         }
 }
 
-func (e *Engine) expandConstruct(constructType string, attributes map[string]any, c construct.Construct) ([]*ExpansionSolution, error) <span class="cov5" title="5">{
+func (e *Engine) expandConstruct(constructType string, attributes map[string]any, c construct.Construct) ([]*ExpansionSolution, error) <span class="cov4" title="5">{
         var baseResource construct.Resource
         for _, res := range e.ListResources() </span><span class="cov8" title="20">{
                 if res.Id().Type == constructType </span><span class="cov0" title="0">{
                         baseResource = res
                 }</span>
         }
-        <span class="cov5" title="5">expansionSet := ExpansionSet{Construct: c}
+        <span class="cov4" title="5">expansionSet := ExpansionSet{Construct: c}
         for attribute := range attributes </span><span class="cov4" title="4">{
                 expansionSet.Attributes = append(expansionSet.Attributes, attribute)
         }</span>
-        <span class="cov5" title="5">solutions, err := e.findPossibleExpansions(expansionSet, baseResource)
+        <span class="cov4" title="5">solutions, err := e.findPossibleExpansions(expansionSet, baseResource)
         if err != nil &amp;&amp; len(solutions) == 0 </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov5" title="5">var result []*ExpansionSolution
+        <span class="cov4" title="5">var result []*ExpansionSolution
         exists := map[string]*construct.ResourceGraph{}
         for _, sol := range solutions </span><span class="cov6" title="9">{
                 s := sol.Graph.String()
@@ -10126,10 +10126,10 @@ func (e *Engine) expandConstruct(constructType string, attributes map[string]any
                         exists[s] = sol.Graph
                 }</span>
         }
-        <span class="cov5" title="5">return addNamesAndReferencesToGraphs(c, result), nil</span>
+        <span class="cov4" title="5">return addNamesAndReferencesToGraphs(c, result), nil</span>
 }
 
-func addNamesAndReferencesToGraphs(c construct.Construct, solutions []*ExpansionSolution) []*ExpansionSolution <span class="cov5" title="5">{
+func addNamesAndReferencesToGraphs(c construct.Construct, solutions []*ExpansionSolution) []*ExpansionSolution <span class="cov4" title="5">{
         endSolutions := []*ExpansionSolution{}
         for _, sol := range solutions </span><span class="cov6" title="8">{
                 graph := construct.NewResourceGraph()
@@ -10151,10 +10151,10 @@ func addNamesAndReferencesToGraphs(c construct.Construct, solutions []*Expansion
                 }</span>
                 <span class="cov6" title="8">endSolutions = append(endSolutions, &amp;ExpansionSolution{Graph: graph, DirectlyMappedResources: mappedRes})</span>
         }
-        <span class="cov5" title="5">return endSolutions</span>
+        <span class="cov4" title="5">return endSolutions</span>
 }
 
-func (e *Engine) findPossibleExpansions(expansionSet ExpansionSet, baseResource construct.Resource) ([]*ExpansionSolution, error) <span class="cov5" title="5">{
+func (e *Engine) findPossibleExpansions(expansionSet ExpansionSet, baseResource construct.Resource) ([]*ExpansionSolution, error) <span class="cov4" title="5">{
         var possibleExpansions []*ExpansionSolution
         var joinedErr error
         for _, res := range e.ListResources() </span><span class="cov8" title="20">{
@@ -10182,26 +10182,26 @@ func (e *Engine) findPossibleExpansions(expansionSet ExpansionSet, baseResource 
                         possibleExpansions = append(possibleExpansions, &amp;ExpansionSolution{Graph: expansion, DirectlyMappedResources: []construct.Resource{res}})
                 }</span>
         }
-        <span class="cov5" title="5">return possibleExpansions, joinedErr</span>
+        <span class="cov4" title="5">return possibleExpansions, joinedErr</span>
 }
 
-func (e *Engine) findExpansions(attributes []string, rg *construct.ResourceGraph, baseResource construct.Resource, functionality construct.Functionality) ([]*construct.ResourceGraph, error) <span class="cov8" title="17">{
+func (e *Engine) findExpansions(attributes []string, rg *construct.ResourceGraph, baseResource construct.Resource, functionality construct.Functionality) ([]*construct.ResourceGraph, error) <span class="cov7" title="17">{
         if len(attributes) == 0 </span><span class="cov6" title="9">{
                 return []*construct.ResourceGraph{rg}, nil
         }</span>
         <span class="cov6" title="8">var possibleExpansions []*construct.ResourceGraph
-        for _, attribute := range attributes </span><span class="cov6" title="9">{
-                for _, res := range e.ListResources() </span><span class="cov10" title="35">{
-                        if res.Id().Type == baseResource.Id().Type </span><span class="cov6" title="9">{
+        for _, attribute := range attributes </span><span class="cov6" title="10">{
+                for _, res := range e.ListResources() </span><span class="cov10" title="39">{
+                        if res.Id().Type == baseResource.Id().Type </span><span class="cov6" title="10">{
                                 continue</span>
                         }
-                        <span class="cov9" title="26">var paths []knowledgebase.Path
-                        for _, path := range e.KnowledgeBase.FindPaths(baseResource, res, knowledgebase.EdgeConstraint{}) </span><span class="cov9" title="24">{
-                                if !e.containsUnneccessaryHopsInPath(graph.Edge[construct.Resource]{Source: baseResource, Destination: res}, path, knowledgebase.EdgeData{}) </span><span class="cov9" title="24">{
+                        <span class="cov9" title="29">var paths []knowledgebase.Path
+                        for _, path := range e.KnowledgeBase.FindPaths(baseResource, res, knowledgebase.EdgeConstraint{}) </span><span class="cov8" title="25">{
+                                if !e.containsUnneccessaryHopsInPath(graph.Edge[construct.Resource]{Source: baseResource, Destination: res}, path, knowledgebase.EdgeData{}) </span><span class="cov8" title="25">{
                                         paths = append(paths, path)
                                 }</span>
                         }
-                        <span class="cov9" title="26">if e.ClassificationDocument.GivesAttributeForFunctionality(res, attribute, functionality) &amp;&amp; len(paths) != 0 </span><span class="cov5" title="7">{
+                        <span class="cov9" title="29">if e.ClassificationDocument.GivesAttributeForFunctionality(res, attribute, functionality) &amp;&amp; len(paths) != 0 </span><span class="cov5" title="7">{
                                 rg.AddDependency(baseResource, res)
                                 unsatisfiedAttributes := []string{}
                                 for _, ms := range attributes </span><span class="cov6" title="10">{
@@ -10221,7 +10221,7 @@ func (e *Engine) findExpansions(attributes []string, rg *construct.ResourceGraph
         <span class="cov5" title="7">if len(possibleExpansions) == 0 </span><span class="cov2" title="2">{
                 return nil, fmt.Errorf("no expansions found for attributes %v", attributes)
         }</span>
-        <span class="cov5" title="5">return possibleExpansions, nil</span>
+        <span class="cov4" title="5">return possibleExpansions, nil</span>
 }
 </pre>
 		
@@ -11666,39 +11666,39 @@ func (e *Engine) ValidateConstraints(context *SolveContext) []constraints.Constr
         <span class="cov5" title="12">return unsatisfied</span>
 }
 
-func (e *Engine) CreateConstructFromId(id construct.ResourceId) (construct.BaseConstruct, error) <span class="cov10" title="107">{
+func (e *Engine) CreateConstructFromId(id construct.ResourceId) (construct.BaseConstruct, error) <span class="cov10" title="111">{
         provider, ok := e.Providers[id.Provider]
         if !ok </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("unknown provider %s", id.Provider)
         }</span>
-        <span class="cov10" title="107">return provider.CreateConstructFromId(id, e.Context.WorkingState)</span>
+        <span class="cov10" title="111">return provider.CreateConstructFromId(id, e.Context.WorkingState)</span>
 }
 
-func (e *Engine) CreateResourceFromId(id construct.ResourceId) (construct.Resource, error) <span class="cov10" title="107">{
+func (e *Engine) CreateResourceFromId(id construct.ResourceId) (construct.Resource, error) <span class="cov10" title="111">{
         c, err := e.CreateConstructFromId(id)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov10" title="107">if r, ok := c.(construct.Resource); ok </span><span class="cov10" title="107">{
+        <span class="cov10" title="111">if r, ok := c.(construct.Resource); ok </span><span class="cov10" title="111">{
                 crefs := r.BaseConstructRefs()
-                if crefs == nil </span><span class="cov10" title="107">{
+                if crefs == nil </span><span class="cov10" title="111">{
                         err = createConstructRefs(r)
                         if err != nil </span><span class="cov0" title="0">{
                                 return nil, err
                         }</span>
                 }
-                <span class="cov10" title="107">return r, nil</span>
+                <span class="cov10" title="111">return r, nil</span>
         }
         <span class="cov0" title="0">return nil, fmt.Errorf("construct %s is not a resource (was %T)", id, c)</span>
 }
 
-func createConstructRefs(r construct.Resource) error <span class="cov10" title="107">{
+func createConstructRefs(r construct.Resource) error <span class="cov10" title="111">{
         v := reflect.ValueOf(r).Elem()
         f := v.FieldByName("ConstructRefs")
         if !f.IsValid() </span><span class="cov0" title="0">{
                 return fmt.Errorf("resource %s does not have a ConstructRefs field", r.Id())
         }</span>
-        <span class="cov10" title="107">f.Set(reflect.ValueOf(make(construct.BaseConstructSet)))
+        <span class="cov10" title="111">f.Set(reflect.ValueOf(make(construct.BaseConstructSet)))
         return nil</span>
 }
 
@@ -11975,7 +11975,7 @@ func (e *Engine) expandEdge(dep graph.Edge[construct.Resource], context *SolveCo
                         }
                 }</span>
         }
-        <span class="cov6" title="11">for _, edge := range edges </span><span class="cov7" title="12">{
+        <span class="cov6" title="11">for _, edge := range edges </span><span class="cov6" title="12">{
                 zap.S().Debugf("Adding dependency from %s -&gt; %s", edge.Source.Id(), edge.Destination.Id())
                 e.handleDecision(context, Decision{
                         Action: ActionConnect,
@@ -12012,7 +12012,7 @@ func (e *Engine) determineCorrectPaths(dep graph.Edge[construct.Resource], edgeD
         var satisfyAttributeData []knowledgebase.Path
         for _, p := range paths </span><span class="cov6" title="11">{
                 satisfies := true
-                for _, edge := range p </span><span class="cov7" title="12">{
+                for _, edge := range p </span><span class="cov6" title="12">{
                         for k := range edgeData.Attributes </span><span class="cov0" title="0">{
                                 // If its a direct edge we need to make sure the source contains the attributes, otherwise ignore the source of the dependency
                                 if edge.Source != reflect.TypeOf(dep.Source) || len(p) == 1 </span><span class="cov0" title="0">{
@@ -12031,7 +12031,7 @@ func (e *Engine) determineCorrectPaths(dep graph.Edge[construct.Resource], edgeD
                                         }
                                 }
                         }
-                        <span class="cov7" title="12">if !satisfies </span><span class="cov0" title="0">{
+                        <span class="cov6" title="12">if !satisfies </span><span class="cov0" title="0">{
                                 break</span>
                         }
                 }
@@ -12056,7 +12056,7 @@ func (e *Engine) determineCorrectPaths(dep graph.Edge[construct.Resource], edgeD
 // We check if the source and destination of the dependency have a functionality. If they do, we check if the functionality of the source or destination
 // is the same as the functionality of the source or destination of the edge in the path. If it is then we ensure that the source or destination of the edge
 // in the path is not the same as the source or destination of the dependency. If it is then we know that the edge in the path is an unnecessary hop to get to the destination
-func (e *Engine) containsUnneccessaryHopsInPath(dep graph.Edge[construct.Resource], p knowledgebase.Path, edgeData knowledgebase.EdgeData) bool <span class="cov9" title="35">{
+func (e *Engine) containsUnneccessaryHopsInPath(dep graph.Edge[construct.Resource], p knowledgebase.Path, edgeData knowledgebase.EdgeData) bool <span class="cov9" title="36">{
         destType := reflect.TypeOf(dep.Destination)
         srcType := reflect.TypeOf(dep.Source)
 
@@ -12066,18 +12066,18 @@ func (e *Engine) containsUnneccessaryHopsInPath(dep graph.Edge[construct.Resourc
         }</span>
 
         // Here we check if the edge or destination functionality exist within the path in another resource. If they do, we know that the path contains unnecessary hops.
-        <span class="cov9" title="35">for _, edge := range p </span><span class="cov10" title="41">{
-                if e.ClassificationDocument.GetFunctionality(dep.Destination) != construct.Unknown </span><span class="cov9" title="31">{
+        <span class="cov9" title="36">for _, edge := range p </span><span class="cov10" title="42">{
+                if e.ClassificationDocument.GetFunctionality(dep.Destination) != construct.Unknown </span><span class="cov9" title="32">{
                         if e.ClassificationDocument.GetFunctionality(dep.Destination) == e.ClassificationDocument.GetFunctionality(reflect.New(edge.Destination).Elem().Interface().(construct.Resource)) &amp;&amp; edge.Destination != destType &amp;&amp; edge.Destination != srcType &amp;&amp;
                                 !collectionutil.Contains(mustExistTypes, edge.Destination) </span><span class="cov0" title="0">{
                                 return true
                         }</span>
-                        <span class="cov9" title="31">if e.ClassificationDocument.GetFunctionality(dep.Destination) == e.ClassificationDocument.GetFunctionality(reflect.New(edge.Source).Elem().Interface().(construct.Resource)) &amp;&amp; edge.Source != destType &amp;&amp; edge.Source != srcType &amp;&amp;
+                        <span class="cov9" title="32">if e.ClassificationDocument.GetFunctionality(dep.Destination) == e.ClassificationDocument.GetFunctionality(reflect.New(edge.Source).Elem().Interface().(construct.Resource)) &amp;&amp; edge.Source != destType &amp;&amp; edge.Source != srcType &amp;&amp;
                                 !collectionutil.Contains(mustExistTypes, edge.Source) </span><span class="cov0" title="0">{
                                 return true
                         }</span>
                 }
-                <span class="cov10" title="41">if e.ClassificationDocument.GetFunctionality(dep.Source) != construct.Unknown </span><span class="cov8" title="27">{
+                <span class="cov10" title="42">if e.ClassificationDocument.GetFunctionality(dep.Source) != construct.Unknown </span><span class="cov8" title="27">{
                         if e.ClassificationDocument.GetFunctionality(dep.Source) == e.ClassificationDocument.GetFunctionality(reflect.New(edge.Destination).Elem().Interface().(construct.Resource)) &amp;&amp; edge.Destination != srcType &amp;&amp; edge.Destination != destType &amp;&amp;
                                 !collectionutil.Contains(mustExistTypes, edge.Destination) </span><span class="cov0" title="0">{
                                 return true
@@ -12090,11 +12090,11 @@ func (e *Engine) containsUnneccessaryHopsInPath(dep graph.Edge[construct.Resourc
         }
 
         // Now we will look to see if there are duplicate functionality in resources within the edge, if there are we will say it contains unnecessary hops. We will verify first that those duplicates dont exist because of a constraint
-        <span class="cov9" title="35">foundFunc := map[construct.Functionality]bool{}
+        <span class="cov9" title="36">foundFunc := map[construct.Functionality]bool{}
         for _, res := range edgeData.Constraint.NodeMustExist </span><span class="cov6" title="11">{
                 mustExistTypes = append(mustExistTypes, reflect.TypeOf(res))
         }</span>
-        <span class="cov9" title="35">for _, edge := range p </span><span class="cov10" title="41">{
+        <span class="cov9" title="36">for _, edge := range p </span><span class="cov10" title="42">{
                 if edge.Source != srcType &amp;&amp; !collectionutil.Contains(mustExistTypes, edge.Source) </span><span class="cov4" title="5">{
                         functionality := e.ClassificationDocument.GetFunctionality(reflect.New(edge.Source).Elem().Interface().(construct.Resource))
                         if foundFunc[functionality] &amp;&amp; functionality != construct.Unknown </span><span class="cov0" title="0">{
@@ -12104,7 +12104,7 @@ func (e *Engine) containsUnneccessaryHopsInPath(dep graph.Edge[construct.Resourc
                 }
         }
 
-        <span class="cov9" title="35">return false</span>
+        <span class="cov9" title="36">return false</span>
 }
 
 func (e *Engine) findOptimalPath(paths []knowledgebase.Path) knowledgebase.Path <span class="cov6" title="11">{
@@ -12167,25 +12167,25 @@ func (e *Engine) findLowestWeightPaths(paths []knowledgebase.Path) []knowledgeba
 
 func (e *Engine) resolvePathWeight(path knowledgebase.Path) int <span class="cov6" title="11">{
         weight := 0
-        for _, edge := range path </span><span class="cov7" title="12">{
+        for _, edge := range path </span><span class="cov6" title="12">{
                 rEdge := toResourceEdge(edge)
                 weight += e.resolveEdgeWeight(rEdge)
         }</span>
         <span class="cov6" title="11">return weight</span>
 }
 
-func (e *Engine) resolveEdgeWeight(edge graph.Edge[construct.Resource]) int <span class="cov7" title="12">{
+func (e *Engine) resolveEdgeWeight(edge graph.Edge[construct.Resource]) int <span class="cov6" title="12">{
         weight := 0
         if e.ClassificationDocument.GetFunctionality(edge.Source) != construct.Unknown </span><span class="cov1" title="1">{
                 weight += 1
         }</span>
-        <span class="cov7" title="12">if e.ClassificationDocument.GetFunctionality(edge.Destination) != construct.Unknown </span><span class="cov6" title="11">{
+        <span class="cov6" title="12">if e.ClassificationDocument.GetFunctionality(edge.Destination) != construct.Unknown </span><span class="cov6" title="11">{
                 weight += 1
         }</span>
-        <span class="cov7" title="12">return weight</span>
+        <span class="cov6" title="12">return weight</span>
 }
 
-func toResourceEdge(edge knowledgebase.Edge) graph.Edge[construct.Resource] <span class="cov7" title="12">{
+func toResourceEdge(edge knowledgebase.Edge) graph.Edge[construct.Resource] <span class="cov6" title="12">{
         src := reflect.New(edge.Source.Elem()).Interface().(construct.Resource)
         dest := reflect.New(edge.Destination.Elem()).Interface().(construct.Resource)
         return graph.Edge[construct.Resource]{Source: src, Destination: dest}
@@ -20080,7 +20080,7 @@ func ignoreCriteria(
                         }</span>
                 }
         } else<span class="cov7" title="5"> {
-                for up := range nodes </span><span class="cov5" title="3">{
+                for up := range nodes </span><span class="cov6" title="4">{
                         t := ctx.KnowledgeBase().GetEdgeTemplate(up, resource)
                         if t == nil || !t.DeletionDependent </span><span class="cov3" title="2">{
                                 return false
@@ -20410,7 +20410,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="94729">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="93304">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -20422,11 +20422,11 @@ func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" 
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="280380">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov9" title="277283">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="288483">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov10" title="287466">{
         return ctx.KB
 }</span>
 
@@ -20700,17 +20700,17 @@ func (e *Engine) VisualizeViews(ctx solution_context.SolutionContext) ([]klotho_
         return []klotho_io.File{iac_topo, dataflow_topo}, err</span>
 }
 
-func GetResourceVizTag(kb knowledgebase.TemplateKB, view View, resource construct.ResourceId) Tag <span class="cov9" title="1519">{
+func GetResourceVizTag(kb knowledgebase.TemplateKB, view View, resource construct.ResourceId) Tag <span class="cov9" title="1464">{
         template, err := kb.GetResourceTemplate(resource)
 
         if template == nil || err != nil </span><span class="cov0" title="0">{
                 return NoRenderTag
         }</span>
-        <span class="cov9" title="1519">tag, found := template.Views[string(view)]
-        if !found </span><span class="cov8" title="443">{
+        <span class="cov9" title="1464">tag, found := template.Views[string(view)]
+        if !found </span><span class="cov8" title="418">{
                 return NoRenderTag
         }</span>
-        <span class="cov9" title="1076">return Tag(tag)</span>
+        <span class="cov9" title="1046">return Tag(tag)</span>
 }
 
 func (e *Engine) GetViewsDag(view View, sol solution_context.SolutionContext) (visualizer.VisGraph, error) <span class="cov4" title="18">{
@@ -20881,7 +20881,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed to get local layer for %s: %w", v.ID, err)
         }</span>
-        <span class="cov5" title="53">for _, localElem := range local </span><span class="cov7" title="172">{
+        <span class="cov5" title="53">for _, localElem := range local </span><span class="cov6" title="140">{
                 if GetResourceVizTag(e.Kb, view, localElem) == SmallIconTag </span><span class="cov5" title="53">{
                         v.Children.Add(localElem)
                 }</span>
@@ -20903,7 +20903,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="601">for _, p := range tmpl.Properties </span><span class="cov10" title="2254">{
+                <span class="cov8" title="601">for _, p := range tmpl.Properties </span><span class="cov10" title="2282">{
                         if p.Details().Namespace </span><span class="cov8" title="601">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -20942,8 +20942,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="65">{
-                        if !p.Details().Namespace </span><span class="cov5" title="53">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="56">{
+                        if !p.Details().Namespace </span><span class="cov5" title="44">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -20978,34 +20978,34 @@ func (e *Engine) findParent(
         <span class="cov5" title="41">bestParentWeight := math.MaxInt32
         var errs error
 candidateLoop:
-        for _, candidate := range glue </span><span class="cov6" title="139">{
-                if GetResourceVizTag(e.Kb, view, candidate) != ParentIconTag </span><span class="cov6" title="116">{
+        for _, candidate := range glue </span><span class="cov6" title="116">{
+                if GetResourceVizTag(e.Kb, view, candidate) != ParentIconTag </span><span class="cov6" title="105">{
                         continue</span>
                 }
-                <span class="cov4" title="23">path, err := pather.ShortestPath(candidate)
+                <span class="cov3" title="11">path, err := pather.ShortestPath(candidate)
                 if errors.Is(err, graph.ErrTargetNotReachable) </span><span class="cov0" title="0">{
                         continue</span>
-                } else<span class="cov4" title="23"> if err != nil </span><span class="cov0" title="0">{
+                } else<span class="cov3" title="11"> if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov4" title="23">for _, pathElem := range path[1 : len(path)-1] </span><span class="cov4" title="24">{
+                <span class="cov3" title="11">for _, pathElem := range path[1 : len(path)-1] </span><span class="cov3" title="12">{
                         pathTmpl, err := e.Kb.GetResourceTemplate(pathElem)
                         if err != nil </span><span class="cov0" title="0">{
                                 errs = errors.Join(errs, err)
                                 continue</span>
                         }
                         // Don't cross functional boundaries for parent attribution
-                        <span class="cov4" title="24">if pathTmpl.GetFunctionality() != knowledgebase.Unknown </span><span class="cov0" title="0">{
+                        <span class="cov3" title="12">if pathTmpl.GetFunctionality() != knowledgebase.Unknown </span><span class="cov0" title="0">{
                                 continue candidateLoop</span>
                         }
                 }
-                <span class="cov4" title="23">weight, err := graph_addons.PathWeight(sol.DataflowGraph(), graph_addons.Path[construct.ResourceId](path))
+                <span class="cov3" title="11">weight, err := graph_addons.PathWeight(sol.DataflowGraph(), graph_addons.Path[construct.ResourceId](path))
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov4" title="23">if weight &lt; bestParentWeight </span><span class="cov3" title="11">{
+                <span class="cov3" title="11">if weight &lt; bestParentWeight </span><span class="cov3" title="11">{
                         bestParentWeight = weight
                         bestParent = candidate
                 }</span>
@@ -21566,18 +21566,18 @@ type (
         }
 )
 
-func (resolver SourceFilesResolver) Resolve(unit *types.ExecutionUnit) (map[string]struct{}, error) <span class="cov2" title="2">{
+func (resolver SourceFilesResolver) Resolve(unit *types.ExecutionUnit) (map[string]struct{}, error) <span class="cov3" title="2">{
 
         var entrypoints []string
-        for entrypoint := range unit.Executable.Entrypoints </span><span class="cov2" title="2">{
+        for entrypoint := range unit.Executable.Entrypoints </span><span class="cov3" title="2">{
                 entrypoints = append(entrypoints, entrypoint)
         }</span>
 
         // Including the upstream check here ensures that the files containing annotations
         // representing upstream entrypoints relative to unit's existing entrypoints
         // are always included in the dependency graph.
-        <span class="cov2" title="2">var upstreamFiles []string
-        for _, fileR := range unit.Files() </span><span class="cov6" title="8">{
+        <span class="cov3" title="2">var upstreamFiles []string
+        for _, fileR := range unit.Files() </span><span class="cov7" title="8">{
                 for _, annotation := range resolver.UpstreamAnnotations </span><span class="cov4" title="3">{
                         if upstreamFile, ok := fileR.(*types.SourceFile); ok &amp;&amp; upstreamFile.IsAnnotatedWith(annotation) </span><span class="cov1" title="1">{
                                 upstreamDeps, err := resolver.resolveDependencies(unit, []string{upstreamFile.Path()})
@@ -21593,7 +21593,7 @@ func (resolver SourceFilesResolver) Resolve(unit *types.ExecutionUnit) (map[stri
                 }
         }
 
-        <span class="cov2" title="2">return resolver.resolveDependencies(unit, append(entrypoints, upstreamFiles...))</span>
+        <span class="cov3" title="2">return resolver.resolveDependencies(unit, append(entrypoints, upstreamFiles...))</span>
 }
 
 func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUnit, entrypoints []string) (map[string]struct{}, error) <span class="cov4" title="3">{
@@ -21603,42 +21603,42 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
         }</span>
         <span class="cov4" title="3">resolvedDeps := map[string]struct{}{}
 
-        for _, entrypoint := range entrypoints </span><span class="cov4" title="4">{
+        for _, entrypoint := range entrypoints </span><span class="cov5" title="4">{
                 resolvedDeps[entrypoint] = struct{}{}
         }</span>
 
         <span class="cov4" title="3">for _, fileR := range unit.Files() </span><span class="cov7" title="11">{
-                if _, ok := resolvedDeps[fileR.Path()]; ok </span><span class="cov4" title="4">{
+                if _, ok := resolvedDeps[fileR.Path()]; ok </span><span class="cov5" title="4">{
                         continue</span>
                 }
 
                 <span class="cov6" title="7">file := fileR
 
                 var unprocessedDeps []string
-                for dep := range resolvedDeps </span><span class="cov7" title="12">{
+                for dep := range resolvedDeps </span><span class="cov8" title="12">{
                         unprocessedDeps = append(unprocessedDeps, dep)
                 }</span>
 
                 <span class="cov6" title="7">processedDeps := make(map[string]struct{})
-                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="26">{
+                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="22">{
 
                         dep := unprocessedDeps[0]
                         unprocessedDeps = unprocessedDeps[1:]
                         imports := fileDeps[dep]
 
-                        for importedFilePath := range imports </span><span class="cov8" title="16">{
+                        for importedFilePath := range imports </span><span class="cov8" title="14">{
                                 if unit.Get(importedFilePath) == nil </span><span class="cov0" title="0">{
                                         return nil, fmt.Errorf("file '%s' imported by '%s' not found", importedFilePath, dep)
                                 }</span>
-                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov5" title="6">{
+                                <span class="cov8" title="14">if file.Path() == importedFilePath </span><span class="cov5" title="5">{
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="14">{
+                                <span class="cov8" title="14">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov7" title="10">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
-                        <span class="cov10" title="26">processedDeps[dep] = struct{}{}</span>
+                        <span class="cov10" title="22">processedDeps[dep] = struct{}{}</span>
                 }
         }
         <span class="cov4" title="3">return resolvedDeps, nil</span>
@@ -22087,7 +22087,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111738">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111863">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -22155,7 +22155,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111738">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111863">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -28635,6 +28635,7 @@ import (
         "github.com/dominikbraun/graph"
         construct "github.com/klothoplatform/klotho/pkg/construct2"
         "github.com/klothoplatform/klotho/pkg/graph_addons"
+        "github.com/klothoplatform/klotho/pkg/set"
 )
 
 type (
@@ -28667,7 +28668,7 @@ func resourceLocal(
         dag construct.Graph,
         kb TemplateKB,
         rid construct.ResourceId,
-        ids *[]construct.ResourceId,
+        ids set.Set[construct.ResourceId],
 ) graph_addons.WalkGraphFunc[construct.ResourceId] <span class="cov0" title="0">{
         return func(path graph_addons.Path[construct.ResourceId], nerr error) error </span><span class="cov0" title="0">{
                 if len(path) &lt;= 1 </span><span class="cov0" title="0">{
@@ -28685,19 +28686,19 @@ func resourceLocal(
                 <span class="cov0" title="0">if !sideEffect </span><span class="cov0" title="0">{
                         return graph_addons.SkipPath
                 }</span>
-                <span class="cov0" title="0">(*ids) = append(*ids, last)
+                <span class="cov0" title="0">ids.Add(last)
                 return nil</span>
         }
 }
 
 func resourceDirect(
         dag construct.Graph,
-        ids *[]construct.ResourceId,
+        ids set.Set[construct.ResourceId],
 ) graph_addons.WalkGraphFunc[construct.ResourceId] <span class="cov0" title="0">{
         return func(path graph_addons.Path[construct.ResourceId], nerr error) error </span><span class="cov0" title="0">{
                 id := path[len(path)-1]
                 if ids != nil </span><span class="cov0" title="0">{
-                        (*ids) = append(*ids, id)
+                        ids.Add(id)
                 }</span>
                 <span class="cov0" title="0">return graph_addons.SkipPath</span>
         }
@@ -28705,13 +28706,13 @@ func resourceDirect(
 
 func resourceGlue(
         kb TemplateKB,
-        ids *[]construct.ResourceId,
+        ids set.Set[construct.ResourceId],
 ) graph_addons.WalkGraphFunc[construct.ResourceId] <span class="cov0" title="0">{
         return func(path graph_addons.Path[construct.ResourceId], nerr error) error </span><span class="cov0" title="0">{
                 id := path[len(path)-1]
                 if GetFunctionality(kb, id) == Unknown </span><span class="cov0" title="0">{
                         if ids != nil </span><span class="cov0" title="0">{
-                                (*ids) = append(*ids, id)
+                                ids.Add(id)
                         }</span>
                         <span class="cov0" title="0">return nil</span>
                 }
@@ -28721,12 +28722,12 @@ func resourceGlue(
 
 func firstFunctional(
         kb TemplateKB,
-        ids *[]construct.ResourceId,
+        ids set.Set[construct.ResourceId],
 ) graph_addons.WalkGraphFunc[construct.ResourceId] <span class="cov0" title="0">{
         return func(path graph_addons.Path[construct.ResourceId], nerr error) error </span><span class="cov0" title="0">{
                 id := path[len(path)-1]
                 if ids != nil </span><span class="cov0" title="0">{
-                        (*ids) = append(*ids, id)
+                        ids.Add(id)
                 }</span>
                 <span class="cov0" title="0">if GetFunctionality(kb, id) == Unknown </span><span class="cov0" title="0">{
                         return nil
@@ -28736,12 +28737,12 @@ func firstFunctional(
 }
 
 func allDeps(
-        ids *[]construct.ResourceId,
+        ids set.Set[construct.ResourceId],
 ) graph_addons.WalkGraphFunc[construct.ResourceId] <span class="cov0" title="0">{
         return func(path graph_addons.Path[construct.ResourceId], nerr error) error </span><span class="cov0" title="0">{
                 id := path[len(path)-1]
                 if ids != nil </span><span class="cov0" title="0">{
-                        (*ids) = append(*ids, id)
+                        ids.Add(id)
                 }</span>
                 <span class="cov0" title="0">return nil</span>
         }
@@ -28789,11 +28790,11 @@ func DependenciesSkipEdgeLayer(
 }
 
 func Downstream(dag construct.Graph, kb TemplateKB, rid construct.ResourceId, layer DependencyLayer) ([]construct.ResourceId, error) <span class="cov0" title="0">{
-        var result []construct.ResourceId
+        result := set.Set[construct.ResourceId]{}
         var f graph_addons.WalkGraphFunc[construct.ResourceId]
         switch layer </span>{
         case ResourceLocalLayer:<span class="cov0" title="0">
-                f = resourceLocal(dag, kb, rid, &amp;result)</span>
+                f = resourceLocal(dag, kb, rid, result)</span>
         case ResourceDirectLayer:<span class="cov0" title="0">
                 // use a more performant implementation for direct since we can use the edges directly.
                 edges, err := dag.Edges()
@@ -28808,16 +28809,16 @@ func Downstream(dag construct.Graph, kb TemplateKB, rid construct.ResourceId, la
                 }
                 <span class="cov0" title="0">return ids, nil</span>
         case ResourceGlueLayer:<span class="cov0" title="0">
-                f = resourceGlue(kb, &amp;result)</span>
+                f = resourceGlue(kb, result)</span>
         case FirstFunctionalLayer:<span class="cov0" title="0">
-                f = firstFunctional(kb, &amp;result)</span>
+                f = firstFunctional(kb, result)</span>
         case AllDepsLayer:<span class="cov0" title="0">
-                f = allDeps(&amp;result)</span>
+                f = allDeps(result)</span>
         default:<span class="cov0" title="0">
                 return nil, fmt.Errorf("unknown layer %s", layer)</span>
         }
         <span class="cov0" title="0">err := graph_addons.WalkDown(dag, rid, f)
-        return result, err</span>
+        return result.ToSlice(), err</span>
 }
 
 func DownstreamFunctional(dag construct.Graph, kb TemplateKB, resource construct.ResourceId) ([]construct.ResourceId, error) <span class="cov0" title="0">{
@@ -28834,11 +28835,11 @@ func DownstreamFunctional(dag construct.Graph, kb TemplateKB, resource construct
 }
 
 func Upstream(dag construct.Graph, kb TemplateKB, rid construct.ResourceId, layer DependencyLayer) ([]construct.ResourceId, error) <span class="cov0" title="0">{
-        var result []construct.ResourceId
+        result := set.Set[construct.ResourceId]{}
         var f graph_addons.WalkGraphFunc[construct.ResourceId]
         switch layer </span>{
         case ResourceLocalLayer:<span class="cov0" title="0">
-                f = resourceLocal(dag, kb, rid, &amp;result)</span>
+                f = resourceLocal(dag, kb, rid, result)</span>
         case ResourceDirectLayer:<span class="cov0" title="0">
                 // use a more performant implementation for direct since we can use the edges directly.
                 edges, err := dag.Edges()
@@ -28853,16 +28854,16 @@ func Upstream(dag construct.Graph, kb TemplateKB, rid construct.ResourceId, laye
                 }
                 <span class="cov0" title="0">return ids, nil</span>
         case ResourceGlueLayer:<span class="cov0" title="0">
-                f = resourceGlue(kb, &amp;result)</span>
+                f = resourceGlue(kb, result)</span>
         case FirstFunctionalLayer:<span class="cov0" title="0">
-                f = firstFunctional(kb, &amp;result)</span>
+                f = firstFunctional(kb, result)</span>
         case AllDepsLayer:<span class="cov0" title="0">
-                f = allDeps(&amp;result)</span>
+                f = allDeps(result)</span>
         default:<span class="cov0" title="0">
                 return nil, fmt.Errorf("unknown layer %s", layer)</span>
         }
         <span class="cov0" title="0">err := graph_addons.WalkUp(dag, rid, f)
-        return result, err</span>
+        return result.ToSlice(), err</span>
 }
 
 func layerWalkFunc(
@@ -28870,19 +28871,22 @@ func layerWalkFunc(
         kb TemplateKB,
         rid construct.ResourceId,
         layer DependencyLayer,
-        result []construct.ResourceId,
+        result set.Set[construct.ResourceId],
 ) (graph_addons.WalkGraphFunc[construct.ResourceId], error) <span class="cov0" title="0">{
-        switch layer </span>{
+        if result == nil </span><span class="cov0" title="0">{
+                result = set.Set[construct.ResourceId]{}
+        }</span>
+        <span class="cov0" title="0">switch layer </span>{
         case ResourceLocalLayer:<span class="cov0" title="0">
-                return resourceLocal(dag, kb, rid, &amp;result), nil</span>
+                return resourceLocal(dag, kb, rid, result), nil</span>
         case ResourceDirectLayer:<span class="cov0" title="0">
-                return resourceDirect(dag, &amp;result), nil</span>
+                return resourceDirect(dag, result), nil</span>
         case ResourceGlueLayer:<span class="cov0" title="0">
-                return resourceGlue(kb, &amp;result), nil</span>
+                return resourceGlue(kb, result), nil</span>
         case FirstFunctionalLayer:<span class="cov0" title="0">
-                return firstFunctional(kb, &amp;result), nil</span>
+                return firstFunctional(kb, result), nil</span>
         case AllDepsLayer:<span class="cov0" title="0">
-                return allDeps(&amp;result), nil</span>
+                return allDeps(result), nil</span>
         default:<span class="cov0" title="0">
                 return nil, fmt.Errorf("unknown layer %s", layer)</span>
         }
@@ -28995,6 +28999,8 @@ import (
         construct "github.com/klothoplatform/klotho/pkg/construct2"
         "go.uber.org/zap"
 )
+
+//go:generate mockgen --source=./kb.go -destination=./template_kb_mock_test.go -package=knowledgebase2
 
 type (
         TemplateKB interface {
@@ -38886,7 +38892,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="115">{
+func (f *PackageFile) Path() string <span class="cov10" title="116">{
         return f.FPath
 }</span>
 
@@ -42646,7 +42652,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="116">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="118">{
         return pf.path
 }</span>
 
