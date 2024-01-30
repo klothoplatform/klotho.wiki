@@ -229,17 +229,17 @@
 				
 				<option value="file86">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/eval.go (0.0%)</option>
 				
-				<option value="file87">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/evaluator.go (6.1%)</option>
+				<option value="file87">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/evaluator.go (7.9%)</option>
 				
-				<option value="file88">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/graph.go (2.0%)</option>
+				<option value="file88">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/graph.go (4.0%)</option>
 				
-				<option value="file89">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_edge.go (0.0%)</option>
+				<option value="file89">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_edge.go (20.8%)</option>
 				
 				<option value="file90">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_graph_state.go (16.7%)</option>
 				
-				<option value="file91">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_path_expand.go (0.0%)</option>
+				<option value="file91">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_path_expand.go (36.6%)</option>
 				
-				<option value="file92">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_property.go (13.6%)</option>
+				<option value="file92">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_property.go (29.3%)</option>
 				
 				<option value="file93">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_resource_rule.go (55.2%)</option>
 				
@@ -4037,12 +4037,12 @@ func findBestMatch(paths []string, path string) projectFileMatch <span class="co
         basepath := path
         for range strings.Split(path, string(filepath.Separator)) </span><span class="cov8" title="13">{
                 basepath = filepath.Dir(basepath)
-                for _, p := range paths </span><span class="cov8" title="16">{
+                for _, p := range paths </span><span class="cov8" title="15">{
                         match, err := filepath.Match(basepath, filepath.Dir(p))
                         if err != nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov8" title="16">if match </span><span class="cov7" title="9">{
+                        <span class="cov8" title="15">if match </span><span class="cov7" title="9">{
                                 return projectFileMatch{
                                         path:         p,
                                         exactMatch:   basepath == filepath.Dir(path),
@@ -11350,12 +11350,12 @@ func (e *Engine) GenerateCombinations() []*SolveContext <span class="cov1" title
         <span class="cov1" title="1">var combinations []map[construct.ResourceId]*ExpansionSolution
         for resId, sol := range e.Context.constructExpansionSolutions </span><span class="cov2" title="2">{
                 if len(combinations) == 0 </span><span class="cov1" title="1">{
-                        for _, s := range sol </span><span class="cov2" title="2">{
+                        for _, s := range sol </span><span class="cov1" title="1">{
                                 combinations = append(combinations, map[construct.ResourceId]*ExpansionSolution{resId: s})
                         }</span>
                 } else<span class="cov1" title="1"> {
                         var newCombinations []map[construct.ResourceId]*ExpansionSolution
-                        for _, comb := range combinations </span><span class="cov2" title="2">{
+                        for _, comb := range combinations </span><span class="cov1" title="1">{
                                 for _, s := range sol </span><span class="cov2" title="2">{
                                         newComb := make(map[construct.ResourceId]*ExpansionSolution)
                                         for k, v := range comb </span><span class="cov2" title="2">{
@@ -15023,6 +15023,7 @@ type (
 // without fully solving the graph (which is expensive).
 func (e *Engine) EdgeCanBeExpanded(ctx *solutionContext, source construct.ResourceId, target construct.ResourceId) (result bool, cacheable bool, err error) <span class="cov0" title="0">{
         cacheable = true
+        edgeExpander := path_selection.EdgeExpand{Ctx: ctx}
 
         if source.Matches(target) </span><span class="cov0" title="0">{
                 return false, cacheable, nil
@@ -15096,7 +15097,7 @@ func (e *Engine) EdgeCanBeExpanded(ctx *solutionContext, source construct.Resour
                         continue</span>
                 }
 
-                <span class="cov0" title="0">_, err = path_selection.ExpandEdge(ctx, path_selection.ExpansionInput{
+                <span class="cov0" title="0">_, err = edgeExpander.ExpandEdge(path_selection.ExpansionInput{
                         Dep: construct.ResourceEdge{
                                 Source: tempSourceResource,
                                 Target: tempTargetResource,
@@ -16568,7 +16569,7 @@ const (
         keyTypePathExpand
 )
 
-func NewEvaluator(ctx solution_context.SolutionContext) *Evaluator <span class="cov0" title="0">{
+func NewEvaluator(ctx solution_context.SolutionContext) *Evaluator <span class="cov1" title="1">{
         return &amp;Evaluator{
                 Solution:    ctx,
                 graph:       newGraph(nil),
@@ -16670,7 +16671,7 @@ func (r ReadyPriority) String() string <span class="cov0" title="0">{
         }
 }
 
-func (eval *Evaluator) Log() *zap.SugaredLogger <span class="cov0" title="0">{
+func (eval *Evaluator) Log() *zap.SugaredLogger <span class="cov4" title="3">{
         return zap.S().With("group", len(eval.evaluatedOrder))
 }</span>
 
@@ -16821,7 +16822,7 @@ func (eval *Evaluator) enqueue(changes graphChanges) error <span class="cov0" ti
         <span class="cov0" title="0">return nil</span>
 }
 
-func newChanges() graphChanges <span class="cov4" title="4">{
+func newChanges() graphChanges <span class="cov6" title="7">{
         return graphChanges{
                 nodes: make(map[Key]Vertex),
                 edges: make(map[Key]set.Set[Key]),
@@ -16836,18 +16837,18 @@ func (changes graphChanges) addNode(v Vertex) <span class="cov0" title="0">{
 }</span>
 
 // addEdge is a convenient lower-level add for [graphChanges.edges]
-func (changes graphChanges) addEdge(source, target Key) <span class="cov6" title="8">{
+func (changes graphChanges) addEdge(source, target Key) <span class="cov7" title="10">{
         out, ok := changes.edges[source]
-        if !ok </span><span class="cov4" title="3">{
+        if !ok </span><span class="cov5" title="5">{
                 out = make(set.Set[Key])
                 changes.edges[source] = out
         }</span>
-        <span class="cov6" title="8">out.Add(target)</span>
+        <span class="cov7" title="10">out.Add(target)</span>
 }
 
 // addEdges is a convenient lower-level add for [graphChanges.edges] for multiple targets
-func (changes graphChanges) addEdges(source Key, targets set.Set[Key]) <span class="cov0" title="0">{
-        if len(targets) == 0 </span><span class="cov0" title="0">{
+func (changes graphChanges) addEdges(source Key, targets set.Set[Key]) <span class="cov2" title="2">{
+        if len(targets) == 0 </span><span class="cov2" title="2">{
                 return
         }</span>
         <span class="cov0" title="0">out, ok := changes.edges[source]
@@ -17033,7 +17034,7 @@ import (
 
 type Graph graph.Graph[Key, Vertex]
 
-func newGraph(log *zap.Logger) Graph <span class="cov0" title="0">{
+func newGraph(log *zap.Logger) Graph <span class="cov10" title="2">{
         g := graph.NewWithStore(
                 Vertex.Key,
                 graph_addons.NewMemoryStore[Key, Vertex](),
@@ -17047,7 +17048,7 @@ func newGraph(log *zap.Logger) Graph <span class="cov0" title="0">{
                         Hash:  Vertex.Key,
                 }
         }</span>
-        <span class="cov0" title="0">return g</span>
+        <span class="cov10" title="2">return g</span>
 }
 
 func (eval *Evaluator) AddResources(rs ...*construct.Resource) error <span class="cov0" title="0">{
@@ -17146,14 +17147,14 @@ func (eval *Evaluator) pathVertices(source, target construct.ResourceId) (graphC
         <span class="cov0" title="0">return changes, errs</span>
 }
 
-func UpdateEdgeId(e construct.SimpleEdge, oldId, newId construct.ResourceId) construct.SimpleEdge <span class="cov8" title="1">{
+func UpdateEdgeId(e construct.SimpleEdge, oldId, newId construct.ResourceId) construct.SimpleEdge <span class="cov1" title="1">{
         switch </span>{
-        case e.Source == oldId:<span class="cov8" title="1">
+        case e.Source == oldId:<span class="cov1" title="1">
                 e.Source = newId</span>
         case e.Target == oldId:<span class="cov0" title="0">
                 e.Target = newId</span>
         }
-        <span class="cov8" title="1">return e</span>
+        <span class="cov1" title="1">return e</span>
 }
 
 func (eval *Evaluator) resourceVertices(
@@ -17357,16 +17358,16 @@ func (ev edgeVertex) Key() Key <span class="cov0" title="0">{
         return Key{Edge: ev.Edge}
 }</span>
 
-func (ev *edgeVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) error <span class="cov0" title="0">{
+func (ev *edgeVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) error <span class="cov1" title="1">{
         data := knowledgebase.DynamicValueData{
                 Edge: &amp;construct.Edge{Source: ev.Edge.Source, Target: ev.Edge.Target},
         }
 
         var errs error
-        for _, rule := range ev.Rules </span><span class="cov0" title="0">{
+        for _, rule := range ev.Rules </span><span class="cov10" title="2">{
                 errs = errors.Join(errs, propCtx.ExecuteOpRule(data, rule))
         }</span>
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if errs != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf(
                         "could not execute dependencies for edge %s -&gt; %s: %w",
                         ev.Edge.Source, ev.Edge.Target, errs,
@@ -17382,11 +17383,11 @@ func (ev *edgeVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) 
         // 4. deploy -&gt; integration sets #Triggers
         //
         //
-        <span class="cov0" title="0">pred, err := eval.graph.PredecessorMap()
+        <span class="cov1" title="1">pred, err := eval.graph.PredecessorMap()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">propChanges := propCtx.GetChanges()
+        <span class="cov1" title="1">propChanges := propCtx.GetChanges()
         for src := range propChanges.edges </span><span class="cov0" title="0">{
                 isEvaluated, err := eval.isEvaluated(src)
                 if err == nil &amp;&amp; isEvaluated &amp;&amp; len(pred[src]) == 0 </span><span class="cov0" title="0">{
@@ -17397,7 +17398,7 @@ func (ev *edgeVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) 
                 }</span>
         }
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov1" title="1">return nil</span>
 }
 
 func (ev *edgeVertex) UpdateFrom(other Vertex) <span class="cov0" title="0">{
@@ -17531,25 +17532,45 @@ import (
         "go.uber.org/zap"
 )
 
+//go:generate mockgen -source=./vertex_path_expand.go --destination=../operational_eval/vertex_path_expand_mock_test.go --package=operational_eval
+
 type (
         pathExpandVertex struct {
                 Edge          construct.SimpleEdge
                 TempGraph     construct.Graph
                 Satisfication knowledgebase.EdgePathSatisfaction
         }
+
+        expansionRunner interface {
+                getExpansionsToRun(v *pathExpandVertex) ([]path_selection.ExpansionInput, error)
+                handleResultProperties(v *pathExpandVertex, result path_selection.ExpansionResult) error
+                addSubExpansion(result path_selection.ExpansionResult, expansion path_selection.ExpansionInput, v *pathExpandVertex) error
+                addResourcesAndEdges(result path_selection.ExpansionResult, expansion path_selection.ExpansionInput, v *pathExpandVertex) error
+                consumeExpansionProperties(expansion path_selection.ExpansionInput) error
+        }
+
+        pathExpandVertexRunner struct {
+                Eval *Evaluator
+        }
 )
 
-func (v *pathExpandVertex) Key() Key <span class="cov0" title="0">{
+func (v *pathExpandVertex) Key() Key <span class="cov10" title="5">{
         return Key{PathSatisfication: v.Satisfication, Edge: v.Edge}
 }</span>
 
 func (v *pathExpandVertex) Evaluate(eval *Evaluator) error <span class="cov0" title="0">{
+        runner := &amp;pathExpandVertexRunner{Eval: eval}
+        edgeExpander := &amp;path_selection.EdgeExpand{Ctx: eval.Solution}
+        return v.runEvaluation(eval, runner, edgeExpander)
+}</span>
+
+func (v *pathExpandVertex) runEvaluation(eval *Evaluator, runner expansionRunner, edgeExpander path_selection.EdgeExpander) error <span class="cov1" title="1">{
         var errs error
-        expansions, err := v.getExpansionsToRun(eval)
+        expansions, err := runner.getExpansionsToRun(v)
         if err != nil </span><span class="cov0" title="0">{
                 errs = errors.Join(errs, fmt.Errorf("could not get expansions to run: %w", err))
         }</span>
-        <span class="cov0" title="0">log := eval.Log()
+        <span class="cov1" title="1">log := eval.Log()
         if len(expansions) &gt; 1 &amp;&amp; log.Desugar().Core().Enabled(zap.DebugLevel) </span><span class="cov0" title="0">{
                 log.Debugf("Expansion %s subexpansions:", v.Edge)
                 for _, expansion := range expansions </span><span class="cov0" title="0">{
@@ -17557,58 +17578,309 @@ func (v *pathExpandVertex) Evaluate(eval *Evaluator) error <span class="cov0" ti
                 }</span>
         }
 
-        <span class="cov0" title="0">for _, expansion := range expansions </span><span class="cov0" title="0">{
-                err := v.runExpansion(eval, expansion)
+        <span class="cov1" title="1">createExpansionErr := func(err error) error </span><span class="cov0" title="0">{
+                return fmt.Errorf("could not run expansion %s -&gt; %s &lt;%s&gt;: %w",
+                        v.Edge.Source, v.Edge.Target, v.Satisfication.Classification, err,
+                )
+        }</span>
+
+        <span class="cov1" title="1">for _, expansion := range expansions </span><span class="cov1" title="1">{
+                result, err := edgeExpander.ExpandEdge(expansion)
                 if err != nil </span><span class="cov0" title="0">{
-                        errs = errors.Join(errs, fmt.Errorf(
-                                "could not run expansion %s -&gt; %s &lt;%s&gt;: %w",
-                                expansion.Dep.Source.ID, expansion.Dep.Target.ID, expansion.Classification, err,
-                        ))
+                        errs = errors.Join(errs, createExpansionErr(err))
+                        continue</span>
+                }
+
+                <span class="cov1" title="1">resultStr, err := expansionResultString(result.Graph, expansion.Dep)
+                if err != nil </span><span class="cov0" title="0">{
+                        errs = errors.Join(errs, createExpansionErr(err))
+                        continue</span>
+                }
+                <span class="cov1" title="1">if v.Satisfication.Classification != "" </span><span class="cov1" title="1">{
+                        eval.Log().Infof("Satisfied %s for %s through %s", v.Satisfication.Classification, v.Edge, resultStr)
+                }</span> else<span class="cov0" title="0"> {
+                        eval.Log().Infof("Satisfied %s -&gt; %s through %s", v.Edge.Source, v.Edge.Target, resultStr)
                 }</span>
+
+                <span class="cov1" title="1">if err := runner.addResourcesAndEdges(result, expansion, v); err != nil </span><span class="cov0" title="0">{
+                        errs = errors.Join(errs, createExpansionErr(err))
+                        continue</span>
+                }
+
+                <span class="cov1" title="1">if err := runner.addSubExpansion(result, expansion, v); err != nil </span><span class="cov0" title="0">{
+                        errs = errors.Join(errs, createExpansionErr(err))
+                        continue</span>
+                }
+
+                <span class="cov1" title="1">if err := runner.consumeExpansionProperties(expansion); err != nil </span><span class="cov0" title="0">{
+                        errs = errors.Join(errs, createExpansionErr(err))
+                        continue</span>
+                }
+
+                // do this after weve added all resources and edges to the sol ctx so that we replace the ids properly
+                <span class="cov1" title="1">if err := runner.handleResultProperties(v, result); err != nil </span><span class="cov0" title="0">{
+                        errs = errors.Join(errs, createExpansionErr(err))
+                        continue</span>
+                }
         }
+        <span class="cov1" title="1">return errs</span>
+}
+
+func (v *pathExpandVertex) UpdateFrom(other Vertex) <span class="cov0" title="0">{
+        otherVertex := other.(*pathExpandVertex)
+        v.TempGraph = otherVertex.TempGraph
+}</span>
+
+// addDepsFromProps checks to see if any properties in `res` match any of the `dependencies`.
+// If they do, add a dependency to that property - it may set up a resource that we could reuse,
+// depending on the path chosen. This is a conservative dependency, since we don't know which path
+// will be chosen.
+func (v *pathExpandVertex) addDepsFromProps(
+        eval *Evaluator,
+        changes graphChanges,
+        res construct.ResourceId,
+        dependencies []construct.ResourceId,
+) error <span class="cov1" title="1">{
+        tmpl, err := eval.Solution.KnowledgeBase().GetResourceTemplate(res)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov1" title="1">var errs error
+        for k, prop := range tmpl.Properties </span><span class="cov1" title="1">{
+                details := prop.Details()
+                if details.OperationalRule == nil </span><span class="cov0" title="0">{
+                        // If the property can't create resources, skip it.
+                        continue</span>
+                }
+                <span class="cov1" title="1">ready, err := operational_rule.EvaluateIfCondition(details.OperationalRule.If,
+                        eval.Solution, knowledgebase.DynamicValueData{Resource: res})
+                if err != nil || !ready </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                <span class="cov1" title="1">ref := construct.PropertyRef{Resource: res, Property: k}
+                for _, dep := range dependencies </span><span class="cov1" title="1">{
+                        if dep == v.Edge.Source || dep == v.Edge.Target </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov1" title="1">resource, err := eval.Solution.RawView().Vertex(res)
+                        if err != nil </span><span class="cov0" title="0">{
+                                errs = errors.Join(errs, err)
+                                continue</span>
+                        }
+                        // if this dependency could pass validation for the resources property, consider it as a dependent vertex
+                        <span class="cov1" title="1">if err := prop.Validate(resource, dep, solution_context.DynamicCtx(eval.Solution)); err == nil </span><span class="cov1" title="1">{
+                                changes.addEdge(v.Key(), Key{Ref: ref})
+                        }</span>
+                }
+        }
+        <span class="cov1" title="1">return errs</span>
+}
+
+// addDepsFromEdge checks to see if the edge's template sets any properties via configuration rules.
+// If it does, go through all the existing resources and add an incoming dependency to any that match
+// the resource and property from that configuration rule.
+func (v *pathExpandVertex) addDepsFromEdge(
+        eval *Evaluator,
+        changes graphChanges,
+        edge construct.Edge,
+) error <span class="cov1" title="1">{
+        kb := eval.Solution.KnowledgeBase()
+        tmpl := kb.GetEdgeTemplate(edge.Source, edge.Target)
+        if tmpl == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov1" title="1">allRes, err := construct.TopologicalSort(eval.Solution.RawView())
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov1" title="1">se := construct.SimpleEdge{Source: edge.Source, Target: edge.Target}
+        se.Source.Name = ""
+        se.Target.Name = ""
+
+        addDepsMatching := func(ref construct.PropertyRef) error </span><span class="cov1" title="1">{
+                for _, res := range allRes </span><span class="cov1" title="1">{
+                        if !ref.Resource.Matches(res) </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov1" title="1">tmpl, err := kb.GetResourceTemplate(res)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                        // TODO: Go into nested properties to determine dependencies
+                        <span class="cov1" title="1">if _, hasProp := tmpl.Properties[ref.Property]; hasProp </span><span class="cov1" title="1">{
+                                actualRef := construct.PropertyRef{
+                                        Resource: res,
+                                        Property: ref.Property,
+                                }
+                                changes.addEdge(Key{Ref: actualRef}, v.Key())
+
+                                eval.Log().Debugf(
+                                        "Adding speculative dependency %s -&gt; %s (matches %s from %s)",
+                                        actualRef, v.Key(), ref, se,
+                                )
+                        }</span>
+                }
+                <span class="cov1" title="1">return nil</span>
+        }
+
+        <span class="cov1" title="1">dyn := solution_context.DynamicCtx(eval.Solution)
+
+        var errs error
+        for i, rule := range tmpl.OperationalRules </span><span class="cov1" title="1">{
+                for j, cfg := range rule.ConfigurationRules </span><span class="cov1" title="1">{
+                        var err error
+                        data := knowledgebase.DynamicValueData{Edge: &amp;edge}
+                        data.Resource, err = knowledgebase.ExecuteDecodeAsResourceId(dyn, cfg.Resource, data)
+
+                        // We ignore the error because it just means that we cant resolve the resource yet
+                        // therefore we cant add a dependency on this invocation
+                        if err != nil || data.Resource.IsZero() </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+
+                        // NOTE(gg): does this need to consider `Fields`?
+                        <span class="cov1" title="1">field := cfg.Config.Field
+                        err = dyn.ExecuteDecode(field, data, &amp;field)
+                        if err != nil </span><span class="cov0" title="0">{
+                                errs = errors.Join(errs, fmt.Errorf("could not decode field for rule %d cfg %d: %w", i, j, err))
+                                continue</span>
+                        }
+                        <span class="cov1" title="1">if field == "" </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+
+                        <span class="cov1" title="1">ref := construct.PropertyRef{Resource: data.Resource, Property: field}
+                        errs = errors.Join(errs, addDepsMatching(ref))</span>
+                }
+        }
+        <span class="cov1" title="1">return errs</span>
+}
+
+// getDepsForPropertyRef takes a property reference and recurses down until the property is not filled in on the resource
+// When we reach resources with missing property references, we know they are the property vertex keys we must depend on
+func getDepsForPropertyRef(
+        sol solution_context.SolutionContext,
+        res construct.ResourceId,
+        propertyRef string,
+) set.Set[Key] <span class="cov10" title="5">{
+        if propertyRef == "" </span><span class="cov4" title="2">{
+                return nil
+        }</span>
+        <span class="cov7" title="3">keys := make(set.Set[Key])
+        cfgCtx := solution_context.DynamicCtx(sol)
+        currResources := []construct.ResourceId{res}
+        parts := strings.Split(propertyRef, "#")
+        for _, part := range parts </span><span class="cov10" title="5">{
+                var nextResources []construct.ResourceId
+                for _, currResource := range currResources </span><span class="cov8" title="4">{
+                        keys.Add(Key{Ref: construct.PropertyRef{Resource: currResource, Property: part}})
+                        val, err := cfgCtx.FieldValue(part, currResource)
+                        if err != nil </span><span class="cov7" title="3">{
+                                // The field hasn't resolved yet. Skip it for now, future calls to dependencies will pick it up.
+                                continue</span>
+                        }
+                        <span class="cov1" title="1">if id, ok := val.(construct.ResourceId); ok </span><span class="cov1" title="1">{
+                                nextResources = append(nextResources, id)
+                        }</span> else<span class="cov0" title="0"> if ids, ok := val.([]construct.ResourceId); ok </span><span class="cov0" title="0">{
+                                nextResources = append(nextResources, ids...)
+                        }</span>
+                }
+                <span class="cov10" title="5">currResources = nextResources</span>
+        }
+        <span class="cov7" title="3">return keys</span>
+}
+
+func (v *pathExpandVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) error <span class="cov1" title="1">{
+        changes := propCtx.GetChanges()
+
+        srcKey := v.Key()
+
+        changes.addEdges(srcKey, getDepsForPropertyRef(eval.Solution, v.Edge.Source, v.Satisfication.Source.PropertyReference))
+        changes.addEdges(srcKey, getDepsForPropertyRef(eval.Solution, v.Edge.Target, v.Satisfication.Target.PropertyReference))
+
+        // if we have a temp graph we can analyze the paths in it for possible dependencies on property vertices
+        // if we dont, we should return what we currently have
+        // This has to be run after we analyze the refs used in path expansion to make sure the operational rules
+        // dont create other resources that need to be operated on in the path expand vertex
+        if v.TempGraph == nil </span><span class="cov1" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov0" title="0">var errs error
+        srcDeps, err := construct.AllDownstreamDependencies(v.TempGraph, v.Edge.Source)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">errs = errors.Join(errs, v.addDepsFromProps(eval, changes, v.Edge.Source, srcDeps))
+
+        targetDeps, err := construct.AllUpstreamDependencies(v.TempGraph, v.Edge.Target)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">errs = errors.Join(errs, v.addDepsFromProps(eval, changes, v.Edge.Target, targetDeps))
+        if errs != nil </span><span class="cov0" title="0">{
+                return errs
+        }</span>
+
+        <span class="cov0" title="0">edges, err := v.TempGraph.Edges()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">for _, edge := range edges </span><span class="cov0" title="0">{
+                errs = errors.Join(errs, v.addDepsFromEdge(eval, changes, edge))
+        }</span>
+
         <span class="cov0" title="0">return errs</span>
 }
 
-func expansionResultString(result construct.Graph, dep construct.ResourceEdge) (string, error) <span class="cov0" title="0">{
-        sb := new(strings.Builder)
-        handled := make(set.Set[construct.SimpleEdge])
-
-        path, err := graph.ShortestPathStable(result, dep.Source.ID, dep.Target.ID, construct.ResourceIdLess)
+func (runner *pathExpandVertexRunner) getExpansionsToRun(v *pathExpandVertex) ([]path_selection.ExpansionInput, error) <span class="cov0" title="0">{
+        eval := runner.Eval
+        var errs error
+        sourceRes, err := eval.Solution.RawView().Vertex(v.Edge.Source)
         if err != nil </span><span class="cov0" title="0">{
-                return "", fmt.Errorf("expansion result does not contain path from %s to %s: %w", dep.Source.ID, dep.Target.ID, err)
+                return nil, fmt.Errorf("could not find source resource %s: %w", v.Edge.Source, err)
         }</span>
-        <span class="cov0" title="0">for i, res := range path </span><span class="cov0" title="0">{
-                if i == 0 </span><span class="cov0" title="0">{
-                        sb.WriteString(res.String())
-                        continue</span>
-                }
-                <span class="cov0" title="0">fmt.Fprintf(sb, " -&gt; %s", res)
-                handled.Add(construct.SimpleEdge{Source: path[i-1], Target: res})</span>
-        }
-
-        <span class="cov0" title="0">edges, err := result.Edges()
+        <span class="cov0" title="0">targetRes, err := eval.Solution.RawView().Vertex(v.Edge.Target)
         if err != nil </span><span class="cov0" title="0">{
-                return sb.String(), err
+                return nil, fmt.Errorf("could not find target resource %s: %w", v.Edge.Target, err)
+        }</span>
+        <span class="cov0" title="0">edge := construct.ResourceEdge{Source: sourceRes, Target: targetRes}
+        expansions, err := path_selection.DeterminePathSatisfactionInputs(eval.Solution, v.Satisfication, edge)
+        if err != nil </span><span class="cov0" title="0">{
+                errs = errors.Join(errs, err)
         }</span>
 
-        <span class="cov0" title="0">for _, e := range edges </span><span class="cov0" title="0">{
-                se := construct.SimpleEdge{Source: e.Source, Target: e.Target}
-                if handled.Contains(se) </span><span class="cov0" title="0">{
-                        continue</span>
+        <span class="cov0" title="0">result := make([]path_selection.ExpansionInput, len(expansions))
+        for i, expansion := range expansions </span><span class="cov0" title="0">{
+                input := path_selection.ExpansionInput{
+                        Dep:            expansion.Dep,
+                        Classification: expansion.Classification,
+                        TempGraph:      v.TempGraph,
                 }
-                <span class="cov0" title="0">fmt.Fprintf(sb, ", %s", se.String())</span>
+                if expansion.Dep.Source != edge.Source || expansion.Dep.Target != edge.Target </span><span class="cov0" title="0">{
+                        simple := construct.SimpleEdge{Source: expansion.Dep.Source.ID, Target: expansion.Dep.Target.ID}
+                        tempGraph, err := path_selection.BuildPathSelectionGraph(simple, eval.Solution.KnowledgeBase(), expansion.Classification)
+                        if err != nil </span><span class="cov0" title="0">{
+                                errs = errors.Join(errs, fmt.Errorf("error getting expansions to run. could not build path selection graph: %w", err))
+                                continue</span>
+                        }
+                        <span class="cov0" title="0">input.TempGraph = tempGraph</span>
+                }
+                <span class="cov0" title="0">result[i] = input</span>
         }
-
-        <span class="cov0" title="0">return sb.String(), nil</span>
+        <span class="cov0" title="0">return result, errs</span>
 }
 
-func (v *pathExpandVertex) runExpansion(eval *Evaluator, expansion path_selection.ExpansionInput) error <span class="cov0" title="0">{
-        result, err := path_selection.ExpandEdge(eval.Solution, expansion)
-        if err != nil </span><span class="cov0" title="0">{
-                return fmt.Errorf("failed to evaluate path expand vertex. could not expand edge %s: %w", v.Edge, err)
-        }</span>
-
-        <span class="cov0" title="0">adj, err := result.Graph.AdjacencyMap()
+func (runner *pathExpandVertexRunner) addResourcesAndEdges(
+        result path_selection.ExpansionResult,
+        expansion path_selection.ExpansionInput,
+        v *pathExpandVertex,
+) error <span class="cov0" title="0">{
+        eval := runner.Eval
+        adj, err := result.Graph.AdjacencyMap()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -17666,30 +17938,23 @@ func (v *pathExpandVertex) runExpansion(eval *Evaluator, expansion path_selectio
                         <span class="cov0" title="0">edges = append(edges, edge)</span>
                 }
         }
-
         <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
                 return errs
         }</span>
-
-        <span class="cov0" title="0">resultStr, err := expansionResultString(result.Graph, expansion.Dep)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">if v.Satisfication.Classification != "" </span><span class="cov0" title="0">{
-                eval.Log().Infof("Satisfied %s for %s through %s", v.Satisfication.Classification, v.Edge, resultStr)
-        }</span> else<span class="cov0" title="0"> {
-                eval.Log().Infof("Satisfied %s -&gt; %s through %s", v.Edge.Source, v.Edge.Target, resultStr)
-        }</span>
-
         <span class="cov0" title="0">if err := eval.AddResources(resources...); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">if err := eval.AddEdges(edges...); err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
+        <span class="cov0" title="0">return eval.AddEdges(edges...)</span>
+}
 
+func (runner *pathExpandVertexRunner) addSubExpansion(
+        result path_selection.ExpansionResult,
+        expansion path_selection.ExpansionInput,
+        v *pathExpandVertex,
+) error <span class="cov0" title="0">{
         // add sub expansions returned from the result, only for the classification of this expansion
-        <span class="cov0" title="0">changes := newChanges()
+        eval := runner.Eval
+        changes := newChanges()
         for _, subExpand := range result.Edges </span><span class="cov0" title="0">{
                 pathSatisfications, err := eval.Solution.KnowledgeBase().GetPathSatisfactionsFromEdge(subExpand.Source, subExpand.Target)
                 if err != nil </span><span class="cov0" title="0">{
@@ -17708,16 +17973,20 @@ func (v *pathExpandVertex) runExpansion(eval *Evaluator, expansion path_selectio
                         }</span>
                 }
         }
-        <span class="cov0" title="0">if err := eval.enqueue(changes); err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
+        <span class="cov0" title="0">return eval.enqueue(changes)</span>
+}
 
-        <span class="cov0" title="0">delays, err := knowledgebase.ConsumeFromResource(expansion.Dep.Source, expansion.Dep.Target, solution_context.DynamicCtx(eval.Solution))
+func (runner *pathExpandVertexRunner) consumeExpansionProperties(expansion path_selection.ExpansionInput) error <span class="cov0" title="0">{
+        delays, err := knowledgebase.ConsumeFromResource(
+                expansion.Dep.Source,
+                expansion.Dep.Target,
+                solution_context.DynamicCtx(runner.Eval.Solution),
+        )
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         // we add constrains for the delayed consumption here since their property has not yet been evaluated
-        <span class="cov0" title="0">c := eval.Solution.Constraints()
+        <span class="cov0" title="0">c := runner.Eval.Solution.Constraints()
         for _, delay := range delays </span><span class="cov0" title="0">{
                 c.Resources = append(c.Resources, constraints.ResourceConstraint{
                         Operator: constraints.AddConstraintOperator,
@@ -17726,16 +17995,15 @@ func (v *pathExpandVertex) runExpansion(eval *Evaluator, expansion path_selectio
                         Value:    delay.Value,
                 })
         }</span>
-
-        // do this after weve added all resources and edges to the sol ctx so that we replace the ids properly
-        <span class="cov0" title="0">return v.handleResultProperties(eval, result)</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // handleProperties
-func (v *pathExpandVertex) handleResultProperties(
-        eval *Evaluator,
+func (runner *pathExpandVertexRunner) handleResultProperties(
+        v *pathExpandVertex,
         result path_selection.ExpansionResult,
 ) error <span class="cov0" title="0">{
+        eval := runner.Eval
         adj, err := result.Graph.AdjacencyMap()
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -17814,250 +18082,37 @@ func (v *pathExpandVertex) handleResultProperties(
         <span class="cov0" title="0">return errs</span>
 }
 
-func (v *pathExpandVertex) getExpansionsToRun(eval *Evaluator) ([]path_selection.ExpansionInput, error) <span class="cov0" title="0">{
-        var errs error
-        sourceRes, err := eval.Solution.RawView().Vertex(v.Edge.Source)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("could not find source resource %s: %w", v.Edge.Source, err)
-        }</span>
-        <span class="cov0" title="0">targetRes, err := eval.Solution.RawView().Vertex(v.Edge.Target)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("could not find target resource %s: %w", v.Edge.Target, err)
-        }</span>
-        <span class="cov0" title="0">edge := construct.ResourceEdge{Source: sourceRes, Target: targetRes}
-        expansions, err := path_selection.DeterminePathSatisfactionInputs(eval.Solution, v.Satisfication, edge)
-        if err != nil </span><span class="cov0" title="0">{
-                errs = errors.Join(errs, err)
-        }</span>
+func expansionResultString(result construct.Graph, dep construct.ResourceEdge) (string, error) <span class="cov1" title="1">{
+        sb := new(strings.Builder)
+        handled := make(set.Set[construct.SimpleEdge])
 
-        <span class="cov0" title="0">result := make([]path_selection.ExpansionInput, len(expansions))
-        for i, expansion := range expansions </span><span class="cov0" title="0">{
-                input := path_selection.ExpansionInput{
-                        Dep:            expansion.Dep,
-                        Classification: expansion.Classification,
-                        TempGraph:      v.TempGraph,
-                }
-                if expansion.Dep.Source != edge.Source || expansion.Dep.Target != edge.Target </span><span class="cov0" title="0">{
-                        simple := construct.SimpleEdge{Source: expansion.Dep.Source.ID, Target: expansion.Dep.Target.ID}
-                        tempGraph, err := path_selection.BuildPathSelectionGraph(simple, eval.Solution.KnowledgeBase(), expansion.Classification)
-                        if err != nil </span><span class="cov0" title="0">{
-                                errs = errors.Join(errs, fmt.Errorf("error getting expansions to run. could not build path selection graph: %w", err))
-                                continue</span>
-                        }
-                        <span class="cov0" title="0">input.TempGraph = tempGraph</span>
-                }
-                <span class="cov0" title="0">result[i] = input</span>
-        }
-        <span class="cov0" title="0">return result, errs</span>
-}
-
-func (v *pathExpandVertex) UpdateFrom(other Vertex) <span class="cov0" title="0">{
-        otherVertex := other.(*pathExpandVertex)
-        v.TempGraph = otherVertex.TempGraph
-}</span>
-
-// addDepsFromProps checks to see if any properties in `res` match any of the `dependencies`.
-// If they do, add a dependency to that property - it may set up a resource that we could reuse,
-// depending on the path chosen. This is a conservative dependency, since we don't know which path
-// will be chosen.
-func (v *pathExpandVertex) addDepsFromProps(
-        eval *Evaluator,
-        changes graphChanges,
-        res construct.ResourceId,
-        dependencies []construct.ResourceId,
-) error <span class="cov0" title="0">{
-        tmpl, err := eval.Solution.KnowledgeBase().GetResourceTemplate(res)
+        path, err := graph.ShortestPathStable(result, dep.Source.ID, dep.Target.ID, construct.ResourceIdLess)
         if err != nil </span><span class="cov0" title="0">{
-                return err
+                return "", fmt.Errorf("expansion result does not contain path from %s to %s: %w", dep.Source.ID, dep.Target.ID, err)
         }</span>
-        <span class="cov0" title="0">var errs error
-        for k, prop := range tmpl.Properties </span><span class="cov0" title="0">{
-                details := prop.Details()
-                if details.OperationalRule == nil </span><span class="cov0" title="0">{
-                        // If the property can't create resources, skip it.
+        <span class="cov1" title="1">for i, res := range path </span><span class="cov4" title="2">{
+                if i == 0 </span><span class="cov1" title="1">{
+                        sb.WriteString(res.String())
                         continue</span>
                 }
-                <span class="cov0" title="0">ready, err := operational_rule.EvaluateIfCondition(details.OperationalRule.If,
-                        eval.Solution, knowledgebase.DynamicValueData{Resource: res})
-                if err != nil || !ready </span><span class="cov0" title="0">{
+                <span class="cov1" title="1">fmt.Fprintf(sb, " -&gt; %s", res)
+                handled.Add(construct.SimpleEdge{Source: path[i-1], Target: res})</span>
+        }
+
+        <span class="cov1" title="1">edges, err := result.Edges()
+        if err != nil </span><span class="cov0" title="0">{
+                return sb.String(), err
+        }</span>
+
+        <span class="cov1" title="1">for _, e := range edges </span><span class="cov1" title="1">{
+                se := construct.SimpleEdge{Source: e.Source, Target: e.Target}
+                if handled.Contains(se) </span><span class="cov1" title="1">{
                         continue</span>
                 }
-
-                <span class="cov0" title="0">ref := construct.PropertyRef{Resource: res, Property: k}
-                for _, dep := range dependencies </span><span class="cov0" title="0">{
-                        if dep == v.Edge.Source || dep == v.Edge.Target </span><span class="cov0" title="0">{
-                                continue</span>
-                        }
-                        <span class="cov0" title="0">resource, err := eval.Solution.RawView().Vertex(res)
-                        if err != nil </span><span class="cov0" title="0">{
-                                errs = errors.Join(errs, err)
-                                continue</span>
-                        }
-                        // if this dependency could pass validation for the resources property, consider it as a dependent vertex
-                        <span class="cov0" title="0">if err := prop.Validate(resource, dep, solution_context.DynamicCtx(eval.Solution)); err == nil </span><span class="cov0" title="0">{
-                                changes.addEdge(v.Key(), Key{Ref: ref})
-                        }</span>
-                }
-        }
-        <span class="cov0" title="0">return errs</span>
-}
-
-// addDepsFromEdge checks to see if the edge's template sets any properties via configuration rules.
-// If it does, go through all the existing resources and add an incoming dependency to any that match
-// the resource and property from that configuration rule.
-func (v *pathExpandVertex) addDepsFromEdge(
-        eval *Evaluator,
-        changes graphChanges,
-        edge construct.Edge,
-) error <span class="cov0" title="0">{
-        kb := eval.Solution.KnowledgeBase()
-        tmpl := kb.GetEdgeTemplate(edge.Source, edge.Target)
-        if tmpl == nil </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-
-        <span class="cov0" title="0">allRes, err := construct.TopologicalSort(eval.Solution.RawView())
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        <span class="cov0" title="0">se := construct.SimpleEdge{Source: edge.Source, Target: edge.Target}
-        se.Source.Name = ""
-        se.Target.Name = ""
-
-        addDepsMatching := func(ref construct.PropertyRef) error </span><span class="cov0" title="0">{
-                for _, res := range allRes </span><span class="cov0" title="0">{
-                        if !ref.Resource.Matches(res) </span><span class="cov0" title="0">{
-                                continue</span>
-                        }
-                        <span class="cov0" title="0">tmpl, err := kb.GetResourceTemplate(res)
-                        if err != nil </span><span class="cov0" title="0">{
-                                return err
-                        }</span>
-                        <span class="cov0" title="0">if _, hasProp := tmpl.Properties[ref.Property]; hasProp </span><span class="cov0" title="0">{
-                                actualRef := construct.PropertyRef{
-                                        Resource: res,
-                                        Property: ref.Property,
-                                }
-                                changes.addEdge(Key{Ref: actualRef}, v.Key())
-
-                                eval.Log().Debugf(
-                                        "Adding speculative dependency %s -&gt; %s (matches %s from %s)",
-                                        actualRef, v.Key(), ref, se,
-                                )
-                        }</span>
-                }
-                <span class="cov0" title="0">return nil</span>
+                <span class="cov0" title="0">fmt.Fprintf(sb, ", %s", se.String())</span>
         }
 
-        <span class="cov0" title="0">dyn := solution_context.DynamicCtx(eval.Solution)
-
-        var errs error
-        for i, rule := range tmpl.OperationalRules </span><span class="cov0" title="0">{
-                for j, cfg := range rule.ConfigurationRules </span><span class="cov0" title="0">{
-                        var err error
-                        data := knowledgebase.DynamicValueData{Edge: &amp;edge}
-                        data.Resource, err = knowledgebase.ExecuteDecodeAsResourceId(dyn, cfg.Resource, data)
-
-                        // We ignore the error because it just means that we cant resolve the resource yet
-                        // therefore we cant add a dependency on this invocation
-                        if err != nil || data.Resource.IsZero() </span><span class="cov0" title="0">{
-                                continue</span>
-                        }
-
-                        // NOTE(gg): does this need to consider `Fields`?
-                        <span class="cov0" title="0">field := cfg.Config.Field
-                        err = dyn.ExecuteDecode(field, data, &amp;field)
-                        if err != nil </span><span class="cov0" title="0">{
-                                errs = errors.Join(errs, fmt.Errorf("could not decode field for rule %d cfg %d: %w", i, j, err))
-                                continue</span>
-                        }
-                        <span class="cov0" title="0">if field == "" </span><span class="cov0" title="0">{
-                                continue</span>
-                        }
-
-                        <span class="cov0" title="0">ref := construct.PropertyRef{Resource: data.Resource, Property: field}
-                        errs = errors.Join(errs, addDepsMatching(ref))</span>
-                }
-        }
-        <span class="cov0" title="0">return errs</span>
-}
-
-func (v *pathExpandVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) error <span class="cov0" title="0">{
-        changes := propCtx.GetChanges()
-
-        srcKey := v.Key()
-
-        changes.addEdges(srcKey, getDepsForPropertyRef(eval.Solution, v.Edge.Source, v.Satisfication.Source.PropertyReference))
-        changes.addEdges(srcKey, getDepsForPropertyRef(eval.Solution, v.Edge.Target, v.Satisfication.Target.PropertyReference))
-
-        // if we have a temp graph we can analyze the paths in it for possible dependencies on property vertices
-        // if we dont, we should return what we currently have
-        // This has to be run after we analyze the refs used in path expansion to make sure the operational rules
-        // dont create other resources that need to be operated on in the path expand vertex
-        if v.TempGraph == nil </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-
-        <span class="cov0" title="0">var errs error
-        srcDeps, err := construct.AllDownstreamDependencies(v.TempGraph, v.Edge.Source)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">errs = errors.Join(errs, v.addDepsFromProps(eval, changes, v.Edge.Source, srcDeps))
-
-        targetDeps, err := construct.AllUpstreamDependencies(v.TempGraph, v.Edge.Target)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">errs = errors.Join(errs, v.addDepsFromProps(eval, changes, v.Edge.Target, targetDeps))
-        if errs != nil </span><span class="cov0" title="0">{
-                return errs
-        }</span>
-
-        <span class="cov0" title="0">edges, err := v.TempGraph.Edges()
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">for _, edge := range edges </span><span class="cov0" title="0">{
-                errs = errors.Join(errs, v.addDepsFromEdge(eval, changes, edge))
-        }</span>
-
-        <span class="cov0" title="0">return errs</span>
-}
-
-// getDepsForPropertyRef takes a property reference and recurses down until the property is not filled in on the resource
-// When we reach resources with missing property references, we know they are the property vertex keys we must depend on
-func getDepsForPropertyRef(
-        sol solution_context.SolutionContext,
-        res construct.ResourceId,
-        propertyRef string,
-) set.Set[Key] <span class="cov0" title="0">{
-        if propertyRef == "" </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-        <span class="cov0" title="0">keys := make(set.Set[Key])
-        cfgCtx := solution_context.DynamicCtx(sol)
-        currResources := []construct.ResourceId{res}
-        parts := strings.Split(propertyRef, "#")
-        for _, part := range parts </span><span class="cov0" title="0">{
-                var nextResources []construct.ResourceId
-                for _, currResource := range currResources </span><span class="cov0" title="0">{
-                        keys.Add(Key{Ref: construct.PropertyRef{Resource: currResource, Property: part}})
-                        val, err := cfgCtx.FieldValue(part, currResource)
-                        if err != nil </span><span class="cov0" title="0">{
-                                // The field hasn't resolved yet. Skip it for now, future calls to dependencies will pick it up.
-                                continue</span>
-                        }
-                        <span class="cov0" title="0">if id, ok := val.(construct.ResourceId); ok </span><span class="cov0" title="0">{
-                                nextResources = append(nextResources, id)
-                        }</span> else<span class="cov0" title="0"> if ids, ok := val.([]construct.ResourceId); ok </span><span class="cov0" title="0">{
-                                nextResources = append(nextResources, ids...)
-                        }</span>
-                }
-                <span class="cov0" title="0">currResources = nextResources</span>
-        }
-        <span class="cov0" title="0">return keys</span>
+        <span class="cov1" title="1">return sb.String(), nil</span>
 }
 </pre>
 		
@@ -18091,19 +18146,19 @@ func (prop propertyVertex) Key() Key <span class="cov0" title="0">{
         return Key{Ref: prop.Ref}
 }</span>
 
-func (prop *propertyVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) error <span class="cov10" title="2">{
+func (prop *propertyVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) error <span class="cov4" title="2">{
 
         res, err := eval.Solution.RawView().Vertex(prop.Ref.Resource)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not get resource for property vertex dependency calculation %s: %w", prop.Ref, err)
         }</span>
-        <span class="cov10" title="2">path, err := res.PropertyPath(prop.Ref.Property)
+        <span class="cov4" title="2">path, err := res.PropertyPath(prop.Ref.Property)
 
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not get property path for %s: %w", prop.Ref, err)
         }</span>
 
-        <span class="cov10" title="2">resData := knowledgebase.DynamicValueData{Resource: prop.Ref.Resource, Path: path}
+        <span class="cov4" title="2">resData := knowledgebase.DynamicValueData{Resource: prop.Ref.Resource, Path: path}
 
         // Template can be nil when checking for dependencies from a propertyVertex when adding an edge template
         if prop.Template != nil </span><span class="cov1" title="1">{
@@ -18116,7 +18171,7 @@ func (prop *propertyVertex) Dependencies(eval *Evaluator, propCtx dependencyCapt
                 }
         }
 
-        <span class="cov10" title="2">for edge, rule := range prop.EdgeRules </span><span class="cov1" title="1">{
+        <span class="cov4" title="2">for edge, rule := range prop.EdgeRules </span><span class="cov1" title="1">{
                 edgeData := knowledgebase.DynamicValueData{
                         Resource: prop.Ref.Resource,
                         Edge:     &amp;construct.Edge{Source: edge.Source, Target: edge.Target},
@@ -18128,7 +18183,7 @@ func (prop *propertyVertex) Dependencies(eval *Evaluator, propCtx dependencyCapt
                 }
         }
 
-        <span class="cov10" title="2">return nil</span>
+        <span class="cov4" title="2">return nil</span>
 }
 
 func (prop *propertyVertex) UpdateFrom(otherV Vertex) <span class="cov0" title="0">{
@@ -18166,13 +18221,19 @@ func (v *propertyVertex) Evaluate(eval *Evaluator) error <span class="cov0" titl
                 return fmt.Errorf("could not get resource to evaluate %s: %w", v.Ref, err)
         }</span>
         <span class="cov0" title="0">path, err := res.PropertyPath(v.Ref.Property)
-
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not get property path for %s: %w", v.Ref, err)
         }</span>
 
         <span class="cov0" title="0">dynData := knowledgebase.DynamicValueData{Resource: res.ID, Path: path}
-        if err := v.evaluateConstraints(sol, res, dynData); err != nil </span><span class="cov0" title="0">{
+
+        if err := v.evaluateConstraints(
+                &amp;solution_context.Configurer{Ctx: sol},
+                solution_context.DynamicCtx(sol),
+                res,
+                sol.Constraints().Resources,
+                dynData,
+        ); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov0" title="0">opCtx := operational_rule.OperationalRuleContext{
@@ -18242,38 +18303,38 @@ func (v *propertyVertex) Evaluate(eval *Evaluator) error <span class="cov0" titl
 }
 
 func (v *propertyVertex) evaluateConstraints(
-        sol solution_context.SolutionContext,
+        rc solution_context.ResourceConfigurer,
+        ctx knowledgebase.DynamicValueContext,
         res *construct.Resource,
+        rcs []constraints.ResourceConstraint,
         dynData knowledgebase.DynamicValueData,
-) error <span class="cov0" title="0">{
+) error <span class="cov10" title="5">{
         var setConstraint constraints.ResourceConstraint
         var addConstraints []constraints.ResourceConstraint
-        for _, c := range sol.Constraints().Resources </span><span class="cov0" title="0">{
+        for _, c := range rcs </span><span class="cov7" title="3">{
                 if c.Target != res.ID || c.Property != v.Ref.Property </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov0" title="0">if c.Operator == constraints.EqualsConstraintOperator </span><span class="cov0" title="0">{
+                <span class="cov7" title="3">if c.Operator == constraints.EqualsConstraintOperator </span><span class="cov1" title="1">{
                         setConstraint = c
                         continue</span>
                 }
-                <span class="cov0" title="0">addConstraints = append(addConstraints, c)</span>
+                <span class="cov4" title="2">addConstraints = append(addConstraints, c)</span>
         }
-        <span class="cov0" title="0">currentValue, err := res.GetProperty(v.Ref.Property)
+        <span class="cov10" title="5">currentValue, err := res.GetProperty(v.Ref.Property)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not get current value for %s: %w", v.Ref, err)
         }</span>
 
-        <span class="cov0" title="0">ctx := solution_context.DynamicCtx(sol)
-        var defaultVal any
-        if currentValue == nil &amp;&amp; !res.Imported </span><span class="cov0" title="0">{
+        <span class="cov10" title="5">var defaultVal any
+        if currentValue == nil &amp;&amp; !res.Imported &amp;&amp; setConstraint.Operator == "" </span><span class="cov4" title="2">{
                 defaultVal, err = v.Template.GetDefaultValue(ctx, dynData)
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("could not get default value for %s: %w", v.Ref, err)
                 }</span>
         }
-        <span class="cov0" title="0">if currentValue == nil &amp;&amp; setConstraint.Operator == "" &amp;&amp; v.Template != nil &amp;&amp; defaultVal != nil &amp;&amp; !res.Imported </span><span class="cov0" title="0">{
-                err = solution_context.ConfigureResource(
-                        sol,
+        <span class="cov10" title="5">if currentValue == nil &amp;&amp; setConstraint.Operator == "" &amp;&amp; v.Template != nil &amp;&amp; defaultVal != nil &amp;&amp; !res.Imported </span><span class="cov4" title="2">{
+                err = rc.ConfigureResource(
                         res,
                         knowledgebase.Configuration{Field: v.Ref.Property, Value: defaultVal},
                         dynData,
@@ -18284,18 +18345,8 @@ func (v *propertyVertex) evaluateConstraints(
                         return fmt.Errorf("could not set default value for %s: %w", v.Ref, err)
                 }</span>
 
-        } else<span class="cov0" title="0"> if setConstraint.Operator != "" </span><span class="cov0" title="0">{
-                kb := sol.KnowledgeBase()
-                resTemplate, err := kb.GetResourceTemplate(res.ID)
-                if err != nil </span><span class="cov0" title="0">{
-                        return fmt.Errorf("could not get resource template for %s: %w", res.ID, err)
-                }</span>
-                <span class="cov0" title="0">property := resTemplate.GetProperty(v.Ref.Property)
-                if property == nil </span><span class="cov0" title="0">{
-                        return fmt.Errorf("could not get property %s from resource %s", v.Ref.Property, res.ID)
-                }</span>
-                <span class="cov0" title="0">err = solution_context.ConfigureResource(
-                        sol,
+        } else<span class="cov7" title="3"> if setConstraint.Operator != "" </span><span class="cov1" title="1">{
+                err = rc.ConfigureResource(
                         res,
                         knowledgebase.Configuration{Field: v.Ref.Property, Value: setConstraint.Value},
                         dynData,
@@ -18306,20 +18357,19 @@ func (v *propertyVertex) evaluateConstraints(
                         return fmt.Errorf("could not apply initial constraint for %s: %w", v.Ref, err)
                 }</span>
         }
-        <span class="cov0" title="0">dynData.Resource = res.ID // Update in case the property changes the ID
+        <span class="cov10" title="5">dynData.Resource = res.ID // Update in case the property changes the ID
 
         var errs error
-        for _, c := range addConstraints </span><span class="cov0" title="0">{
+        for _, c := range addConstraints </span><span class="cov4" title="2">{
                 if c.Operator == constraints.EqualsConstraintOperator </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov0" title="0">action, err := solution_context.ConstraintOperatorToAction(c.Operator)
+                <span class="cov4" title="2">action, err := solution_context.ConstraintOperatorToAction(c.Operator)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, fmt.Errorf("could not apply constraint for %s: %w", v.Ref, err))
                         continue</span>
                 }
-                <span class="cov0" title="0">errs = errors.Join(errs, solution_context.ConfigureResource(
-                        sol,
+                <span class="cov4" title="2">errs = errors.Join(errs, rc.ConfigureResource(
                         res,
                         knowledgebase.Configuration{Field: v.Ref.Property, Value: c.Value},
                         dynData,
@@ -18328,11 +18378,11 @@ func (v *propertyVertex) evaluateConstraints(
                 ))
                 dynData.Resource = res.ID</span>
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov10" title="5">if errs != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not apply constraints for %s: %w", v.Ref, errs)
         }</span>
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov10" title="5">return nil</span>
 }
 
 func (v *propertyVertex) evaluateResourceOperational(
@@ -19074,8 +19124,9 @@ func (ctx OperationalRuleContext) HandleConfigurationRule(config knowledgebase.C
                 return err
         }</span>
         <span class="cov0" title="0">config.Config.Field = resolvedField
+        configurer := &amp;solution_context.Configurer{Ctx: ctx.Solution}
 
-        err = solution_context.ConfigureResource(ctx.Solution, resource, config.Config, ctx.Data, "add", false)
+        err = configurer.ConfigureResource(resource, config.Config, ctx.Data, "add", false)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -20941,21 +20992,32 @@ import (
         "go.uber.org/zap"
 )
 
-type ExpansionInput struct {
-        Dep            construct.ResourceEdge
-        Classification string
-        TempGraph      construct.Graph
-}
+//go:generate mockgen -source=./path_expansion.go --destination=../operational_eval/path_expansion_mock_test.go --package=operational_eval
 
-type ExpansionResult struct {
-        Edges []graph.Edge[construct.ResourceId]
-        Graph construct.Graph
-}
+type (
+        ExpansionInput struct {
+                Dep            construct.ResourceEdge
+                Classification string
+                TempGraph      construct.Graph
+        }
+        ExpansionResult struct {
+                Edges []graph.Edge[construct.ResourceId]
+                Graph construct.Graph
+        }
 
-func ExpandEdge(
-        ctx solution_context.SolutionContext,
+        EdgeExpander interface {
+                ExpandEdge(input ExpansionInput) (ExpansionResult, error)
+        }
+
+        EdgeExpand struct {
+                Ctx solution_context.SolutionContext
+        }
+)
+
+func (e *EdgeExpand) ExpandEdge(
         input ExpansionInput,
 ) (ExpansionResult, error) <span class="cov0" title="0">{
+        ctx := e.Ctx
         tempGraph := input.TempGraph
         dep := input.Dep
 
@@ -22541,7 +22603,7 @@ func NewSolutionContext(kb knowledgebase.TemplateKB) *solutionContext <span clas
                 Dataflow: graph_addons.LoggingGraph[construct.ResourceId, *construct.Resource]{
                         Log:   zap.L().With(zap.String("graph", "dataflow")).Sugar(),
                         Graph: construct.NewGraph(),
-                        Hash:  func(r *construct.Resource) construct.ResourceId </span><span class="cov5" title="480">{ return r.ID }</span>,
+                        Hash:  func(r *construct.Resource) construct.ResourceId </span><span class="cov5" title="481">{ return r.ID }</span>,
                 },
                 Deployment:      construct.NewAcyclicGraph(),
                 decisions:       &amp;solution_context.MemoryRecord{},
@@ -22560,7 +22622,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="142001">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="140703">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -22568,19 +22630,19 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1878">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1876">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="319579">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="317018">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="206229">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="204928">{
         return ctx.KB
 }</span>
 
-func (ctx solutionContext) Constraints() *constraints.Constraints <span class="cov6" title="2567">{
+func (ctx solutionContext) Constraints() *constraints.Constraints <span class="cov6" title="2574">{
         return ctx.constraints
 }</span>
 
@@ -23062,27 +23124,27 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
 
         <span class="cov5" title="53">var errs error
         for _, id := range ids </span><span class="cov9" title="1283">{
-                if id.Namespace == "" </span><span class="cov8" title="682">{
+                if id.Namespace == "" </span><span class="cov8" title="680">{
                         continue</span>
                 }
-                <span class="cov8" title="601">tmpl, err := sol.KnowledgeBase().GetResourceTemplate(id)
+                <span class="cov8" title="603">tmpl, err := sol.KnowledgeBase().GetResourceTemplate(id)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="601">for _, p := range tmpl.Properties </span><span class="cov10" title="2243">{
-                        if p.Details().Namespace </span><span class="cov8" title="601">{
+                <span class="cov8" title="603">for _, p := range tmpl.Properties </span><span class="cov10" title="2265">{
+                        if p.Details().Namespace </span><span class="cov8" title="603">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
                                         errs = errors.Join(errs, err)
                                         break</span>
                                 }
-                                <span class="cov8" title="601">val, err := pres.GetProperty(p.Details().Path)
+                                <span class="cov8" title="603">val, err := pres.GetProperty(p.Details().Path)
                                 if err != nil </span><span class="cov0" title="0">{
                                         errs = errors.Join(errs, err)
                                         break</span>
                                 }
-                                <span class="cov8" title="601">if val == v.ID </span><span class="cov6" title="124">{
+                                <span class="cov8" title="603">if val == v.ID </span><span class="cov6" title="125">{
                                         v.Children.Add(id)
                                         break</span>
                                 }
@@ -23109,8 +23171,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="58">{
-                        if !p.Details().Namespace </span><span class="cov5" title="46">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="57">{
+                        if !p.Details().Namespace </span><span class="cov5" title="45">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -23787,7 +23849,7 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                 }</span>
 
                 <span class="cov6" title="7">processedDeps := make(map[string]struct{})
-                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="27">{
+                for len(unprocessedDeps) &gt; 0 </span><span class="cov10" title="26">{
 
                         dep := unprocessedDeps[0]
                         unprocessedDeps = unprocessedDeps[1:]
@@ -23801,11 +23863,11 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="15">{
+                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="14">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
-                        <span class="cov10" title="27">processedDeps[dep] = struct{}{}</span>
+                        <span class="cov10" title="26">processedDeps[dep] = struct{}{}</span>
                 }
         }
         <span class="cov4" title="3">return resolvedDeps, nil</span>
@@ -24254,7 +24316,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111989">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111800">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -24322,7 +24384,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111989">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111800">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -28722,10 +28784,10 @@ func NewEdgeKB(edges EdgeMap) EdgeKB <span class="cov1" title="1">{
         edgesByType := map[reflect.Type]*ResourceEdges{}
         for edge := range edges </span><span class="cov10" title="7">{
                 edgeMap[edge] = edges[edge]
-                if _, found := edgesByType[edge.Source]; !found </span><span class="cov4" title="2">{
+                if _, found := edgesByType[edge.Source]; !found </span><span class="cov6" title="3">{
                         edgesByType[edge.Source] = &amp;ResourceEdges{}
                 }</span>
-                <span class="cov10" title="7">if _, found := edgesByType[edge.Destination]; !found </span><span class="cov6" title="3">{
+                <span class="cov10" title="7">if _, found := edgesByType[edge.Destination]; !found </span><span class="cov4" title="2">{
                         edgesByType[edge.Destination] = &amp;ResourceEdges{}
                 }</span>
                 <span class="cov10" title="7">edgesByType[edge.Source].Outgoing = append(edgesByType[edge.Source].Outgoing, edge)
@@ -31232,6 +31294,7 @@ import (
 )
 
 //go:generate mockgen --source=./kb.go -destination=./template_kb_mock_test.go -package=knowledgebase2
+//go:generate mockgen --source=./kb.go -destination=../engine2/operational_eval/template_kb_mock_test.go -package=operational_eval
 
 type (
         TemplateKB interface {
@@ -34455,6 +34518,7 @@ import (
 )
 
 //go:generate         mockgen -source=./resource_template.go --destination=./resource_template_mock_test.go --package=knowledgebase2
+//go:generate mockgen -source=./resource_template.go --destination=../engine2/operational_eval/resource_template_mock_test.go --package=operational_eval
 
 type (
         // ResourceTemplate defines how rules are handled by the engine in terms of making sure they are functional in the graph
@@ -41186,7 +41250,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="113">{
+func (f *PackageFile) Path() string <span class="cov10" title="114">{
         return f.FPath
 }</span>
 
@@ -44946,7 +45010,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="115">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="116">{
         return pf.path
 }</span>
 
@@ -45439,7 +45503,7 @@ var (
 func init() <span class="cov1" title="1">{
         for l := range levelColours </span><span class="cov8" title="7">{
                 ll := len(l.String())
-                if levelWidth &lt; ll </span><span class="cov3" title="2">{
+                if levelWidth &lt; ll </span><span class="cov5" title="3">{
                         levelWidth = ll
                 }</span>
         }
