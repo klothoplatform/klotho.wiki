@@ -253,9 +253,9 @@
 				
 				<option value="file98">github.com/klothoplatform/klotho/pkg/engine2/operational_rule/resource_placer.go (84.3%)</option>
 				
-				<option value="file99">github.com/klothoplatform/klotho/pkg/engine2/path_selection/candidate_validity.go (0.0%)</option>
+				<option value="file99">github.com/klothoplatform/klotho/pkg/engine2/path_selection/candidate_validity.go (59.0%)</option>
 				
-				<option value="file100">github.com/klothoplatform/klotho/pkg/engine2/path_selection/candidate_weight.go (89.7%)</option>
+				<option value="file100">github.com/klothoplatform/klotho/pkg/engine2/path_selection/candidate_weight.go (91.4%)</option>
 				
 				<option value="file101">github.com/klothoplatform/klotho/pkg/engine2/path_selection/debug.go (0.0%)</option>
 				
@@ -4037,12 +4037,12 @@ func findBestMatch(paths []string, path string) projectFileMatch <span class="co
         basepath := path
         for range strings.Split(path, string(filepath.Separator)) </span><span class="cov8" title="13">{
                 basepath = filepath.Dir(basepath)
-                for _, p := range paths </span><span class="cov8" title="16">{
+                for _, p := range paths </span><span class="cov8" title="15">{
                         match, err := filepath.Match(basepath, filepath.Dir(p))
                         if err != nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov8" title="16">if match </span><span class="cov7" title="9">{
+                        <span class="cov8" title="15">if match </span><span class="cov7" title="9">{
                                 return projectFileMatch{
                                         path:         p,
                                         exactMatch:   basepath == filepath.Dir(path),
@@ -8631,7 +8631,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         keyType := m.Type().Key()
         switch </span>{
         case keyType.Kind() == reflect.String:<span class="cov4" title="8">
-                toString = func(elem reflect.Value) string </span><span class="cov4" title="12">{ return elem.String() }</span>
+                toString = func(elem reflect.Value) string </span><span class="cov5" title="14">{ return elem.String() }</span>
 
         case keyType.Implements(stringerType):<span class="cov0" title="0">
                 toString = func(elem reflect.Value) string </span><span class="cov0" title="0">{ return elem.Interface().(fmt.Stringer).String() }</span>
@@ -8641,7 +8641,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         }
 
         <span class="cov4" title="8">keys := m.MapKeys()
-        sort.Slice(keys, func(i, j int) bool </span><span class="cov3" title="6">{
+        sort.Slice(keys, func(i, j int) bool </span><span class="cov4" title="7">{
                 a := toString(keys[i])
                 b := toString(keys[j])
                 return a &lt; b
@@ -20124,19 +20124,19 @@ func checkAsTargetValidity(
         resource *construct.Resource,
         source construct.ResourceId,
         classification string,
-) (bool, error) <span class="cov0" title="0">{
+) (bool, error) <span class="cov8" title="6">{
         rt, err := ctx.KnowledgeBase().GetResourceTemplate(resource.ID)
         if err != nil </span><span class="cov0" title="0">{
                 return false, err
         }</span>
-        <span class="cov0" title="0">if rt == nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="6">if rt == nil </span><span class="cov0" title="0">{
                 return true, nil
         }</span>
-        <span class="cov0" title="0">var errs error
-        for _, ps := range rt.PathSatisfaction.AsTarget </span><span class="cov0" title="0">{
-                if ps.Classification == classification &amp;&amp; ps.Validity != "" </span><span class="cov0" title="0">{
+        <span class="cov8" title="6">var errs error
+        for _, ps := range rt.PathSatisfaction.AsTarget </span><span class="cov7" title="5">{
+                if ps.Classification == classification &amp;&amp; ps.Validity != "" </span><span class="cov7" title="5">{
                         resources := []construct.ResourceId{resource.ID}
-                        if ps.PropertyReference != "" </span><span class="cov0" title="0">{
+                        if ps.PropertyReference != "" </span><span class="cov5" title="3">{
                                 resources, err = solution_context.GetResourcesFromPropertyReference(ctx,
                                         resource.ID, ps.PropertyReference)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -20147,23 +20147,23 @@ func checkAsTargetValidity(
                                                 resource.ID, ps.PropertyReference, err,
                                         )
                                 }</span>
-                                <span class="cov0" title="0">if len(resources) == 0 </span><span class="cov0" title="0">{
+                                <span class="cov5" title="3">if len(resources) == 0 </span><span class="cov1" title="1">{
                                         err = assignForValidity(ctx, resource, source, ps)
                                         errs = errors.Join(errs, err)
                                 }</span>
                         }
-                        <span class="cov0" title="0">for _, res := range resources </span><span class="cov0" title="0">{
+                        <span class="cov7" title="5">for _, res := range resources </span><span class="cov7" title="4">{
                                 valid, err := checkValidityOperation(ctx, source, res, ps)
                                 if err != nil </span><span class="cov0" title="0">{
                                         errs = errors.Join(errs, err)
                                 }</span>
-                                <span class="cov0" title="0">if !valid </span><span class="cov0" title="0">{
+                                <span class="cov7" title="4">if !valid </span><span class="cov4" title="2">{
                                         return false, errs
                                 }</span>
                         }
                 }
         }
-        <span class="cov0" title="0">return true, errs</span>
+        <span class="cov7" title="4">return true, errs</span>
 }
 
 // checkAsSourceValidity checks if the candidate is valid based on the validity of its own path satisfaction rules
@@ -20174,19 +20174,19 @@ func checkAsSourceValidity(
         resource *construct.Resource,
         target construct.ResourceId,
         classification string,
-) (bool, error) <span class="cov0" title="0">{
+) (bool, error) <span class="cov8" title="6">{
         rt, err := ctx.KnowledgeBase().GetResourceTemplate(resource.ID)
         if err != nil </span><span class="cov0" title="0">{
                 return false, err
         }</span>
-        <span class="cov0" title="0">if rt == nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="6">if rt == nil </span><span class="cov0" title="0">{
                 return true, nil
         }</span>
-        <span class="cov0" title="0">var errs error
-        for _, ps := range rt.PathSatisfaction.AsSource </span><span class="cov0" title="0">{
-                if ps.Classification == classification &amp;&amp; ps.Validity != "" </span><span class="cov0" title="0">{
+        <span class="cov8" title="6">var errs error
+        for _, ps := range rt.PathSatisfaction.AsSource </span><span class="cov7" title="5">{
+                if ps.Classification == classification &amp;&amp; ps.Validity != "" </span><span class="cov7" title="5">{
                         resources := []construct.ResourceId{resource.ID}
-                        if ps.PropertyReference != "" </span><span class="cov0" title="0">{
+                        if ps.PropertyReference != "" </span><span class="cov5" title="3">{
                                 resources, err = solution_context.GetResourcesFromPropertyReference(ctx,
                                         resource.ID, ps.PropertyReference)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -20197,23 +20197,23 @@ func checkAsSourceValidity(
                                                 resource.ID, ps.PropertyReference, err,
                                         )
                                 }</span>
-                                <span class="cov0" title="0">if len(resources) == 0 </span><span class="cov0" title="0">{
+                                <span class="cov5" title="3">if len(resources) == 0 </span><span class="cov1" title="1">{
                                         err = assignForValidity(ctx, resource, target, ps)
                                         errs = errors.Join(errs, err)
                                 }</span>
                         }
-                        <span class="cov0" title="0">for _, res := range resources </span><span class="cov0" title="0">{
+                        <span class="cov7" title="5">for _, res := range resources </span><span class="cov7" title="4">{
                                 valid, err := checkValidityOperation(ctx, res, target, ps)
                                 if err != nil </span><span class="cov0" title="0">{
                                         errs = errors.Join(errs, err)
                                 }</span>
-                                <span class="cov0" title="0">if !valid </span><span class="cov0" title="0">{
+                                <span class="cov7" title="4">if !valid </span><span class="cov4" title="2">{
                                         return false, errs
                                 }</span>
                         }
                 }
         }
-        <span class="cov0" title="0">return true, errs</span>
+        <span class="cov7" title="4">return true, errs</span>
 }
 
 // checkValidityOperation checks if the candidate is valid based on the operation the validity check specifies
@@ -20221,20 +20221,20 @@ func checkValidityOperation(
         ctx solution_context.SolutionContext,
         src, target construct.ResourceId,
         ps knowledgebase.PathSatisfactionRoute,
-) (bool, error) <span class="cov0" title="0">{
+) (bool, error) <span class="cov10" title="8">{
         var errs error
         switch ps.Validity </span>{
-        case knowledgebase.DownstreamOperation:<span class="cov0" title="0">
+        case knowledgebase.DownstreamOperation:<span class="cov10" title="8">
                 valid, err := downstreamChecker{ctx}.isValid(src, target)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, fmt.Errorf("error checking downstream validity: %w", err))
                 }</span>
-                <span class="cov0" title="0">if !valid </span><span class="cov0" title="0">{
+                <span class="cov10" title="8">if !valid </span><span class="cov7" title="4">{
                         return false, errs
                 }</span>
         }
 
-        <span class="cov0" title="0">return true, errs</span>
+        <span class="cov7" title="4">return true, errs</span>
 }
 
 // assignForValidity assigns the candidate to be valid based on the operation the validity check specified
@@ -20244,44 +20244,44 @@ func assignForValidity(
         resource *construct.Resource,
         operationResourceId construct.ResourceId,
         ps knowledgebase.PathSatisfactionRoute,
-) error <span class="cov0" title="0">{
+) error <span class="cov4" title="2">{
         operationResource, err := ctx.RawView().Vertex(operationResourceId)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">var errs error
+        <span class="cov4" title="2">var errs error
         switch ps.Validity </span>{
-        case knowledgebase.DownstreamOperation:<span class="cov0" title="0">
+        case knowledgebase.DownstreamOperation:<span class="cov4" title="2">
                 err := downstreamChecker{ctx}.makeValid(resource, operationResource, ps.PropertyReference)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, fmt.Errorf("error making resource downstream validity: %w", err))
                 }</span>
         }
-        <span class="cov0" title="0">return errs</span>
+        <span class="cov4" title="2">return errs</span>
 }
 
 // makeValid makes the candidate valid based on the operation the validity check specified
 // It will find a resource to assign to the propertyRef specified based on what is downstream of the operationResource.
-func (d downstreamChecker) makeValid(resource, operationResource *construct.Resource, propertyRef string) error <span class="cov0" title="0">{
+func (d downstreamChecker) makeValid(resource, operationResource *construct.Resource, propertyRef string) error <span class="cov4" title="2">{
         downstreams, err := solution_context.Downstream(d.ctx, operationResource.ID, knowledgebase.FirstFunctionalLayer)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         // include the operation resource in downstreams in case it also can be assigned to the target property
-        <span class="cov0" title="0">downstreams = append(downstreams, operationResource.ID)
+        <span class="cov4" title="2">downstreams = append(downstreams, operationResource.ID)
         cfgCtx := solution_context.DynamicCtx(d.ctx)
 
-        assign := func(r construct.ResourceId, property string) (bool, error) </span><span class="cov0" title="0">{
+        assign := func(r construct.ResourceId, property string) (bool, error) </span><span class="cov4" title="2">{
                 var errs error
                 rt, err := d.ctx.KnowledgeBase().GetResourceTemplate(r)
                 if err != nil || rt == nil </span><span class="cov0" title="0">{
                         return false, fmt.Errorf("error getting resource template for resource %s: %w", resource.ID, err)
                 }</span>
-                <span class="cov0" title="0">p := rt.Properties[property]
-                for _, downstream := range downstreams </span><span class="cov0" title="0">{
+                <span class="cov4" title="2">p := rt.Properties[property]
+                for _, downstream := range downstreams </span><span class="cov5" title="3">{
                         val, err := knowledgebase.TransformToPropertyValue(r, property, downstream, cfgCtx,
                                 knowledgebase.DynamicValueData{Resource: r})
-                        if err != nil || val == nil </span><span class="cov0" title="0">{
+                        if err != nil || val == nil </span><span class="cov5" title="3">{
                                 continue</span> // Because this error may just mean that its not the right type of resource
                         }
                         // We need to check if the current resource is what we are operating on and if so not search our raw view
@@ -20298,22 +20298,22 @@ func (d downstreamChecker) makeValid(resource, operationResource *construct.Reso
                         }
                         <span class="cov0" title="0">return true, errors.Join(errs, p.AppendProperty(currRes, downstream))</span>
                 }
-                <span class="cov0" title="0">return false, errs</span>
+                <span class="cov4" title="2">return false, errs</span>
         }
 
-        <span class="cov0" title="0">var errs error
+        <span class="cov4" title="2">var errs error
         parts := strings.Split(propertyRef, "#")
         currResources := []construct.ResourceId{resource.ID}
-        for _, part := range parts </span><span class="cov0" title="0">{
+        for _, part := range parts </span><span class="cov4" title="2">{
                 var nextResources []construct.ResourceId
-                for _, currResource := range currResources </span><span class="cov0" title="0">{
+                for _, currResource := range currResources </span><span class="cov4" title="2">{
                         val, err := cfgCtx.FieldValue(part, currResource)
-                        if err != nil </span><span class="cov0" title="0">{
+                        if err != nil </span><span class="cov4" title="2">{
                                 _, err = assign(currResource, part)
                                 if err != nil </span><span class="cov0" title="0">{
                                         errs = errors.Join(errs, err)
                                 }</span>
-                                <span class="cov0" title="0">continue</span>
+                                <span class="cov4" title="2">continue</span>
                         }
                         <span class="cov0" title="0">if id, ok := val.(construct.ResourceId); ok </span><span class="cov0" title="0">{
                                 nextResources = append(nextResources, id)
@@ -20321,18 +20321,18 @@ func (d downstreamChecker) makeValid(resource, operationResource *construct.Reso
                                 nextResources = append(nextResources, ids...)
                         }</span>
                 }
-                <span class="cov0" title="0">currResources = nextResources</span>
+                <span class="cov4" title="2">currResources = nextResources</span>
         }
-        <span class="cov0" title="0">return errs</span>
+        <span class="cov4" title="2">return errs</span>
 }
 
 // isValid checks if the candidate is valid based on what is downstream of the resourceToCheck
-func (d downstreamChecker) isValid(resourceToCheck, targetResource construct.ResourceId) (bool, error) <span class="cov0" title="0">{
+func (d downstreamChecker) isValid(resourceToCheck, targetResource construct.ResourceId) (bool, error) <span class="cov10" title="8">{
         downstreams, err := solution_context.Downstream(d.ctx, resourceToCheck, knowledgebase.FirstFunctionalLayer)
         if err != nil </span><span class="cov0" title="0">{
                 return false, err
         }</span>
-        <span class="cov0" title="0">return collectionutil.Contains(downstreams, targetResource), nil</span>
+        <span class="cov10" title="8">return collectionutil.Contains(downstreams, targetResource), nil</span>
 }
 </pre>
 		
@@ -20365,22 +20365,22 @@ func determineCandidateWeight(
         id construct.ResourceId,
         resultGraph construct.Graph,
         undirected construct.Graph,
-) (weight int, errs error) <span class="cov5" title="4">{
+) (weight int, errs error) <span class="cov5" title="5">{
         // note(gg) perf: these Downstream/Upstream functions don't need the full list and don't need to run twice
         downstreams, err := solution_context.Downstream(ctx, src, knowledgebase.ResourceDirectLayer)
         errs = errors.Join(errs, err)
         if collectionutil.Contains(downstreams, id) </span><span class="cov1" title="1">{
                 weight += 10
-        }</span> else<span class="cov4" title="3"> {
+        }</span> else<span class="cov5" title="4"> {
                 downstreams, err := solution_context.Downstream(ctx, src, knowledgebase.ResourceGlueLayer)
                 errs = errors.Join(errs, err)
-                if collectionutil.Contains(downstreams, id) </span><span class="cov1" title="1">{
+                if collectionutil.Contains(downstreams, id) </span><span class="cov3" title="2">{
                         weight += 5
                 }</span>
         }
-        <span class="cov5" title="4">upstreams, err := solution_context.Upstream(ctx, target, knowledgebase.ResourceDirectLayer)
+        <span class="cov5" title="5">upstreams, err := solution_context.Upstream(ctx, target, knowledgebase.ResourceDirectLayer)
         errs = errors.Join(errs, err)
-        if collectionutil.Contains(upstreams, id) </span><span class="cov0" title="0">{
+        if collectionutil.Contains(upstreams, id) </span><span class="cov1" title="1">{
                 weight += 10
         }</span> else<span class="cov5" title="4"> {
                 upstreams, err := solution_context.Upstream(ctx, target, knowledgebase.ResourceGlueLayer)
@@ -20391,52 +20391,52 @@ func determineCandidateWeight(
         }
 
         // See if its currently in the result graph and if so add weight to increase chances of being reused
-        <span class="cov5" title="4">_, err = resultGraph.Vertex(id)
+        <span class="cov5" title="5">_, err = resultGraph.Vertex(id)
         if err == nil </span><span class="cov1" title="1">{
                 weight += 9
         }</span>
 
-        <span class="cov5" title="4">pather, err := construct.ShortestPaths(undirected, id, construct.DontSkipEdges)
+        <span class="cov5" title="5">pather, err := construct.ShortestPaths(undirected, id, construct.DontSkipEdges)
         if err != nil </span><span class="cov0" title="0">{
                 errs = errors.Join(errs, err)
                 return
         }</span>
 
         // We start at 8 so its weighted less than actually being upstream of the target or downstream of the src
-        <span class="cov5" title="4">availableWeight := 10
+        <span class="cov5" title="5">availableWeight := 10
         shortestPath, err := pather.ShortestPath(src)
         if err != nil </span><span class="cov3" title="2">{
                 availableWeight = -5
         }</span>
-        <span class="cov5" title="4">for _, res := range shortestPath </span><span class="cov6" title="5">{
-                if knowledgebase.GetFunctionality(ctx.KnowledgeBase(), res) != knowledgebase.Unknown </span><span class="cov3" title="2">{
+        <span class="cov5" title="5">for _, res := range shortestPath </span><span class="cov7" title="8">{
+                if knowledgebase.GetFunctionality(ctx.KnowledgeBase(), res) != knowledgebase.Unknown </span><span class="cov4" title="3">{
                         availableWeight -= 2
-                }</span> else<span class="cov4" title="3"> {
+                }</span> else<span class="cov5" title="5"> {
                         availableWeight -= 1
                 }</span>
         }
 
-        <span class="cov5" title="4">shortestPath, err = pather.ShortestPath(target)
+        <span class="cov5" title="5">shortestPath, err = pather.ShortestPath(target)
         if err != nil </span><span class="cov3" title="2">{
                 // If we can't find a path to the src then we dont want to add divide by weight since its currently not reachable
                 availableWeight = -5
         }</span>
-        <span class="cov5" title="4">for _, res := range shortestPath </span><span class="cov6" title="6">{
-                if knowledgebase.GetFunctionality(ctx.KnowledgeBase(), res) != knowledgebase.Unknown </span><span class="cov3" title="2">{
+        <span class="cov5" title="5">for _, res := range shortestPath </span><span class="cov7" title="8">{
+                if knowledgebase.GetFunctionality(ctx.KnowledgeBase(), res) != knowledgebase.Unknown </span><span class="cov4" title="3">{
                         availableWeight -= 1
                 }</span>
         }
 
         // We make sure the divideWeightBy is at least 2 so that reusing resources is always valued higher than creating new ones if possible
-        <span class="cov5" title="4">if availableWeight &lt; 0 </span><span class="cov3" title="2">{
+        <span class="cov5" title="5">if availableWeight &lt; 0 </span><span class="cov3" title="2">{
                 availableWeight = 2
         }</span>
 
-        <span class="cov5" title="4">weight += availableWeight
+        <span class="cov5" title="5">weight += availableWeight
         return</span>
 }
 
-func BuildUndirectedGraph(g construct.Graph, kb knowledgebase.TemplateKB) (construct.Graph, error) <span class="cov6" title="5">{
+func BuildUndirectedGraph(g construct.Graph, kb knowledgebase.TemplateKB) (construct.Graph, error) <span class="cov6" title="6">{
         undirected := graph.NewWithStore(
                 construct.ResourceHasher,
                 graph_addons.NewMemoryStore[construct.ResourceId, *construct.Resource](),
@@ -20446,24 +20446,24 @@ func BuildUndirectedGraph(g construct.Graph, kb knowledgebase.TemplateKB) (const
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov6" title="5">edges, err := g.Edges()
+        <span class="cov6" title="6">edges, err := g.Edges()
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov6" title="5">for _, e := range edges </span><span class="cov10" title="16">{
+        <span class="cov6" title="6">for _, e := range edges </span><span class="cov10" title="19">{
                 weight := 1
                 // increase weights for edges that are connected to a functional resource
-                if knowledgebase.GetFunctionality(kb, e.Source) != knowledgebase.Unknown </span><span class="cov6" title="5">{
+                if knowledgebase.GetFunctionality(kb, e.Source) != knowledgebase.Unknown </span><span class="cov6" title="6">{
                         weight = 1000
-                }</span> else<span class="cov8" title="11"> if knowledgebase.GetFunctionality(kb, e.Target) != knowledgebase.Unknown </span><span class="cov6" title="5">{
+                }</span> else<span class="cov8" title="13"> if knowledgebase.GetFunctionality(kb, e.Target) != knowledgebase.Unknown </span><span class="cov6" title="6">{
                         weight = 1000
                 }</span>
-                <span class="cov10" title="16">err := undirected.AddEdge(e.Source, e.Target, graph.EdgeWeight(weight))
+                <span class="cov10" title="19">err := undirected.AddEdge(e.Source, e.Target, graph.EdgeWeight(weight))
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
         }
-        <span class="cov6" title="5">return undirected, nil</span>
+        <span class="cov6" title="6">return undirected, nil</span>
 }
 </pre>
 		
@@ -22622,7 +22622,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="167745">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="169034">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -22630,15 +22630,15 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1876">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1879">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="377441">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="379992">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="239263">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="240552">{
         return ctx.KB
 }</span>
 
@@ -23132,7 +23132,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="603">for _, p := range tmpl.Properties </span><span class="cov10" title="2275">{
+                <span class="cov8" title="603">for _, p := range tmpl.Properties </span><span class="cov10" title="2280">{
                         if p.Details().Namespace </span><span class="cov8" title="603">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -23171,8 +23171,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov6" title="95">{
-                        if !p.Details().Namespace </span><span class="cov6" title="83">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov6" title="75">{
+                        if !p.Details().Namespace </span><span class="cov5" title="63">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -23844,7 +23844,7 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                 <span class="cov6" title="7">file := fileR
 
                 var unprocessedDeps []string
-                for dep := range resolvedDeps </span><span class="cov7" title="12">{
+                for dep := range resolvedDeps </span><span class="cov8" title="14">{
                         unprocessedDeps = append(unprocessedDeps, dep)
                 }</span>
 
@@ -23855,15 +23855,15 @@ func (resolver SourceFilesResolver) resolveDependencies(unit *types.ExecutionUni
                         unprocessedDeps = unprocessedDeps[1:]
                         imports := fileDeps[dep]
 
-                        for importedFilePath := range imports </span><span class="cov8" title="16">{
+                        for importedFilePath := range imports </span><span class="cov8" title="17">{
                                 if unit.Get(importedFilePath) == nil </span><span class="cov0" title="0">{
                                         return nil, fmt.Errorf("file '%s' imported by '%s' not found", importedFilePath, dep)
                                 }</span>
-                                <span class="cov8" title="16">if file.Path() == importedFilePath </span><span class="cov5" title="6">{
+                                <span class="cov8" title="17">if file.Path() == importedFilePath </span><span class="cov5" title="6">{
                                         resolvedDeps[importedFilePath] = struct{}{}
                                 }</span>
                                 // add any deps to the queue that haven't already been processed (avoiding circular imports)
-                                <span class="cov8" title="16">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov8" title="14">{
+                                <span class="cov8" title="17">if _, ok := processedDeps[importedFilePath]; !ok </span><span class="cov7" title="12">{
                                         unprocessedDeps = append(unprocessedDeps, importedFilePath)
                                 }</span>
                         }
@@ -24316,7 +24316,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111846">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111763">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -24384,7 +24384,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111846">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111763">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -41262,7 +41262,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="115">{
+func (f *PackageFile) Path() string <span class="cov10" title="114">{
         return f.FPath
 }</span>
 
@@ -45022,7 +45022,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="117">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="116">{
         return pf.path
 }</span>
 
@@ -45515,7 +45515,7 @@ var (
 func init() <span class="cov1" title="1">{
         for l := range levelColours </span><span class="cov8" title="7">{
                 ll := len(l.String())
-                if levelWidth &lt; ll </span><span class="cov1" title="1">{
+                if levelWidth &lt; ll </span><span class="cov3" title="2">{
                         levelWidth = ll
                 }</span>
         }
