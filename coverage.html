@@ -223,23 +223,23 @@
 				
 				<option value="file83">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/debug.go (0.0%)</option>
 				
-				<option value="file84">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/dependency_capture.go (22.6%)</option>
+				<option value="file84">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/dependency_capture.go (23.1%)</option>
 				
 				<option value="file85">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/dot.go (0.0%)</option>
 				
-				<option value="file86">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/eval.go (0.0%)</option>
+				<option value="file86">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/eval.go (8.6%)</option>
 				
-				<option value="file87">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/evaluator.go (7.9%)</option>
+				<option value="file87">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/evaluator.go (46.1%)</option>
 				
-				<option value="file88">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/graph.go (4.0%)</option>
+				<option value="file88">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/graph.go (36.2%)</option>
 				
-				<option value="file89">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_edge.go (20.8%)</option>
+				<option value="file89">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_edge.go (22.9%)</option>
 				
 				<option value="file90">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_graph_state.go (16.7%)</option>
 				
 				<option value="file91">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_path_expand.go (36.6%)</option>
 				
-				<option value="file92">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_property.go (29.3%)</option>
+				<option value="file92">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_property.go (30.4%)</option>
 				
 				<option value="file93">github.com/klothoplatform/klotho/pkg/engine2/operational_eval/vertex_resource_rule.go (55.2%)</option>
 				
@@ -15517,7 +15517,7 @@ type (
         }
 )
 
-func newDepCapture(inner knowledgebase.DynamicValueContext, changes graphChanges, src Key) *fauxConfigContext <span class="cov0" title="0">{
+func newDepCapture(inner knowledgebase.DynamicValueContext, changes graphChanges, src Key) *fauxConfigContext <span class="cov1" title="1">{
         return &amp;fauxConfigContext{
                 propRef: src.Ref,
                 inner:   inner,
@@ -16453,21 +16453,21 @@ func (eval *Evaluator) RecalculateUnevaluated() error <span class="cov0" title="
         <span class="cov0" title="0">return errs</span>
 }
 
-func (eval *Evaluator) cleanupPropertiesSubVertices(ref construct.PropertyRef, resource *construct.Resource, val any) error <span class="cov0" title="0">{
+func (eval *Evaluator) cleanupPropertiesSubVertices(ref construct.PropertyRef, resource *construct.Resource) error <span class="cov5" title="2">{
         topo, err := graph.TopologicalSort(eval.unevaluated)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">var errs error
-        for _, key := range topo </span><span class="cov0" title="0">{
+        <span class="cov5" title="2">var errs error
+        for _, key := range topo </span><span class="cov10" title="4">{
                 if key.keyType() != keyTypeProperty </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov0" title="0">if key.Ref.Resource != ref.Resource </span><span class="cov0" title="0">{
+                <span class="cov10" title="4">if key.Ref.Resource != ref.Resource </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov0" title="0">if strings.HasPrefix(key.Ref.Property, ref.Property) </span><span class="cov0" title="0">{
+                <span class="cov10" title="4">if strings.HasPrefix(key.Ref.Property, ref.Property) </span><span class="cov8" title="3">{
 
                         path, err := resource.PropertyPath(key.Ref.Property)
                         // an error would mean that the path no longer exists so we know we should remove the vertex
@@ -16478,11 +16478,11 @@ func (eval *Evaluator) cleanupPropertiesSubVertices(ref construct.PropertyRef, r
                                         continue</span>
                                 }
                         }
-                        <span class="cov0" title="0">errs = errors.Join(errs, graph_addons.RemoveVertexAndEdges(eval.graph, key))
+                        <span class="cov8" title="3">errs = errors.Join(errs, graph_addons.RemoveVertexAndEdges(eval.graph, key))
                         errs = errors.Join(errs, graph_addons.RemoveVertexAndEdges(eval.unevaluated, key))</span>
                 }
         }
-        <span class="cov0" title="0">return errs</span>
+        <span class="cov5" title="2">return errs</span>
 }
 </pre>
 		
@@ -16569,7 +16569,7 @@ const (
         keyTypePathExpand
 )
 
-func NewEvaluator(ctx solution_context.SolutionContext) *Evaluator <span class="cov1" title="1">{
+func NewEvaluator(ctx solution_context.SolutionContext) *Evaluator <span class="cov7" title="12">{
         return &amp;Evaluator{
                 Solution:    ctx,
                 graph:       newGraph(nil),
@@ -16578,11 +16578,11 @@ func NewEvaluator(ctx solution_context.SolutionContext) *Evaluator <span class="
         }
 }</span>
 
-func (key Key) keyType() keyType <span class="cov10" title="23">{
-        if !key.Ref.Resource.IsZero() </span><span class="cov7" title="11">{
+func (key Key) keyType() keyType <span class="cov10" title="30">{
+        if !key.Ref.Resource.IsZero() </span><span class="cov8" title="18">{
                 return keyTypeProperty
         }</span>
-        <span class="cov8" title="12">if key.GraphState != "" </span><span class="cov8" title="12">{
+        <span class="cov7" title="12">if key.GraphState != "" </span><span class="cov7" title="12">{
                 return keyTypeGraphState
         }</span>
         <span class="cov0" title="0">if key.PathSatisfication != (knowledgebase.EdgePathSatisfaction{}) </span><span class="cov0" title="0">{
@@ -16595,16 +16595,16 @@ func (key Key) keyType() keyType <span class="cov10" title="23">{
         <span class="cov0" title="0">return -1</span>
 }
 
-func (key Key) String() string <span class="cov10" title="23">{
+func (key Key) String() string <span class="cov9" title="26">{
         kt := key.keyType()
         switch kt </span>{
-        case keyTypeProperty:<span class="cov7" title="11">
+        case keyTypeProperty:<span class="cov7" title="14">
                 return key.Ref.String()</span>
 
         case keyTypeEdge:<span class="cov0" title="0">
                 return key.Edge.String()</span>
 
-        case keyTypeGraphState:<span class="cov8" title="12">
+        case keyTypeGraphState:<span class="cov7" title="12">
                 return string(key.GraphState)</span>
 
         case keyTypePathExpand:<span class="cov0" title="0">
@@ -16671,25 +16671,27 @@ func (r ReadyPriority) String() string <span class="cov0" title="0">{
         }
 }
 
-func (eval *Evaluator) Log() *zap.SugaredLogger <span class="cov4" title="3">{
+func (eval *Evaluator) Log() *zap.SugaredLogger <span class="cov6" title="9">{
         return zap.S().With("group", len(eval.evaluatedOrder))
 }</span>
 
-func (eval *Evaluator) isEvaluated(k Key) (bool, error) <span class="cov0" title="0">{
+func (eval *Evaluator) isEvaluated(k Key) (bool, error) <span class="cov3" title="3">{
         _, err := eval.graph.Vertex(k)
         if errors.Is(err, graph.ErrVertexNotFound) </span><span class="cov0" title="0">{
                 return false, nil
-        }</span> else<span class="cov0" title="0"> if err != nil </span><span class="cov0" title="0">{
+        }</span> else<span class="cov3" title="3"> if err != nil </span><span class="cov0" title="0">{
                 return false, err
         }</span>
-        <span class="cov0" title="0">_, err = eval.unevaluated.Vertex(k)
-        if errors.Is(err, graph.ErrVertexNotFound) </span><span class="cov0" title="0">{
+        <span class="cov3" title="3">_, err = eval.unevaluated.Vertex(k)
+        if errors.Is(err, graph.ErrVertexNotFound) </span><span class="cov1" title="1">{
                 return true, nil
+        }</span> else<span class="cov2" title="2"> if err != nil </span><span class="cov0" title="0">{
+                return false, err
         }</span>
-        <span class="cov0" title="0">return false, err</span>
+        <span class="cov2" title="2">return false, nil</span>
 }
 
-func (eval *Evaluator) addEdge(source, target Key) error <span class="cov0" title="0">{
+func (eval *Evaluator) addEdge(source, target Key) error <span class="cov3" title="3">{
         log := eval.Log().With("op", "deps")
         _, err := eval.graph.Edge(source, target)
         if err == nil </span><span class="cov0" title="0">{
@@ -16697,14 +16699,14 @@ func (eval *Evaluator) addEdge(source, target Key) error <span class="cov0" titl
                 return nil
         }</span>
 
-        <span class="cov0" title="0">err = eval.graph.AddEdge(source, target, func(ep *graph.EdgeProperties) </span><span class="cov0" title="0">{
+        <span class="cov3" title="3">err = eval.graph.AddEdge(source, target, func(ep *graph.EdgeProperties) </span><span class="cov2" title="2">{
                 ep.Attributes[attribAddedIn] = fmt.Sprintf("%d", len(eval.evaluatedOrder))
                 if eval.currentKey != nil </span><span class="cov0" title="0">{
                         ep.Attributes[attribAddedBy] = eval.currentKey.String()
                 }</span>
         })
 
-        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+        <span class="cov3" title="3">if err != nil </span><span class="cov1" title="1">{
                 if errors.Is(err, graph.ErrEdgeCreatesCycle) </span><span class="cov0" title="0">{
                         path, _ := graph.ShortestPath(eval.graph, target, source)
                         pathS := make([]string, len(path))
@@ -16719,17 +16721,17 @@ func (eval *Evaluator) addEdge(source, target Key) error <span class="cov0" titl
                 // NOTE(gg): If this fails with target not in graph, then we might need to add the target in with a
                 // new vertex type of "overwrite me later". It would be an odd situation though, which is why it is
                 // an error for now.
-                <span class="cov0" title="0">return fmt.Errorf("could not add edge %q -&gt; %q: %w", source, target, err)</span>
+                <span class="cov1" title="1">return fmt.Errorf("could not add edge %q -&gt; %q: %w", source, target, err)</span>
         }
-        <span class="cov0" title="0">markError := func() </span><span class="cov0" title="0">{
+        <span class="cov2" title="2">markError := func() </span><span class="cov0" title="0">{
                 _ = eval.graph.UpdateEdge(source, target, func(ep *graph.EdgeProperties) </span><span class="cov0" title="0">{
                         ep.Attributes[attribError] = "true"
                 }</span>)
         }
 
-        <span class="cov0" title="0">_, err = eval.unevaluated.Vertex(target)
+        <span class="cov2" title="2">_, err = eval.unevaluated.Vertex(target)
         switch </span>{
-        case errors.Is(err, graph.ErrVertexNotFound):<span class="cov0" title="0">
+        case errors.Is(err, graph.ErrVertexNotFound):<span class="cov1" title="1">
                 // the 'graph.AddEdge' succeeded, thus the target exists in the total graph
                 // which means that the target vertex is done, so ignore adding the edge to the unevaluated graph
                 log.Debugf("  -&gt; %s (done)", target)</span>
@@ -16738,53 +16740,53 @@ func (eval *Evaluator) addEdge(source, target Key) error <span class="cov0" titl
                 markError()
                 return fmt.Errorf("could not get unevaluated vertex %s: %w", target, err)</span>
 
-        default:<span class="cov0" title="0">
+        default:<span class="cov1" title="1">
                 log.Debugf("  -&gt; %s", target)
                 sourceEvaluated, err := eval.isEvaluated(source)
                 if err != nil </span><span class="cov0" title="0">{
                         markError()
                         return fmt.Errorf("could not check if source %s is evaluated: %w", source, err)
-                }</span> else<span class="cov0" title="0"> if sourceEvaluated </span><span class="cov0" title="0">{
+                }</span> else<span class="cov1" title="1"> if sourceEvaluated </span><span class="cov0" title="0">{
                         markError()
                         return fmt.Errorf(
                                 "could not add edge %q -&gt; %q: source is already evaluated",
                                 source, target)
                 }</span>
-                <span class="cov0" title="0">err = eval.unevaluated.AddEdge(source, target)
+                <span class="cov1" title="1">err = eval.unevaluated.AddEdge(source, target)
                 if err != nil </span><span class="cov0" title="0">{
                         markError()
                         return fmt.Errorf("could not add unevaluated edge %q -&gt; %q: %w", source, target, err)
                 }</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov2" title="2">return nil</span>
 }
 
-func (eval *Evaluator) enqueue(changes graphChanges) error <span class="cov0" title="0">{
+func (eval *Evaluator) enqueue(changes graphChanges) error <span class="cov1" title="1">{
         if len(changes.nodes) == 0 &amp;&amp; len(changes.edges) == 0 </span><span class="cov0" title="0">{
                 // short circuit when there's nothing to change
                 return nil
         }</span>
-        <span class="cov0" title="0">log := eval.Log().With("op", "enqueue")
+        <span class="cov1" title="1">log := eval.Log().With("op", "enqueue")
 
         var errs error
-        for key, v := range changes.nodes </span><span class="cov0" title="0">{
+        for key, v := range changes.nodes </span><span class="cov1" title="1">{
                 _, err := eval.graph.Vertex(key)
                 switch </span>{
-                case errors.Is(err, graph.ErrVertexNotFound):<span class="cov0" title="0">
-                        err := eval.graph.AddVertex(v, func(vp *graph.VertexProperties) </span><span class="cov0" title="0">{
+                case errors.Is(err, graph.ErrVertexNotFound):<span class="cov1" title="1">
+                        err := eval.graph.AddVertex(v, func(vp *graph.VertexProperties) </span><span class="cov1" title="1">{
                                 vp.Attributes[attribAddedIn] = fmt.Sprintf("%d", len(eval.evaluatedOrder))
                                 if eval.currentKey != nil </span><span class="cov0" title="0">{
                                         vp.Attributes[attribAddedBy] = eval.currentKey.String()
                                 }</span>
                         })
-                        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                        <span class="cov1" title="1">if err != nil </span><span class="cov0" title="0">{
                                 errs = errors.Join(errs, fmt.Errorf("could not add vertex %s: %w", key, err))
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if eval.currentKey != nil </span><span class="cov0" title="0">{
+                        <span class="cov1" title="1">if eval.currentKey != nil </span><span class="cov0" title="0">{
                                 changes.addEdge(key, *eval.currentKey)
                         }</span>
-                        <span class="cov0" title="0">log.Debugf("Enqueued %s", key)
+                        <span class="cov1" title="1">log.Debugf("Enqueued %s", key)
                         if err := eval.unevaluated.AddVertex(v); err != nil </span><span class="cov0" title="0">{
                                 errs = errors.Join(errs, err)
                         }</span>
@@ -16803,26 +16805,26 @@ func (eval *Evaluator) enqueue(changes graphChanges) error <span class="cov0" ti
                         errs = errors.Join(errs, fmt.Errorf("could not get existing vertex %s: %w", key, err))</span>
                 }
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if errs != nil </span><span class="cov0" title="0">{
                 return errs
         }</span>
 
-        <span class="cov0" title="0">log = eval.Log().With("op", "deps")
-        for source, targets := range changes.edges </span><span class="cov0" title="0">{
-                if len(targets) &gt; 0 </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">log = eval.Log().With("op", "deps")
+        for source, targets := range changes.edges </span><span class="cov1" title="1">{
+                if len(targets) &gt; 0 </span><span class="cov1" title="1">{
                         log.Debug(source)
                 }</span>
-                <span class="cov0" title="0">for target := range targets </span><span class="cov0" title="0">{
+                <span class="cov1" title="1">for target := range targets </span><span class="cov1" title="1">{
                         errs = errors.Join(errs, eval.addEdge(source, target))
                 }</span>
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if errs != nil </span><span class="cov0" title="0">{
                 return errs
         }</span>
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov1" title="1">return nil</span>
 }
 
-func newChanges() graphChanges <span class="cov6" title="7">{
+func newChanges() graphChanges <span class="cov6" title="9">{
         return graphChanges{
                 nodes: make(map[Key]Vertex),
                 edges: make(map[Key]set.Set[Key]),
@@ -16859,7 +16861,7 @@ func (changes graphChanges) addEdges(source Key, targets set.Set[Key]) <span cla
         <span class="cov0" title="0">out.AddFrom(targets)</span>
 }
 
-func (changes graphChanges) AddVertexAndDeps(eval *Evaluator, v Vertex) error <span class="cov0" title="0">{
+func (changes graphChanges) AddVertexAndDeps(eval *Evaluator, v Vertex) error <span class="cov1" title="1">{
         changes.nodes[v.Key()] = v
 
         depCaptureChanges := newChanges()
@@ -16869,31 +16871,31 @@ func (changes graphChanges) AddVertexAndDeps(eval *Evaluator, v Vertex) error <s
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not get dependencies for %s: %w", v.Key(), err)
         }</span>
-        <span class="cov0" title="0">changes.Merge(depCaptureChanges)
+        <span class="cov1" title="1">changes.Merge(depCaptureChanges)
 
         return nil</span>
 }
 
-func (changes graphChanges) Merge(other graphChanges) <span class="cov0" title="0">{
+func (changes graphChanges) Merge(other graphChanges) <span class="cov1" title="1">{
         for k, v := range other.nodes </span><span class="cov0" title="0">{
                 changes.nodes[k] = v
         }</span>
-        <span class="cov0" title="0">for k, v := range other.edges </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">for k, v := range other.edges </span><span class="cov0" title="0">{
                 changes.addEdges(k, v)
         }</span>
 }
 
-func (eval *Evaluator) UpdateId(oldId, newId construct.ResourceId) error <span class="cov0" title="0">{
+func (eval *Evaluator) UpdateId(oldId, newId construct.ResourceId) error <span class="cov1" title="1">{
         if oldId == newId </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">eval.Log().Infof("Updating id %s to %s", oldId, newId)
+        <span class="cov1" title="1">eval.Log().Infof("Updating id %s to %s", oldId, newId)
 
         v, err := eval.Solution.RawView().Vertex(oldId)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">v.ID = newId
+        <span class="cov1" title="1">v.ID = newId
         // We have to operate on these graphs separately since the deployment graph can store edges based on property references.
         // since these edges wont exist in the dataflow graph they would never get cleaned up if we passed in the raw view.
         err = errors.Join(
@@ -16904,22 +16906,22 @@ func (eval *Evaluator) UpdateId(oldId, newId construct.ResourceId) error <span c
                 return err
         }</span>
 
-        <span class="cov0" title="0">topo, err := graph.TopologicalSort(eval.graph)
+        <span class="cov1" title="1">topo, err := graph.TopologicalSort(eval.graph)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
         // update all constraints that pertain to the old id
-        <span class="cov0" title="0">c := eval.Solution.Constraints()
+        <span class="cov1" title="1">c := eval.Solution.Constraints()
         for i, rc := range c.Resources </span><span class="cov0" title="0">{
                 if rc.Target == oldId </span><span class="cov0" title="0">{
                         c.Resources[i].Target = newId
                 }</span>
         }
 
-        <span class="cov0" title="0">var errs error
+        <span class="cov1" title="1">var errs error
 
-        replaceVertex := func(oldKey Key, vertex Vertex) </span><span class="cov0" title="0">{
+        replaceVertex := func(oldKey Key, vertex Vertex) </span><span class="cov1" title="1">{
                 errs = errors.Join(errs,
                         graph_addons.ReplaceVertex(eval.graph, oldKey, Vertex(vertex), Vertex.Key),
                 )
@@ -16927,26 +16929,26 @@ func (eval *Evaluator) UpdateId(oldId, newId construct.ResourceId) error <span c
                         errs = errors.Join(errs,
                                 graph_addons.ReplaceVertex(eval.unevaluated, oldKey, Vertex(vertex), Vertex.Key),
                         )
-                }</span> else<span class="cov0" title="0"> if !errors.Is(err, graph.ErrVertexNotFound) </span><span class="cov0" title="0">{
+                }</span> else<span class="cov1" title="1"> if !errors.Is(err, graph.ErrVertexNotFound) </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, err)
                 }</span>
         }
 
-        <span class="cov0" title="0">for _, key := range topo </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">for _, key := range topo </span><span class="cov1" title="1">{
                 vertex, err := eval.graph.Vertex(key)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
 
-                <span class="cov0" title="0">switch vertex := vertex.(type) </span>{
-                case *propertyVertex:<span class="cov0" title="0">
-                        if key.Ref.Resource == oldId </span><span class="cov0" title="0">{
+                <span class="cov1" title="1">switch vertex := vertex.(type) </span>{
+                case *propertyVertex:<span class="cov1" title="1">
+                        if key.Ref.Resource == oldId </span><span class="cov1" title="1">{
                                 vertex.Ref.Resource = newId
                                 replaceVertex(key, vertex)
                         }</span>
 
-                        <span class="cov0" title="0">for edge, rules := range vertex.EdgeRules </span><span class="cov0" title="0">{
+                        <span class="cov1" title="1">for edge, rules := range vertex.EdgeRules </span><span class="cov0" title="0">{
                                 if edge.Source == oldId || edge.Target == oldId </span><span class="cov0" title="0">{
                                         delete(vertex.EdgeRules, edge)
                                         vertex.EdgeRules[UpdateEdgeId(edge, oldId, newId)] = rules
@@ -16977,11 +16979,11 @@ func (eval *Evaluator) UpdateId(oldId, newId construct.ResourceId) error <span c
                         }
                 }
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if errs != nil </span><span class="cov0" title="0">{
                 return errs
         }</span>
 
-        <span class="cov0" title="0">for i, keys := range eval.evaluatedOrder </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">for i, keys := range eval.evaluatedOrder </span><span class="cov0" title="0">{
                 for key := range keys </span><span class="cov0" title="0">{
                         oldKey := key
                         if key.Ref.Resource == oldId </span><span class="cov0" title="0">{
@@ -16995,7 +16997,7 @@ func (eval *Evaluator) UpdateId(oldId, newId construct.ResourceId) error <span c
                 }
         }
 
-        <span class="cov0" title="0">for key := range eval.errored </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">for key := range eval.errored </span><span class="cov0" title="0">{
                 oldKey := key
                 if key.Ref.Resource == oldId </span><span class="cov0" title="0">{
                         key.Ref.Resource = newId
@@ -17007,13 +17009,13 @@ func (eval *Evaluator) UpdateId(oldId, newId construct.ResourceId) error <span c
                 }</span>
         }
 
-        <span class="cov0" title="0">if eval.currentKey != nil </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if eval.currentKey != nil </span><span class="cov0" title="0">{
                 if eval.currentKey.Ref.Resource == oldId </span><span class="cov0" title="0">{
                         eval.currentKey.Ref.Resource = newId
                 }</span>
                 <span class="cov0" title="0">eval.currentKey.Edge = UpdateEdgeId(eval.currentKey.Edge, oldId, newId)</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov1" title="1">return nil</span>
 }
 </pre>
 		
@@ -17034,7 +17036,7 @@ import (
 
 type Graph graph.Graph[Key, Vertex]
 
-func newGraph(log *zap.Logger) Graph <span class="cov10" title="2">{
+func newGraph(log *zap.Logger) Graph <span class="cov10" title="24">{
         g := graph.NewWithStore(
                 Vertex.Key,
                 graph_addons.NewMemoryStore[Key, Vertex](),
@@ -17048,7 +17050,7 @@ func newGraph(log *zap.Logger) Graph <span class="cov10" title="2">{
                         Hash:  Vertex.Key,
                 }
         }</span>
-        <span class="cov10" title="2">return g</span>
+        <span class="cov10" title="24">return g</span>
 }
 
 func (eval *Evaluator) AddResources(rs ...*construct.Resource) error <span class="cov0" title="0">{
@@ -17160,10 +17162,10 @@ func UpdateEdgeId(e construct.SimpleEdge, oldId, newId construct.ResourceId) con
 func (eval *Evaluator) resourceVertices(
         res *construct.Resource,
         tmpl *knowledgebase.ResourceTemplate,
-) (graphChanges, error) <span class="cov0" title="0">{
+) (graphChanges, error) <span class="cov1" title="1">{
         changes := newChanges()
         var errs error
-        addProp := func(prop knowledgebase.Property) error </span><span class="cov0" title="0">{
+        addProp := func(prop knowledgebase.Property) error </span><span class="cov1" title="1">{
                 vertex := &amp;propertyVertex{
                         Ref:       construct.PropertyRef{Resource: res.ID, Property: prop.Details().Path},
                         Template:  prop,
@@ -17173,7 +17175,7 @@ func (eval *Evaluator) resourceVertices(
                 errs = errors.Join(errs, changes.AddVertexAndDeps(eval, vertex))
                 return nil
         }</span>
-        <span class="cov0" title="0">errs = errors.Join(errs, tmpl.LoopProperties(res, addProp))
+        <span class="cov1" title="1">errs = errors.Join(errs, tmpl.LoopProperties(res, addProp))
 
         for _, rule := range tmpl.AdditionalRules </span><span class="cov0" title="0">{
                 hash, err := rule.Hash()
@@ -17189,7 +17191,7 @@ func (eval *Evaluator) resourceVertices(
                 errs = errors.Join(errs, changes.AddVertexAndDeps(eval, vertex))</span>
         }
 
-        <span class="cov0" title="0">return changes, errs</span>
+        <span class="cov1" title="1">return changes, errs</span>
 }
 
 func (eval *Evaluator) edgeVertices(
@@ -17206,15 +17208,15 @@ func (eval *Evaluator) edgeVertices(
         return changes, changes.AddVertexAndDeps(eval, opVertex)
 }</span>
 
-func (eval *Evaluator) removeKey(k Key) error <span class="cov0" title="0">{
+func (eval *Evaluator) removeKey(k Key) error <span class="cov2" title="2">{
         err := graph_addons.RemoveVertexAndEdges(eval.unevaluated, k)
-        if err == nil || errors.Is(err, graph.ErrVertexNotFound) </span><span class="cov0" title="0">{
+        if err == nil || errors.Is(err, graph.ErrVertexNotFound) </span><span class="cov2" title="2">{
                 return graph_addons.RemoveVertexAndEdges(eval.graph, k)
         }</span>
         <span class="cov0" title="0">return err</span>
 }
 
-func (eval *Evaluator) RemoveEdge(source, target construct.ResourceId) error <span class="cov0" title="0">{
+func (eval *Evaluator) RemoveEdge(source, target construct.ResourceId) error <span class="cov1" title="1">{
         g := eval.graph
         edge := construct.SimpleEdge{Source: source, Target: target}
 
@@ -17223,16 +17225,16 @@ func (eval *Evaluator) RemoveEdge(source, target construct.ResourceId) error <sp
                 return err
         }</span>
 
-        <span class="cov0" title="0">var errs error
+        <span class="cov1" title="1">var errs error
         checkStates := make(set.Set[Key])
-        for key := range pred </span><span class="cov0" title="0">{
+        for key := range pred </span><span class="cov1" title="1">{
                 v, err := g.Vertex(key)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, fmt.Errorf("could not get vertex for %s: %w", key, err))
                         continue</span>
                 }
 
-                <span class="cov0" title="0">switch v := v.(type) </span>{
+                <span class="cov1" title="1">switch v := v.(type) </span>{
                 case *propertyVertex:<span class="cov0" title="0">
                         for vEdge := range v.EdgeRules </span><span class="cov0" title="0">{
                                 if vEdge == edge </span><span class="cov0" title="0">{
@@ -17240,8 +17242,8 @@ func (eval *Evaluator) RemoveEdge(source, target construct.ResourceId) error <sp
                                 }</span>
                         }
 
-                case *edgeVertex:<span class="cov0" title="0">
-                        if v.Edge == edge </span><span class="cov0" title="0">{
+                case *edgeVertex:<span class="cov1" title="1">
+                        if v.Edge == edge </span><span class="cov1" title="1">{
                                 errs = errors.Join(errs, eval.removeKey(v.Key()))
                         }</span>
 
@@ -17249,32 +17251,32 @@ func (eval *Evaluator) RemoveEdge(source, target construct.ResourceId) error <sp
                         checkStates.Add(v.Key())</span>
                 }
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if errs != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not remove edge %s: %w", edge, err)
         }</span>
 
         // recompute the predecessors, since we may have removed some edges
-        <span class="cov0" title="0">pred, err = g.PredecessorMap()
+        <span class="cov1" title="1">pred, err = g.PredecessorMap()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
         // Clean up any graph state keys that are no longer referenced. They don't do any harm except the performance
         // impact of recomputing the dependencies.
-        <span class="cov0" title="0">for v := range checkStates </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">for v := range checkStates </span><span class="cov0" title="0">{
                 if len(pred[v]) == 0 </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, eval.removeKey(v))
                 }</span>
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if errs != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not clean up graph state keys when removing %s: %w", edge, errs)
         }</span>
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov1" title="1">return nil</span>
 }
 
 // RemoveResource removes all edges from the resource. any property references (as [ResourceId] or [PropertyRef])
 // to the resource, and finally the resource itself.
-func (eval *Evaluator) RemoveResource(id construct.ResourceId) error <span class="cov0" title="0">{
+func (eval *Evaluator) RemoveResource(id construct.ResourceId) error <span class="cov1" title="1">{
         g := eval.graph
 
         pred, err := g.PredecessorMap()
@@ -17282,18 +17284,18 @@ func (eval *Evaluator) RemoveResource(id construct.ResourceId) error <span class
                 return err
         }</span>
 
-        <span class="cov0" title="0">var errs error
+        <span class="cov1" title="1">var errs error
         checkStates := make(set.Set[Key])
-        for key := range pred </span><span class="cov0" title="0">{
+        for key := range pred </span><span class="cov1" title="1">{
                 v, err := g.Vertex(key)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, fmt.Errorf("could not get vertex for %s: %w", key, err))
                         continue</span>
                 }
 
-                <span class="cov0" title="0">switch v := v.(type) </span>{
-                case *propertyVertex:<span class="cov0" title="0">
-                        if v.Ref.Resource == id </span><span class="cov0" title="0">{
+                <span class="cov1" title="1">switch v := v.(type) </span>{
+                case *propertyVertex:<span class="cov1" title="1">
+                        if v.Ref.Resource == id </span><span class="cov1" title="1">{
                                 errs = errors.Join(errs, eval.removeKey(v.Key()))
                                 continue</span>
                         }
@@ -17312,27 +17314,27 @@ func (eval *Evaluator) RemoveResource(id construct.ResourceId) error <span class
                         checkStates.Add(v.Key())</span>
                 }
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if errs != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not remove resource %s: %w", id, errs)
         }</span>
 
         // recompute the predecessors, since we may have removed some edges
-        <span class="cov0" title="0">pred, err = g.PredecessorMap()
+        <span class="cov1" title="1">pred, err = g.PredecessorMap()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
         // Clean up any graph state keys that are no longer referenced. They don't do any harm except the performance
         // impact of recomputing the dependencies.
-        <span class="cov0" title="0">for v := range checkStates </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">for v := range checkStates </span><span class="cov0" title="0">{
                 if len(pred[v]) == 0 </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, eval.removeKey(v))
                 }</span>
         }
-        <span class="cov0" title="0">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov1" title="1">if errs != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not clean up graph state keys when removing %s: %w", id, errs)
         }</span>
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov1" title="1">return nil</span>
 }
 </pre>
 		
@@ -17354,7 +17356,7 @@ type edgeVertex struct {
         Rules []knowledgebase.OperationalRule
 }
 
-func (ev edgeVertex) Key() Key <span class="cov0" title="0">{
+func (ev edgeVertex) Key() Key <span class="cov10" title="2">{
         return Key{Edge: ev.Edge}
 }</span>
 
@@ -18129,7 +18131,6 @@ import (
         "github.com/klothoplatform/klotho/pkg/engine2/operational_rule"
         "github.com/klothoplatform/klotho/pkg/engine2/solution_context"
         knowledgebase "github.com/klothoplatform/klotho/pkg/knowledge_base2"
-        "github.com/klothoplatform/klotho/pkg/set"
 )
 
 type (
@@ -18142,26 +18143,26 @@ type (
         }
 )
 
-func (prop propertyVertex) Key() Key <span class="cov0" title="0">{
+func (prop propertyVertex) Key() Key <span class="cov10" title="29">{
         return Key{Ref: prop.Ref}
 }</span>
 
-func (prop *propertyVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) error <span class="cov4" title="2">{
+func (prop *propertyVertex) Dependencies(eval *Evaluator, propCtx dependencyCapturer) error <span class="cov3" title="3">{
 
         res, err := eval.Solution.RawView().Vertex(prop.Ref.Resource)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not get resource for property vertex dependency calculation %s: %w", prop.Ref, err)
         }</span>
-        <span class="cov4" title="2">path, err := res.PropertyPath(prop.Ref.Property)
+        <span class="cov3" title="3">path, err := res.PropertyPath(prop.Ref.Property)
 
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not get property path for %s: %w", prop.Ref, err)
         }</span>
 
-        <span class="cov4" title="2">resData := knowledgebase.DynamicValueData{Resource: prop.Ref.Resource, Path: path}
+        <span class="cov3" title="3">resData := knowledgebase.DynamicValueData{Resource: prop.Ref.Resource, Path: path}
 
         // Template can be nil when checking for dependencies from a propertyVertex when adding an edge template
-        if prop.Template != nil </span><span class="cov1" title="1">{
+        if prop.Template != nil </span><span class="cov2" title="2">{
                 _, _ = prop.Template.GetDefaultValue(propCtx, resData)
                 details := prop.Template.Details()
                 if opRule := details.OperationalRule; opRule != nil </span><span class="cov1" title="1">{
@@ -18171,7 +18172,7 @@ func (prop *propertyVertex) Dependencies(eval *Evaluator, propCtx dependencyCapt
                 }
         }
 
-        <span class="cov4" title="2">for edge, rule := range prop.EdgeRules </span><span class="cov1" title="1">{
+        <span class="cov3" title="3">for edge, rule := range prop.EdgeRules </span><span class="cov1" title="1">{
                 edgeData := knowledgebase.DynamicValueData{
                         Resource: prop.Ref.Resource,
                         Edge:     &amp;construct.Edge{Source: edge.Source, Target: edge.Target},
@@ -18183,7 +18184,7 @@ func (prop *propertyVertex) Dependencies(eval *Evaluator, propCtx dependencyCapt
                 }
         }
 
-        <span class="cov4" title="2">return nil</span>
+        <span class="cov3" title="3">return nil</span>
 }
 
 func (prop *propertyVertex) UpdateFrom(otherV Vertex) <span class="cov0" title="0">{
@@ -18266,15 +18267,7 @@ func (v *propertyVertex) Evaluate(eval *Evaluator) error <span class="cov0" titl
                         return fmt.Errorf("could not get property %s on resource %s: %w", v.Ref.Property, v.Ref.Resource, err)
                 }</span>
                 <span class="cov0" title="0">if property != nil </span><span class="cov0" title="0">{
-                        if strings.HasPrefix(propertyType, "set") </span><span class="cov0" title="0">{
-                                if set, ok := property.(set.HashedSet[string, any]); ok </span><span class="cov0" title="0">{
-                                        property = set.ToSlice()
-                                }</span> else<span class="cov0" title="0"> {
-                                        return fmt.Errorf("could not convert property %s on resource %s to set", v.Ref.Property, v.Ref.Resource)
-                                }</span>
-                        }
-
-                        <span class="cov0" title="0">err = eval.cleanupPropertiesSubVertices(v.Ref, res, property)
+                        err = eval.cleanupPropertiesSubVertices(v.Ref, res)
                         if err != nil </span><span class="cov0" title="0">{
                                 return fmt.Errorf("could not cleanup sub vertices for %s: %w", v.Ref, err)
                         }</span>
@@ -18308,32 +18301,32 @@ func (v *propertyVertex) evaluateConstraints(
         res *construct.Resource,
         rcs []constraints.ResourceConstraint,
         dynData knowledgebase.DynamicValueData,
-) error <span class="cov10" title="5">{
+) error <span class="cov5" title="5">{
         var setConstraint constraints.ResourceConstraint
         var addConstraints []constraints.ResourceConstraint
-        for _, c := range rcs </span><span class="cov7" title="3">{
+        for _, c := range rcs </span><span class="cov3" title="3">{
                 if c.Target != res.ID || c.Property != v.Ref.Property </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov7" title="3">if c.Operator == constraints.EqualsConstraintOperator </span><span class="cov1" title="1">{
+                <span class="cov3" title="3">if c.Operator == constraints.EqualsConstraintOperator </span><span class="cov1" title="1">{
                         setConstraint = c
                         continue</span>
                 }
-                <span class="cov4" title="2">addConstraints = append(addConstraints, c)</span>
+                <span class="cov2" title="2">addConstraints = append(addConstraints, c)</span>
         }
-        <span class="cov10" title="5">currentValue, err := res.GetProperty(v.Ref.Property)
+        <span class="cov5" title="5">currentValue, err := res.GetProperty(v.Ref.Property)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not get current value for %s: %w", v.Ref, err)
         }</span>
 
-        <span class="cov10" title="5">var defaultVal any
-        if currentValue == nil &amp;&amp; !res.Imported &amp;&amp; setConstraint.Operator == "" </span><span class="cov4" title="2">{
+        <span class="cov5" title="5">var defaultVal any
+        if currentValue == nil &amp;&amp; !res.Imported &amp;&amp; setConstraint.Operator == "" </span><span class="cov2" title="2">{
                 defaultVal, err = v.Template.GetDefaultValue(ctx, dynData)
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("could not get default value for %s: %w", v.Ref, err)
                 }</span>
         }
-        <span class="cov10" title="5">if currentValue == nil &amp;&amp; setConstraint.Operator == "" &amp;&amp; v.Template != nil &amp;&amp; defaultVal != nil &amp;&amp; !res.Imported </span><span class="cov4" title="2">{
+        <span class="cov5" title="5">if currentValue == nil &amp;&amp; setConstraint.Operator == "" &amp;&amp; v.Template != nil &amp;&amp; defaultVal != nil &amp;&amp; !res.Imported </span><span class="cov2" title="2">{
                 err = rc.ConfigureResource(
                         res,
                         knowledgebase.Configuration{Field: v.Ref.Property, Value: defaultVal},
@@ -18345,7 +18338,7 @@ func (v *propertyVertex) evaluateConstraints(
                         return fmt.Errorf("could not set default value for %s: %w", v.Ref, err)
                 }</span>
 
-        } else<span class="cov7" title="3"> if setConstraint.Operator != "" </span><span class="cov1" title="1">{
+        } else<span class="cov3" title="3"> if setConstraint.Operator != "" </span><span class="cov1" title="1">{
                 err = rc.ConfigureResource(
                         res,
                         knowledgebase.Configuration{Field: v.Ref.Property, Value: setConstraint.Value},
@@ -18357,19 +18350,19 @@ func (v *propertyVertex) evaluateConstraints(
                         return fmt.Errorf("could not apply initial constraint for %s: %w", v.Ref, err)
                 }</span>
         }
-        <span class="cov10" title="5">dynData.Resource = res.ID // Update in case the property changes the ID
+        <span class="cov5" title="5">dynData.Resource = res.ID // Update in case the property changes the ID
 
         var errs error
-        for _, c := range addConstraints </span><span class="cov4" title="2">{
+        for _, c := range addConstraints </span><span class="cov2" title="2">{
                 if c.Operator == constraints.EqualsConstraintOperator </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov4" title="2">action, err := solution_context.ConstraintOperatorToAction(c.Operator)
+                <span class="cov2" title="2">action, err := solution_context.ConstraintOperatorToAction(c.Operator)
                 if err != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, fmt.Errorf("could not apply constraint for %s: %w", v.Ref, err))
                         continue</span>
                 }
-                <span class="cov4" title="2">errs = errors.Join(errs, rc.ConfigureResource(
+                <span class="cov2" title="2">errs = errors.Join(errs, rc.ConfigureResource(
                         res,
                         knowledgebase.Configuration{Field: v.Ref.Property, Value: c.Value},
                         dynData,
@@ -18378,11 +18371,11 @@ func (v *propertyVertex) evaluateConstraints(
                 ))
                 dynData.Resource = res.ID</span>
         }
-        <span class="cov10" title="5">if errs != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="5">if errs != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("could not apply constraints for %s: %w", v.Ref, errs)
         }</span>
 
-        <span class="cov10" title="5">return nil</span>
+        <span class="cov5" title="5">return nil</span>
 }
 
 func (v *propertyVertex) evaluateResourceOperational(
@@ -22622,7 +22615,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="167733">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="169008">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -22630,15 +22623,15 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1880">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1878">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="377413">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="379953">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="239252">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="240526">{
         return ctx.KB
 }</span>
 
@@ -23132,7 +23125,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="603">for _, p := range tmpl.Properties </span><span class="cov10" title="2269">{
+                <span class="cov8" title="603">for _, p := range tmpl.Properties </span><span class="cov10" title="2265">{
                         if p.Details().Namespace </span><span class="cov8" title="603">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -23171,8 +23164,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov6" title="97">{
-                        if !p.Details().Namespace </span><span class="cov6" title="85">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="71">{
+                        if !p.Details().Namespace </span><span class="cov5" title="59">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -23456,9 +23449,9 @@ func (p EnvVarInjection) Transform(input *types.InputFiles, fileDeps *types.File
         <span class="cov6" title="7">return errs.ErrOrNil()</span>
 }
 
-func validateValue(kind string, value string) bool <span class="cov8" title="14">{
-        for _, v := range SupportedKindValues[kind] </span><span class="cov10" title="21">{
-                if v == value </span><span class="cov8" title="12">{
+func validateValue(kind string, value string) bool <span class="cov8" title="13">{
+        for _, v := range SupportedKindValues[kind] </span><span class="cov10" title="20">{
+                if v == value </span><span class="cov8" title="11">{
                         return true
                 }</span>
         }
@@ -23477,18 +23470,18 @@ func ParseDirectiveToEnvVars(cap *annotation.Capability) (EnvironmentVariableDir
         if envVars == nil </span><span class="cov0" title="0">{
                 return EnvironmentVariableDirectiveResult{}, nil
         }</span>
-        <span class="cov8" title="13">for name, v := range envVars </span><span class="cov9" title="18">{
+        <span class="cov8" title="13">for name, v := range envVars </span><span class="cov9" title="17">{
 
                 v, ok := v.(string)
                 if !ok </span><span class="cov0" title="0">{
                         return EnvironmentVariableDirectiveResult{}, errors.New("environment variable directive must have values as strings")
                 }</span>
-                <span class="cov9" title="18">valueSplit := strings.Split(v, ".")
+                <span class="cov9" title="17">valueSplit := strings.Split(v, ".")
                 if len(valueSplit) != 2 </span><span class="cov1" title="1">{
                         return EnvironmentVariableDirectiveResult{}, errors.New("invalid environment variable directive value")
                 }</span>
 
-                <span class="cov9" title="17">kind := valueSplit[0]
+                <span class="cov9" title="16">kind := valueSplit[0]
                 value := valueSplit[1]
 
                 _, ok = SupportedKindValues[kind]
@@ -23496,17 +23489,17 @@ func ParseDirectiveToEnvVars(cap *annotation.Capability) (EnvironmentVariableDir
                         return EnvironmentVariableDirectiveResult{}, errors.New("invalid value for 'kind' of environment variable value")
                 }</span>
 
-                <span class="cov8" title="14">if !validateValue(kind, value) </span><span class="cov3" title="2">{
+                <span class="cov8" title="13">if !validateValue(kind, value) </span><span class="cov3" title="2">{
                         return EnvironmentVariableDirectiveResult{}, fmt.Errorf("value, %s, is not valid for kind, %s", value, kind)
                 }</span>
 
-                <span class="cov8" title="12">if overallKind == "" </span><span class="cov6" title="7">{
+                <span class="cov8" title="11">if overallKind == "" </span><span class="cov6" title="6">{
                         overallKind = kind
                 }</span> else<span class="cov5" title="5"> if overallKind != kind </span><span class="cov1" title="1">{
                         return EnvironmentVariableDirectiveResult{}, errors.New("cannot have multiple resource kinds in environment variables for single annotation")
                 }</span>
 
-                <span class="cov8" title="11">foundVariable := types.NewEnvironmentVariable(name, nil, value)
+                <span class="cov7" title="10">foundVariable := types.NewEnvironmentVariable(name, nil, value)
 
                 foundVars.Add(foundVariable)</span>
         }
@@ -24316,7 +24309,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="112072">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111831">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -24384,7 +24377,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="112072">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111831">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
@@ -41262,7 +41255,7 @@ func (f *PackageFile) Clone() klotho_io.File <span class="cov4" title="7">{
         return nf
 }</span>
 
-func (f *PackageFile) Path() string <span class="cov10" title="116">{
+func (f *PackageFile) Path() string <span class="cov10" title="115">{
         return f.FPath
 }</span>
 
@@ -45022,7 +45015,7 @@ func (pf *RequirementsTxt) Clone() klotho_io.File <span class="cov4" title="7">{
         return clone
 }</span>
 
-func (pf *RequirementsTxt) Path() string <span class="cov10" title="114">{
+func (pf *RequirementsTxt) Path() string <span class="cov10" title="117">{
         return pf.path
 }</span>
 
@@ -45515,7 +45508,7 @@ var (
 func init() <span class="cov1" title="1">{
         for l := range levelColours </span><span class="cov8" title="7">{
                 ll := len(l.String())
-                if levelWidth &lt; ll </span><span class="cov5" title="3">{
+                if levelWidth &lt; ll </span><span class="cov1" title="1">{
                         levelWidth = ll
                 }</span>
         }
