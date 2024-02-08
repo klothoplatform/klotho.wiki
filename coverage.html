@@ -3939,9 +3939,9 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
                 printf("  %q%s\n", n.ID, dot.AttributesToString(dotAttributes(kb, n)))
         }</span>
 
-        <span class="cov3" title="38">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="12172">{
-                for i, id2 := range ids </span><span class="cov10" title="192082">{
-                        if id2 == id </span><span class="cov7" title="12172">{
+        <span class="cov3" title="38">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="12096">{
+                for i, id2 := range ids </span><span class="cov10" title="187791">{
+                        if id2 == id </span><span class="cov7" title="12096">{
                                 return i
                         }</span>
                 }
@@ -3951,12 +3951,12 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov3" title="38">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5301">{
+        <span class="cov3" title="38">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5284">{
                 ti, tj := topoIndex(edges[i].Source), topoIndex(edges[j].Source)
-                if ti != tj </span><span class="cov7" title="4516">{
+                if ti != tj </span><span class="cov7" title="4520">{
                         return ti &lt; tj
                 }</span>
-                <span class="cov5" title="785">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
+                <span class="cov5" title="764">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
                 return ti &lt; tj</span>
         })
         <span class="cov3" title="38">for _, e := range edges </span><span class="cov6" title="1023">{
@@ -11294,7 +11294,7 @@ func ignoreCriteria(
                         }</span>
                 }
         } else<span class="cov7" title="5"> {
-                for up := range nodes </span><span class="cov5" title="3">{
+                for up := range nodes </span><span class="cov6" title="4">{
                         t := ctx.KnowledgeBase().GetEdgeTemplate(up, resource)
                         if t == nil || !t.DeletionDependent </span><span class="cov3" title="2">{
                                 return false
@@ -11625,7 +11625,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="169822">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="168525">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -11633,15 +11633,15 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1902">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="1903">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="376736">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="374145">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="242071">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="240775">{
         return ctx.KB
 }</span>
 
@@ -12135,7 +12135,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="603">for _, p := range tmpl.Properties </span><span class="cov10" title="2256">{
+                <span class="cov8" title="603">for _, p := range tmpl.Properties </span><span class="cov10" title="2283">{
                         if p.Details().Namespace </span><span class="cov8" title="603">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -12174,8 +12174,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov6" title="86">{
-                        if !p.Details().Namespace </span><span class="cov6" title="74">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="69">{
+                        if !p.Details().Namespace </span><span class="cov5" title="57">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -12828,7 +12828,7 @@ type (
 
 var (
         stringIterator = kvIteratorStable[string]{
-                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111950">{
+                isLess: func(k1 string, k2 string) bool <span class="cov9" title="111804">{
                         return k1 &lt; k2
                 }</span>,
         }
@@ -12896,7 +12896,7 @@ func (iter kvIteratorStable[K]) forEach(in map[K]map[K]graph.Edge[K], f func(K, 
         for k, v := range in </span><span class="cov10" title="120003">{
                 asList = append(asList, vertexAndNeighbors[K]{key: k, neighbors: v})
         }</span>
-        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111950">{
+        <span class="cov9" title="40001">sort.Slice(asList, func(i, j int) bool </span><span class="cov9" title="111804">{
                 return iter.isLess(asList[i].key, asList[j].key)
         }</span>)
 
