@@ -115,7 +115,7 @@
 				
 				<option value="file29">github.com/klothoplatform/klotho/pkg/engine/api.go (0.0%)</option>
 				
-				<option value="file30">github.com/klothoplatform/klotho/pkg/engine/cli.go (24.1%)</option>
+				<option value="file30">github.com/klothoplatform/klotho/pkg/engine/cli.go (24.5%)</option>
 				
 				<option value="file31">github.com/klothoplatform/klotho/pkg/engine/constraints.go (61.0%)</option>
 				
@@ -3430,7 +3430,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         keyType := m.Type().Key()
         switch </span>{
         case keyType.Kind() == reflect.String:<span class="cov4" title="8">
-                toString = func(elem reflect.Value) string </span><span class="cov4" title="12">{ return elem.String() }</span>
+                toString = func(elem reflect.Value) string </span><span class="cov5" title="14">{ return elem.String() }</span>
 
         case keyType.Implements(stringerType):<span class="cov0" title="0">
                 toString = func(elem reflect.Value) string </span><span class="cov0" title="0">{ return elem.Interface().(fmt.Stringer).String() }</span>
@@ -3440,7 +3440,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         }
 
         <span class="cov4" title="8">keys := m.MapKeys()
-        sort.Slice(keys, func(i, j int) bool </span><span class="cov3" title="6">{
+        sort.Slice(keys, func(i, j int) bool </span><span class="cov4" title="7">{
                 a := toString(keys[i])
                 b := toString(keys[j])
                 return a &lt; b
@@ -4027,10 +4027,15 @@ type (
         }
 )
 
+var commonCfg struct {
+        verbose bool
+        jsonLog bool
+        logsDir string
+}
+
 var engineCfg struct {
         provider   string
         guardrails string
-        jsonLog    bool
         profileTo  string
 }
 
@@ -4040,8 +4045,6 @@ var architectureEngineCfg struct {
         inputGraph  string
         constraints string
         outputDir   string
-        logsDir     string
-        verbose     bool
 }
 
 var getValidEdgeTargetsCfg struct {
@@ -4049,11 +4052,28 @@ var getValidEdgeTargetsCfg struct {
         inputGraph string
         configFile string
         outputDir  string
-        verbose    bool
 }
 
 func (em *EngineMain) AddEngineCli(root *cobra.Command) <span class="cov0" title="0">{
-        engineGroup := &amp;cobra.Group{
+        flags := root.PersistentFlags()
+        flags.StringVar(&amp;commonCfg.logsDir, "logs-dir", "logs", "Logs directory (set to empty to disable folder logging)")
+        flags.BoolVarP(&amp;commonCfg.verbose, "verbose", "v", false, "Verbose flag")
+        flags.BoolVar(&amp;commonCfg.jsonLog, "json-log", false, "Output logs in JSON format.")
+        root.PersistentPreRun = func(cmd *cobra.Command, args []string) </span><span class="cov0" title="0">{
+                logOpts := logging.LogOpts{
+                        Verbose:         commonCfg.verbose,
+                        CategoryLogsDir: commonCfg.logsDir,
+                }
+                if commonCfg.jsonLog </span><span class="cov0" title="0">{
+                        logOpts.Encoding = "json"
+                }</span>
+                <span class="cov0" title="0">zap.ReplaceGlobals(logOpts.NewLogger())</span>
+        }
+        <span class="cov0" title="0">root.PersistentPostRun = func(cmd *cobra.Command, args []string) </span><span class="cov0" title="0">{
+                zap.L().Sync() //nolint:errcheck
+        }</span>
+
+        <span class="cov0" title="0">engineGroup := &amp;cobra.Group{
                 ID:    "engine",
                 Title: "engine",
         }
@@ -4064,7 +4084,7 @@ func (em *EngineMain) AddEngineCli(root *cobra.Command) <span class="cov0" title
                 RunE:    em.ListResourceTypes,
         }
 
-        flags := listResourceTypesCmd.Flags()
+        flags = listResourceTypesCmd.Flags()
         flags.StringVarP(&amp;engineCfg.provider, "provider", "p", "aws", "Provider to use")
         flags.StringVar(&amp;engineCfg.guardrails, "guardrails", "", "Guardrails file")
 
@@ -4095,9 +4115,6 @@ func (em *EngineMain) AddEngineCli(root *cobra.Command) <span class="cov0" title
         flags.StringVarP(&amp;architectureEngineCfg.inputGraph, "input-graph", "i", "", "Input graph file")
         flags.StringVarP(&amp;architectureEngineCfg.constraints, "constraints", "c", "", "Constraints file")
         flags.StringVarP(&amp;architectureEngineCfg.outputDir, "output-dir", "o", "", "Output directory")
-        flags.StringVar(&amp;architectureEngineCfg.logsDir, "logs-dir", "logs", "Logs directory (set to empty to disable folder logging)")
-        flags.BoolVarP(&amp;architectureEngineCfg.verbose, "verbose", "v", false, "Verbose flag")
-        flags.BoolVar(&amp;engineCfg.jsonLog, "json-log", false, "Output logs in JSON format.")
         flags.StringVar(&amp;engineCfg.profileTo, "profiling", "", "Profile to file")
 
         getPossibleEdgesCmd := &amp;cobra.Command{
@@ -4112,8 +4129,6 @@ func (em *EngineMain) AddEngineCli(root *cobra.Command) <span class="cov0" title
         flags.StringVarP(&amp;getValidEdgeTargetsCfg.inputGraph, "input-graph", "i", "", "Input graph file")
         flags.StringVarP(&amp;getValidEdgeTargetsCfg.configFile, "config", "c", "", "config file")
         flags.StringVarP(&amp;getValidEdgeTargetsCfg.outputDir, "output-dir", "o", "", "Output directory")
-        flags.BoolVarP(&amp;getValidEdgeTargetsCfg.verbose, "verbose", "v", false, "Verbose flag")
-        flags.BoolVar(&amp;engineCfg.jsonLog, "json-log", false, "Output logs in JSON format.")
         flags.StringVar(&amp;engineCfg.profileTo, "profiling", "", "Profile to file")
 
         root.AddGroup(engineGroup)
@@ -4308,16 +4323,6 @@ func writeEngineErrsJson(errs []engine_errs.EngineError, out io.Writer) error <s
 }
 
 func (em *EngineMain) RunEngine(cmd *cobra.Command, args []string) (exitCode int) <span class="cov0" title="0">{
-        logOpts := logging.LogOpts{
-                Verbose:         architectureEngineCfg.verbose,
-                CategoryLogsDir: architectureEngineCfg.logsDir,
-        }
-        if engineCfg.jsonLog </span><span class="cov0" title="0">{
-                logOpts.Encoding = "json"
-        }</span>
-        <span class="cov0" title="0">zap.ReplaceGlobals(logOpts.NewLogger())
-        defer zap.L().Sync() //nolint:errcheck
-
         var engErrs []engine_errs.EngineError
         internalError := func(err error) </span><span class="cov0" title="0">{
                 engErrs = append(engErrs, engine_errs.InternalError{Err: err})
@@ -4437,16 +4442,6 @@ func (em *EngineMain) RunEngine(cmd *cobra.Command, args []string) (exitCode int
 
 func (em *EngineMain) GetValidEdgeTargets(cmd *cobra.Command, args []string) error <span class="cov0" title="0">{
         defer setupProfiling()()
-
-        logOpts := logging.LogOpts{
-                Verbose:         architectureEngineCfg.verbose,
-                CategoryLogsDir: architectureEngineCfg.logsDir,
-        }
-        if engineCfg.jsonLog </span><span class="cov0" title="0">{
-                logOpts.Encoding = "json"
-        }</span>
-        <span class="cov0" title="0">zap.ReplaceGlobals(logOpts.NewLogger())
-        defer zap.L().Sync() //nolint:errcheck
 
         log := zap.S().Named("engine")
 
@@ -5558,9 +5553,9 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
                 printf("  %q%s\n", n.ID, dot.AttributesToString(dotAttributes(kb, n)))
         }</span>
 
-        <span class="cov3" title="40">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13294">{
-                for i, id2 := range ids </span><span class="cov10" title="208526">{
-                        if id2 == id </span><span class="cov7" title="13294">{
+        <span class="cov3" title="40">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13222">{
+                for i, id2 := range ids </span><span class="cov10" title="207693">{
+                        if id2 == id </span><span class="cov7" title="13222">{
                                 return i
                         }</span>
                 }
@@ -5570,12 +5565,12 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov3" title="40">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5743">{
+        <span class="cov3" title="40">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5755">{
                 ti, tj := topoIndex(edges[i].Source), topoIndex(edges[j].Source)
-                if ti != tj </span><span class="cov7" title="4839">{
+                if ti != tj </span><span class="cov7" title="4899">{
                         return ti &lt; tj
                 }</span>
-                <span class="cov6" title="904">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
+                <span class="cov5" title="856">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
                 return ti &lt; tj</span>
         })
         <span class="cov3" title="40">for _, e := range edges </span><span class="cov6" title="1127">{
@@ -13737,7 +13732,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="174927">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="173745">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -13745,15 +13740,15 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="2108">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="2111">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="388299">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="385908">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="248621">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="247438">{
         return ctx.KB
 }</span>
 
@@ -14022,7 +14017,7 @@ type (
         }
 )
 
-func DynamicCtx(sol SolutionContext) knowledgebase.DynamicValueContext <span class="cov10" title="165045">{
+func DynamicCtx(sol SolutionContext) knowledgebase.DynamicValueContext <span class="cov10" title="163836">{
         return knowledgebase.DynamicValueContext{Graph: sol.DataflowGraph(), KnowledgeBase: sol.KnowledgeBase()}
 }</span>
 </pre>
@@ -14287,7 +14282,7 @@ type RawAccessView struct {
         inner SolutionContext
 }
 
-func NewRawView(inner SolutionContext) RawAccessView <span class="cov10" title="179183">{
+func NewRawView(inner SolutionContext) RawAccessView <span class="cov10" title="178001">{
         return RawAccessView{inner: inner}
 }</span>
 
@@ -14344,7 +14339,7 @@ func (view RawAccessView) AddVerticesFrom(g construct.Graph) error <span class="
         <span class="cov1" title="2">return errs</span>
 }
 
-func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="162159">{
+func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="160977">{
         return view.inner.DataflowGraph().Vertex(hash)
 }</span>
 
@@ -14945,7 +14940,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="648">for _, p := range tmpl.Properties </span><span class="cov10" title="2381">{
+                <span class="cov8" title="648">for _, p := range tmpl.Properties </span><span class="cov10" title="2414">{
                         if p.Details().Namespace </span><span class="cov8" title="648">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -14984,8 +14979,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov6" title="76">{
-                        if !p.Details().Namespace </span><span class="cov5" title="64">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="73">{
+                        if !p.Details().Namespace </span><span class="cov5" title="61">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -15755,16 +15750,16 @@ func (s *MemoryStore[K, T]) AddVertex(k K, t T, p graph.VertexProperties) error 
         return nil</span>
 }
 
-func (s *MemoryStore[K, T]) ListVertices() ([]K, error) <span class="cov7" title="36492">{
+func (s *MemoryStore[K, T]) ListVertices() ([]K, error) <span class="cov7" title="36502">{
         s.lock.RLock()
         defer s.lock.RUnlock()
 
         hashes := make([]K, 0, len(s.vertices))
-        for k := range s.vertices </span><span class="cov9" title="1070224">{
+        for k := range s.vertices </span><span class="cov9" title="1075982">{
                 hashes = append(hashes, k)
         }</span>
 
-        <span class="cov7" title="36492">return hashes, nil</span>
+        <span class="cov7" title="36502">return hashes, nil</span>
 }
 
 func (s *MemoryStore[K, T]) VertexCount() (int, error) <span class="cov4" title="375">{
@@ -15774,7 +15769,7 @@ func (s *MemoryStore[K, T]) VertexCount() (int, error) <span class="cov4" title=
         return len(s.vertices), nil
 }</span>
 
-func (s *MemoryStore[K, T]) Vertex(k K) (T, graph.VertexProperties, error) <span class="cov9" title="550609">{
+func (s *MemoryStore[K, T]) Vertex(k K) (T, graph.VertexProperties, error) <span class="cov9" title="552104">{
         s.lock.RLock()
         defer s.lock.RUnlock()
         return s.vertexWithLock(k)
@@ -15782,13 +15777,13 @@ func (s *MemoryStore[K, T]) Vertex(k K) (T, graph.VertexProperties, error) <span
 
 // vertexWithLock returns the vertex and vertex properties - the caller must be holding at least a
 // read-level lock.
-func (s *MemoryStore[K, T]) vertexWithLock(k K) (T, graph.VertexProperties, error) <span class="cov9" title="676988">{
+func (s *MemoryStore[K, T]) vertexWithLock(k K) (T, graph.VertexProperties, error) <span class="cov9" title="678483">{
         v, ok := s.vertices[k]
         if !ok </span><span class="cov7" title="41030">{
                 return v, graph.VertexProperties{}, &amp;graph.VertexNotFoundError[K]{Key: k}
         }</span>
 
-        <span class="cov9" title="635958">p := s.vertexProperties[k]
+        <span class="cov9" title="637453">p := s.vertexProperties[k]
 
         return v, p, nil</span>
 }
@@ -15937,17 +15932,17 @@ func (s *MemoryStore[K, T]) edgeWithLock(sourceHash, targetHash K) (graph.Edge[K
         <span class="cov6" title="6819">return edge, nil</span>
 }
 
-func (s *MemoryStore[K, T]) ListEdges() ([]graph.Edge[K], error) <span class="cov7" title="48125">{
+func (s *MemoryStore[K, T]) ListEdges() ([]graph.Edge[K], error) <span class="cov7" title="48138">{
         s.lock.RLock()
         defer s.lock.RUnlock()
 
         res := make([]graph.Edge[K], 0)
-        for _, edges := range s.outEdges </span><span class="cov9" title="1106482">{
-                for _, edge := range edges </span><span class="cov10" title="1748732">{
+        for _, edges := range s.outEdges </span><span class="cov9" title="1105390">{
+                for _, edge := range edges </span><span class="cov10" title="1746923">{
                         res = append(res, edge)
                 }</span>
         }
-        <span class="cov7" title="48125">return res, nil</span>
+        <span class="cov7" title="48138">return res, nil</span>
 }
 
 // CreatesCycle is a fastpath version of [CreatesCycle] that avoids calling
@@ -15975,19 +15970,19 @@ func (s *MemoryStore[K, T]) CreatesCycle(source, target K) (bool, error) <span c
         visited := make(map[K]struct{})
 
         var currentHash K
-        for len(stack) &gt; 0 </span><span class="cov8" title="83974">{
+        for len(stack) &gt; 0 </span><span class="cov8" title="83668">{
                 currentHash, stack = stack[len(stack)-1], stack[:len(stack)-1]
 
-                if _, ok := visited[currentHash]; !ok </span><span class="cov7" title="68448">{
+                if _, ok := visited[currentHash]; !ok </span><span class="cov7" title="68339">{
                         // If the adjacent vertex also is the target vertex, the target is a
                         // parent of the source vertex. An edge would introduce a cycle.
                         if currentHash == target </span><span class="cov0" title="0">{
                                 return true, nil
                         }</span>
 
-                        <span class="cov7" title="68448">visited[currentHash] = struct{}{}
+                        <span class="cov7" title="68339">visited[currentHash] = struct{}{}
 
-                        for adjacency := range s.inEdges[currentHash] </span><span class="cov7" title="62138">{
+                        for adjacency := range s.inEdges[currentHash] </span><span class="cov7" title="61832">{
                                 stack = append(stack, adjacency)
                         }</span>
                 }
@@ -16023,13 +16018,13 @@ func PathWeight[K comparable, V any](g graph.Graph[K, V], path Path[K]) (weight 
         <span class="cov0" title="0">return</span>
 }
 
-func (p Path[K]) Contains(k K) bool <span class="cov8" title="503804">{
-        for _, elem := range p </span><span class="cov10" title="6054806">{
-                if elem == k </span><span class="cov6" title="18634">{
+func (p Path[K]) Contains(k K) bool <span class="cov8" title="504042">{
+        for _, elem := range p </span><span class="cov10" title="6055366">{
+                if elem == k </span><span class="cov6" title="18642">{
                         return true
                 }</span>
         }
-        <span class="cov8" title="485170">return false</span>
+        <span class="cov8" title="485400">return false</span>
 }
 </pre>
 		
@@ -16048,8 +16043,8 @@ func RemoveVertexAndEdges[K comparable, T any](g graph.Graph[K, T], id K) error 
         }</span>
 
         <span class="cov7" title="4382">var errs error
-        for _, e := range edges </span><span class="cov10" title="170803">{
-                if e.Source != id &amp;&amp; e.Target != id </span><span class="cov9" title="169703">{
+        for _, e := range edges </span><span class="cov10" title="168450">{
+                if e.Source != id &amp;&amp; e.Target != id </span><span class="cov9" title="167350">{
                         continue</span>
                 }
                 <span class="cov6" title="1100">errs = errors.Join(errs, g.RemoveEdge(e.Source, e.Target))</span>
@@ -16186,12 +16181,12 @@ func WalkUp[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K
 }
 
 // WalkDown walks down through the graph starting at `start` in BFS order.
-func WalkDown[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K]) error <span class="cov6" title="4621">{
+func WalkDown[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K]) error <span class="cov6" title="4631">{
         adj, err := g.AdjacencyMap()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov6" title="4621">return walk(g, start, f, adj)</span>
+        <span class="cov6" title="4631">return walk(g, start, f, adj)</span>
 }
 
 func walk[K comparable, T any](
@@ -16199,10 +16194,10 @@ func walk[K comparable, T any](
         start K,
         f WalkGraphFunc[K],
         deps map[K]map[K]graph.Edge[K],
-) error <span class="cov7" title="6392">{
+) error <span class="cov7" title="6402">{
         var queue []Path[K]
-        enqueue := func(current Path[K], next K) </span><span class="cov10" title="503804">{
-                if current.Contains(next) </span><span class="cov7" title="18634">{
+        enqueue := func(current Path[K], next K) </span><span class="cov10" title="504042">{
+                if current.Contains(next) </span><span class="cov7" title="18642">{
                         // Prevent loops
                         return
                 }</span>
@@ -16213,33 +16208,33 @@ func walk[K comparable, T any](
                 //   y := append(x, 3)
                 //   z := append(x, 4)
                 //   fmt.Println(y) // [1 2 4] !!
-                <span class="cov9" title="485170">nextPath := make(Path[K], len(current)+1)
+                <span class="cov9" title="485400">nextPath := make(Path[K], len(current)+1)
                 copy(nextPath, current)
                 nextPath[len(nextPath)-1] = next
                 queue = append(queue, nextPath)</span>
         }
 
-        <span class="cov7" title="6392">startPath := Path[K]{start}
-        for d := range deps[start] </span><span class="cov7" title="17540">{
+        <span class="cov7" title="6402">startPath := Path[K]{start}
+        for d := range deps[start] </span><span class="cov7" title="17590">{
                 enqueue(startPath, d)
         }</span>
 
-        <span class="cov7" title="6392">var err error
+        <span class="cov7" title="6402">var err error
         var current Path[K]
-        for len(queue) &gt; 0 </span><span class="cov9" title="479855">{
+        for len(queue) &gt; 0 </span><span class="cov9" title="480034">{
                 current, queue = queue[0], queue[1:]
 
                 nerr := f(current, err)
-                if errors.Is(nerr, StopWalk) </span><span class="cov6" title="2623">{
+                if errors.Is(nerr, StopWalk) </span><span class="cov6" title="2633">{
                         return err
                 }</span>
-                <span class="cov9" title="477232">if errors.Is(nerr, SkipPath) </span><span class="cov7" title="6471">{
+                <span class="cov9" title="477401">if errors.Is(nerr, SkipPath) </span><span class="cov7" title="6486">{
                         continue</span>
                 }
-                <span class="cov9" title="470761">err = nerr
+                <span class="cov9" title="470915">err = nerr
 
                 last := current[len(current)-1]
-                for d := range deps[last] </span><span class="cov9" title="486264">{
+                for d := range deps[last] </span><span class="cov9" title="486452">{
                         enqueue(current, d)
                 }</span>
         }
@@ -24867,7 +24862,7 @@ func (s HashedSet[K, T]) ToSlice() []T <span class="cov6" title="123">{
                 for k := range s.M </span><span class="cov7" title="151">{
                         keys = append(keys, k)
                 }</span>
-                <span class="cov6" title="116">sort.Slice(keys, func(i, j int) bool </span><span class="cov6" title="57">{
+                <span class="cov6" title="116">sort.Slice(keys, func(i, j int) bool </span><span class="cov5" title="53">{
                         return s.Less(keys[i], keys[j])
                 }</span>)
                 <span class="cov6" title="116">for _, k := range keys </span><span class="cov7" title="151">{
@@ -24950,8 +24945,8 @@ func SetOf[T comparable](vs ...T) Set[T] <span class="cov2" title="9">{
         return s
 }</span>
 
-func (s Set[T]) Add(vs ...T) <span class="cov9" title="944382">{
-        for _, v := range vs </span><span class="cov10" title="944383">{
+func (s Set[T]) Add(vs ...T) <span class="cov9" title="945329">{
+        for _, v := range vs </span><span class="cov10" title="945330">{
                 s[v] = struct{}{}
         }</span>
 }
@@ -24995,20 +24990,20 @@ func (s Set[T]) Len() int <span class="cov0" title="0">{
         return len(s)
 }</span>
 
-func (s Set[T]) ToSlice() []T <span class="cov6" title="3429">{
+func (s Set[T]) ToSlice() []T <span class="cov6" title="3431">{
         slice := make([]T, 0, len(s))
-        for k := range s </span><span class="cov7" title="31211">{
+        for k := range s </span><span class="cov7" title="31239">{
                 slice = append(slice, k)
         }</span>
-        <span class="cov6" title="3429">return slice</span>
+        <span class="cov6" title="3431">return slice</span>
 }
 
 func (s Set[T]) Union(other Set[T]) Set[T] <span class="cov3" title="49">{
         union := make(Set[T])
-        for k := range s </span><span class="cov3" title="34">{
+        for k := range s </span><span class="cov3" title="31">{
                 union[k] = struct{}{}
         }</span>
-        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="37">{
+        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="40">{
                 union[k] = struct{}{}
         }</span>
         <span class="cov3" title="49">return union</span>
