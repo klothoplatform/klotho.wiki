@@ -5557,9 +5557,9 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
                 printf("  %q%s\n", n.ID, dot.AttributesToString(dotAttributes(kb, n)))
         }</span>
 
-        <span class="cov3" title="40">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13256">{
-                for i, id2 := range ids </span><span class="cov10" title="209602">{
-                        if id2 == id </span><span class="cov7" title="13256">{
+        <span class="cov3" title="40">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13600">{
+                for i, id2 := range ids </span><span class="cov10" title="209481">{
+                        if id2 == id </span><span class="cov7" title="13600">{
                                 return i
                         }</span>
                 }
@@ -5569,12 +5569,12 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov3" title="40">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5758">{
+        <span class="cov3" title="40">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5904">{
                 ti, tj := topoIndex(edges[i].Source), topoIndex(edges[j].Source)
-                if ti != tj </span><span class="cov7" title="4888">{
+                if ti != tj </span><span class="cov7" title="5008">{
                         return ti &lt; tj
                 }</span>
-                <span class="cov5" title="870">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
+                <span class="cov5" title="896">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
                 return ti &lt; tj</span>
         })
         <span class="cov3" title="40">for _, e := range edges </span><span class="cov6" title="1127">{
@@ -6034,7 +6034,7 @@ func (m *MockKB) GetResourceTemplate(id construct.ResourceId) (*knowledgebase.Re
         args := m.Called(id)
         return args.Get(0).(*knowledgebase.ResourceTemplate), args.Error(1)
 }</span>
-func (m *MockKB) GetEdgeTemplate(from, to construct.ResourceId) *knowledgebase.EdgeTemplate <span class="cov7" title="129">{
+func (m *MockKB) GetEdgeTemplate(from, to construct.ResourceId) *knowledgebase.EdgeTemplate <span class="cov7" title="130">{
         args := m.Called(from, to)
         return args.Get(0).(*knowledgebase.EdgeTemplate)
 }</span>
@@ -6190,7 +6190,7 @@ func (sol *TestSolution) With(key string, value interface{}) solution_context.So
         return sol
 }</span>
 
-func (sol *TestSolution) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="767">{
+func (sol *TestSolution) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="768">{
         return &amp;sol.KB
 }</span>
 
@@ -13405,7 +13405,7 @@ func ignoreCriteria(
                         }</span>
                 }
         } else<span class="cov7" title="5"> {
-                for up := range nodes </span><span class="cov5" title="3">{
+                for up := range nodes </span><span class="cov6" title="4">{
                         t := ctx.KnowledgeBase().GetEdgeTemplate(up, resource)
                         if t == nil || !t.DeletionDependent </span><span class="cov3" title="2">{
                                 return false
@@ -13736,7 +13736,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="175193">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="174942">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -13744,15 +13744,15 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="2107">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="2109">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="388824">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="388314">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="248883">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="248633">{
         return ctx.KB
 }</span>
 
@@ -14021,7 +14021,7 @@ type (
         }
 )
 
-func DynamicCtx(sol SolutionContext) knowledgebase.DynamicValueContext <span class="cov10" title="165303">{
+func DynamicCtx(sol SolutionContext) knowledgebase.DynamicValueContext <span class="cov10" title="165045">{
         return knowledgebase.DynamicValueContext{Graph: sol.DataflowGraph(), KnowledgeBase: sol.KnowledgeBase()}
 }</span>
 </pre>
@@ -14286,7 +14286,7 @@ type RawAccessView struct {
         inner SolutionContext
 }
 
-func NewRawView(inner SolutionContext) RawAccessView <span class="cov10" title="179449">{
+func NewRawView(inner SolutionContext) RawAccessView <span class="cov10" title="179198">{
         return RawAccessView{inner: inner}
 }</span>
 
@@ -14343,7 +14343,7 @@ func (view RawAccessView) AddVerticesFrom(g construct.Graph) error <span class="
         <span class="cov1" title="2">return errs</span>
 }
 
-func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="162425">{
+func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="162174">{
         return view.inner.DataflowGraph().Vertex(hash)
 }</span>
 
@@ -14944,7 +14944,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="648">for _, p := range tmpl.Properties </span><span class="cov10" title="2403">{
+                <span class="cov8" title="648">for _, p := range tmpl.Properties </span><span class="cov10" title="2380">{
                         if p.Details().Namespace </span><span class="cov8" title="648">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -14983,8 +14983,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="71">{
-                        if !p.Details().Namespace </span><span class="cov5" title="59">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="60">{
+                        if !p.Details().Namespace </span><span class="cov5" title="48">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -15754,16 +15754,16 @@ func (s *MemoryStore[K, T]) AddVertex(k K, t T, p graph.VertexProperties) error 
         return nil</span>
 }
 
-func (s *MemoryStore[K, T]) ListVertices() ([]K, error) <span class="cov7" title="36502">{
+func (s *MemoryStore[K, T]) ListVertices() ([]K, error) <span class="cov7" title="36498">{
         s.lock.RLock()
         defer s.lock.RUnlock()
 
         hashes := make([]K, 0, len(s.vertices))
-        for k := range s.vertices </span><span class="cov9" title="1074912">{
+        for k := range s.vertices </span><span class="cov9" title="1076172">{
                 hashes = append(hashes, k)
         }</span>
 
-        <span class="cov7" title="36502">return hashes, nil</span>
+        <span class="cov7" title="36498">return hashes, nil</span>
 }
 
 func (s *MemoryStore[K, T]) VertexCount() (int, error) <span class="cov4" title="375">{
@@ -15773,7 +15773,7 @@ func (s *MemoryStore[K, T]) VertexCount() (int, error) <span class="cov4" title=
         return len(s.vertices), nil
 }</span>
 
-func (s *MemoryStore[K, T]) Vertex(k K) (T, graph.VertexProperties, error) <span class="cov9" title="553169">{
+func (s *MemoryStore[K, T]) Vertex(k K) (T, graph.VertexProperties, error) <span class="cov9" title="553587">{
         s.lock.RLock()
         defer s.lock.RUnlock()
         return s.vertexWithLock(k)
@@ -15781,13 +15781,13 @@ func (s *MemoryStore[K, T]) Vertex(k K) (T, graph.VertexProperties, error) <span
 
 // vertexWithLock returns the vertex and vertex properties - the caller must be holding at least a
 // read-level lock.
-func (s *MemoryStore[K, T]) vertexWithLock(k K) (T, graph.VertexProperties, error) <span class="cov9" title="679548">{
+func (s *MemoryStore[K, T]) vertexWithLock(k K) (T, graph.VertexProperties, error) <span class="cov9" title="679966">{
         v, ok := s.vertices[k]
         if !ok </span><span class="cov7" title="41030">{
                 return v, graph.VertexProperties{}, &amp;graph.VertexNotFoundError[K]{Key: k}
         }</span>
 
-        <span class="cov9" title="638518">p := s.vertexProperties[k]
+        <span class="cov9" title="638936">p := s.vertexProperties[k]
 
         return v, p, nil</span>
 }
@@ -15915,38 +15915,38 @@ func (s *MemoryStore[K, T]) RemoveEdge(sourceHash, targetHash K) error <span cla
         return nil
 }</span>
 
-func (s *MemoryStore[K, T]) Edge(sourceHash, targetHash K) (graph.Edge[K], error) <span class="cov7" title="26311">{
+func (s *MemoryStore[K, T]) Edge(sourceHash, targetHash K) (graph.Edge[K], error) <span class="cov7" title="26313">{
         s.lock.RLock()
         defer s.lock.RUnlock()
         return s.edgeWithLock(sourceHash, targetHash)
 }</span>
 
 // edgeWithLock returns the edge - the caller must be holding at least a read-level lock.
-func (s *MemoryStore[K, T]) edgeWithLock(sourceHash, targetHash K) (graph.Edge[K], error) <span class="cov7" title="26361">{
+func (s *MemoryStore[K, T]) edgeWithLock(sourceHash, targetHash K) (graph.Edge[K], error) <span class="cov7" title="26363">{
         sourceEdges, ok := s.outEdges[sourceHash]
         if !ok </span><span class="cov7" title="15841">{
                 return graph.Edge[K]{}, &amp;graph.EdgeNotFoundError[K]{Source: sourceHash, Target: targetHash}
         }</span>
 
-        <span class="cov6" title="10520">edge, ok := sourceEdges[targetHash]
+        <span class="cov6" title="10522">edge, ok := sourceEdges[targetHash]
         if !ok </span><span class="cov6" title="3697">{
                 return graph.Edge[K]{}, &amp;graph.EdgeNotFoundError[K]{Source: sourceHash, Target: targetHash}
         }</span>
 
-        <span class="cov6" title="6823">return edge, nil</span>
+        <span class="cov6" title="6825">return edge, nil</span>
 }
 
-func (s *MemoryStore[K, T]) ListEdges() ([]graph.Edge[K], error) <span class="cov7" title="48134">{
+func (s *MemoryStore[K, T]) ListEdges() ([]graph.Edge[K], error) <span class="cov7" title="48132">{
         s.lock.RLock()
         defer s.lock.RUnlock()
 
         res := make([]graph.Edge[K], 0)
-        for _, edges := range s.outEdges </span><span class="cov9" title="1104817">{
-                for _, edge := range edges </span><span class="cov10" title="1746320">{
+        for _, edges := range s.outEdges </span><span class="cov9" title="1105015">{
+                for _, edge := range edges </span><span class="cov10" title="1746044">{
                         res = append(res, edge)
                 }</span>
         }
-        <span class="cov7" title="48134">return res, nil</span>
+        <span class="cov7" title="48132">return res, nil</span>
 }
 
 // CreatesCycle is a fastpath version of [CreatesCycle] that avoids calling
@@ -15974,19 +15974,19 @@ func (s *MemoryStore[K, T]) CreatesCycle(source, target K) (bool, error) <span c
         visited := make(map[K]struct{})
 
         var currentHash K
-        for len(stack) &gt; 0 </span><span class="cov8" title="83388">{
+        for len(stack) &gt; 0 </span><span class="cov8" title="84839">{
                 currentHash, stack = stack[len(stack)-1], stack[:len(stack)-1]
 
-                if _, ok := visited[currentHash]; !ok </span><span class="cov7" title="68159">{
+                if _, ok := visited[currentHash]; !ok </span><span class="cov7" title="69003">{
                         // If the adjacent vertex also is the target vertex, the target is a
                         // parent of the source vertex. An edge would introduce a cycle.
                         if currentHash == target </span><span class="cov0" title="0">{
                                 return true, nil
                         }</span>
 
-                        <span class="cov7" title="68159">visited[currentHash] = struct{}{}
+                        <span class="cov7" title="69003">visited[currentHash] = struct{}{}
 
-                        for adjacency := range s.inEdges[currentHash] </span><span class="cov7" title="61552">{
+                        for adjacency := range s.inEdges[currentHash] </span><span class="cov7" title="63003">{
                                 stack = append(stack, adjacency)
                         }</span>
                 }
@@ -16022,13 +16022,13 @@ func PathWeight[K comparable, V any](g graph.Graph[K, V], path Path[K]) (weight 
         <span class="cov0" title="0">return</span>
 }
 
-func (p Path[K]) Contains(k K) bool <span class="cov8" title="503701">{
-        for _, elem := range p </span><span class="cov10" title="6054558">{
+func (p Path[K]) Contains(k K) bool <span class="cov8" title="503654">{
+        for _, elem := range p </span><span class="cov10" title="6054404">{
                 if elem == k </span><span class="cov6" title="18634">{
                         return true
                 }</span>
         }
-        <span class="cov8" title="485067">return false</span>
+        <span class="cov8" title="485020">return false</span>
 }
 </pre>
 		
@@ -16047,8 +16047,8 @@ func RemoveVertexAndEdges[K comparable, T any](g graph.Graph[K, T], id K) error 
         }</span>
 
         <span class="cov7" title="4382">var errs error
-        for _, e := range edges </span><span class="cov10" title="168435">{
-                if e.Source != id &amp;&amp; e.Target != id </span><span class="cov9" title="167335">{
+        for _, e := range edges </span><span class="cov10" title="168166">{
+                if e.Source != id &amp;&amp; e.Target != id </span><span class="cov9" title="167066">{
                         continue</span>
                 }
                 <span class="cov6" title="1100">errs = errors.Join(errs, g.RemoveEdge(e.Source, e.Target))</span>
@@ -16185,12 +16185,12 @@ func WalkUp[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K
 }
 
 // WalkDown walks down through the graph starting at `start` in BFS order.
-func WalkDown[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K]) error <span class="cov6" title="4629">{
+func WalkDown[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K]) error <span class="cov6" title="4627">{
         adj, err := g.AdjacencyMap()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov6" title="4629">return walk(g, start, f, adj)</span>
+        <span class="cov6" title="4627">return walk(g, start, f, adj)</span>
 }
 
 func walk[K comparable, T any](
@@ -16198,9 +16198,9 @@ func walk[K comparable, T any](
         start K,
         f WalkGraphFunc[K],
         deps map[K]map[K]graph.Edge[K],
-) error <span class="cov7" title="6400">{
+) error <span class="cov7" title="6398">{
         var queue []Path[K]
-        enqueue := func(current Path[K], next K) </span><span class="cov10" title="503701">{
+        enqueue := func(current Path[K], next K) </span><span class="cov10" title="503654">{
                 if current.Contains(next) </span><span class="cov7" title="18634">{
                         // Prevent loops
                         return
@@ -16212,37 +16212,37 @@ func walk[K comparable, T any](
                 //   y := append(x, 3)
                 //   z := append(x, 4)
                 //   fmt.Println(y) // [1 2 4] !!
-                <span class="cov9" title="485067">nextPath := make(Path[K], len(current)+1)
+                <span class="cov9" title="485020">nextPath := make(Path[K], len(current)+1)
                 copy(nextPath, current)
                 nextPath[len(nextPath)-1] = next
                 queue = append(queue, nextPath)</span>
         }
 
-        <span class="cov7" title="6400">startPath := Path[K]{start}
-        for d := range deps[start] </span><span class="cov7" title="17548">{
+        <span class="cov7" title="6398">startPath := Path[K]{start}
+        for d := range deps[start] </span><span class="cov7" title="17558">{
                 enqueue(startPath, d)
         }</span>
 
-        <span class="cov7" title="6400">var err error
+        <span class="cov7" title="6398">var err error
         var current Path[K]
-        for len(queue) &gt; 0 </span><span class="cov9" title="479876">{
+        for len(queue) &gt; 0 </span><span class="cov9" title="480376">{
                 current, queue = queue[0], queue[1:]
 
                 nerr := f(current, err)
-                if errors.Is(nerr, StopWalk) </span><span class="cov6" title="2627">{
+                if errors.Is(nerr, StopWalk) </span><span class="cov6" title="2633">{
                         return err
                 }</span>
-                <span class="cov9" title="477249">if errors.Is(nerr, SkipPath) </span><span class="cov7" title="6502">{
+                <span class="cov9" title="477743">if errors.Is(nerr, SkipPath) </span><span class="cov7" title="7026">{
                         continue</span>
                 }
-                <span class="cov9" title="470747">err = nerr
+                <span class="cov9" title="470717">err = nerr
 
                 last := current[len(current)-1]
-                for d := range deps[last] </span><span class="cov9" title="486153">{
+                for d := range deps[last] </span><span class="cov9" title="486096">{
                         enqueue(current, d)
                 }</span>
         }
-        <span class="cov6" title="3773">return err</span>
+        <span class="cov6" title="3765">return err</span>
 }
 </pre>
 		
@@ -24876,7 +24876,7 @@ func (s HashedSet[K, T]) ToSlice() []T <span class="cov9" title="5388">{
                 for k := range s.M </span><span class="cov10" title="10504">{
                         keys = append(keys, k)
                 }</span>
-                <span class="cov9" title="5381">sort.Slice(keys, func(i, j int) bool </span><span class="cov9" title="7555">{
+                <span class="cov9" title="5381">sort.Slice(keys, func(i, j int) bool </span><span class="cov9" title="7272">{
                         return s.Less(keys[i], keys[j])
                 }</span>)
                 <span class="cov9" title="5381">for _, k := range keys </span><span class="cov10" title="10504">{
@@ -24959,14 +24959,14 @@ func SetOf[T comparable](vs ...T) Set[T] <span class="cov2" title="9">{
         return s
 }</span>
 
-func (s Set[T]) Add(vs ...T) <span class="cov9" title="945154">{
-        for _, v := range vs </span><span class="cov10" title="945155">{
+func (s Set[T]) Add(vs ...T) <span class="cov9" title="945232">{
+        for _, v := range vs </span><span class="cov10" title="945233">{
                 s[v] = struct{}{}
         }</span>
 }
 
 func (s Set[T]) AddFrom(other Set[T]) <span class="cov6" title="5033">{
-        for k := range other </span><span class="cov6" title="6944">{
+        for k := range other </span><span class="cov6" title="6948">{
                 s[k] = struct{}{}
         }</span>
 }
@@ -25004,20 +25004,20 @@ func (s Set[T]) Len() int <span class="cov0" title="0">{
         return len(s)
 }</span>
 
-func (s Set[T]) ToSlice() []T <span class="cov6" title="3437">{
+func (s Set[T]) ToSlice() []T <span class="cov6" title="3435">{
         slice := make([]T, 0, len(s))
-        for k := range s </span><span class="cov7" title="31231">{
+        for k := range s </span><span class="cov7" title="31227">{
                 slice = append(slice, k)
         }</span>
-        <span class="cov6" title="3437">return slice</span>
+        <span class="cov6" title="3435">return slice</span>
 }
 
 func (s Set[T]) Union(other Set[T]) Set[T] <span class="cov3" title="49">{
         union := make(Set[T])
-        for k := range s </span><span class="cov3" title="36">{
+        for k := range s </span><span class="cov3" title="32">{
                 union[k] = struct{}{}
         }</span>
-        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="35">{
+        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="39">{
                 union[k] = struct{}{}
         }</span>
         <span class="cov3" title="49">return union</span>
