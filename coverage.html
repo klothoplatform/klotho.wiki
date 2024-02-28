@@ -115,7 +115,7 @@
 				
 				<option value="file29">github.com/klothoplatform/klotho/pkg/engine/api.go (0.0%)</option>
 				
-				<option value="file30">github.com/klothoplatform/klotho/pkg/engine/cli.go (24.5%)</option>
+				<option value="file30">github.com/klothoplatform/klotho/pkg/engine/cli.go (23.9%)</option>
 				
 				<option value="file31">github.com/klothoplatform/klotho/pkg/engine/constraints.go (61.0%)</option>
 				
@@ -339,35 +339,37 @@
 				
 				<option value="file141">github.com/klothoplatform/klotho/pkg/parseutils/parse_utils.go (100.0%)</option>
 				
-				<option value="file142">github.com/klothoplatform/klotho/pkg/query/query.go (60.9%)</option>
+				<option value="file142">github.com/klothoplatform/klotho/pkg/provider/aws/permissions.go (70.8%)</option>
 				
-				<option value="file143">github.com/klothoplatform/klotho/pkg/set/hashed_set.go (50.0%)</option>
+				<option value="file143">github.com/klothoplatform/klotho/pkg/query/query.go (60.9%)</option>
 				
-				<option value="file144">github.com/klothoplatform/klotho/pkg/set/set.go (50.0%)</option>
+				<option value="file144">github.com/klothoplatform/klotho/pkg/set/hashed_set.go (50.0%)</option>
 				
-				<option value="file145">github.com/klothoplatform/klotho/pkg/templateutils/embed.go (71.4%)</option>
+				<option value="file145">github.com/klothoplatform/klotho/pkg/set/set.go (50.0%)</option>
 				
-				<option value="file146">github.com/klothoplatform/klotho/pkg/templateutils/funcs.go (0.0%)</option>
+				<option value="file146">github.com/klothoplatform/klotho/pkg/templateutils/embed.go (71.4%)</option>
 				
-				<option value="file147">github.com/klothoplatform/klotho/pkg/testutil/set.go (0.0%)</option>
+				<option value="file147">github.com/klothoplatform/klotho/pkg/templateutils/funcs.go (0.0%)</option>
 				
-				<option value="file148">github.com/klothoplatform/klotho/pkg/testutil/sitter.go (0.0%)</option>
+				<option value="file148">github.com/klothoplatform/klotho/pkg/testutil/set.go (0.0%)</option>
 				
-				<option value="file149">github.com/klothoplatform/klotho/pkg/testutil/strings.go (0.0%)</option>
+				<option value="file149">github.com/klothoplatform/klotho/pkg/testutil/sitter.go (0.0%)</option>
 				
-				<option value="file150">github.com/klothoplatform/klotho/pkg/updater/updater.go (36.4%)</option>
+				<option value="file150">github.com/klothoplatform/klotho/pkg/testutil/strings.go (0.0%)</option>
 				
-				<option value="file151">github.com/klothoplatform/klotho/pkg/visualizer/file.go (87.5%)</option>
+				<option value="file151">github.com/klothoplatform/klotho/pkg/updater/updater.go (36.4%)</option>
 				
-				<option value="file152">github.com/klothoplatform/klotho/pkg/visualizer/plugin.go (0.0%)</option>
+				<option value="file152">github.com/klothoplatform/klotho/pkg/visualizer/file.go (87.5%)</option>
 				
-				<option value="file153">github.com/klothoplatform/klotho/pkg/visualizer/vis_graph.go (92.6%)</option>
+				<option value="file153">github.com/klothoplatform/klotho/pkg/visualizer/plugin.go (0.0%)</option>
 				
-				<option value="file154">github.com/klothoplatform/klotho/pkg/yaml_util/marshal_helper.go (0.0%)</option>
+				<option value="file154">github.com/klothoplatform/klotho/pkg/visualizer/vis_graph.go (92.6%)</option>
 				
-				<option value="file155">github.com/klothoplatform/klotho/pkg/yaml_util/raw_node.go (0.0%)</option>
+				<option value="file155">github.com/klothoplatform/klotho/pkg/yaml_util/marshal_helper.go (0.0%)</option>
 				
-				<option value="file156">github.com/klothoplatform/klotho/pkg/yaml_util/yaml_util.go (86.0%)</option>
+				<option value="file156">github.com/klothoplatform/klotho/pkg/yaml_util/raw_node.go (0.0%)</option>
+				
+				<option value="file157">github.com/klothoplatform/klotho/pkg/yaml_util/yaml_util.go (86.0%)</option>
 				
 				</select>
 			</div>
@@ -4018,6 +4020,7 @@ import (
         knowledgebase "github.com/klothoplatform/klotho/pkg/knowledgebase"
         "github.com/klothoplatform/klotho/pkg/knowledgebase/reader"
         "github.com/klothoplatform/klotho/pkg/logging"
+        "github.com/klothoplatform/klotho/pkg/provider/aws"
         "github.com/klothoplatform/klotho/pkg/templates"
         "github.com/pkg/errors"
         "github.com/spf13/cobra"
@@ -4436,7 +4439,21 @@ func (em *EngineMain) RunEngine(cmd *cobra.Command, args []string) (exitCode int
                 },
         )
 
-        err = kio.OutputTo(files, architectureEngineCfg.outputDir)
+        if architectureEngineCfg.provider == "aws" </span><span class="cov0" title="0">{
+                polictBytes, err := aws.DeploymentPermissionsPolicy(context.Solutions[0])
+                if err != nil </span><span class="cov0" title="0">{
+                        internalError(fmt.Errorf("failed to generate deployment permissions policy: %w", err))
+                        return
+                }</span>
+                <span class="cov0" title="0">files = append(files,
+                        &amp;kio.RawFile{
+                                FPath:   "deployment_permissions_policy.json",
+                                Content: polictBytes,
+                        },
+                )</span>
+        }
+
+        <span class="cov0" title="0">err = kio.OutputTo(files, architectureEngineCfg.outputDir)
         if err != nil </span><span class="cov0" title="0">{
                 internalError(fmt.Errorf("failed to write output files: %w", err))
                 return
@@ -5557,9 +5574,9 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
                 printf("  %q%s\n", n.ID, dot.AttributesToString(dotAttributes(kb, n)))
         }</span>
 
-        <span class="cov3" title="40">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13600">{
-                for i, id2 := range ids </span><span class="cov10" title="209481">{
-                        if id2 == id </span><span class="cov7" title="13600">{
+        <span class="cov3" title="40">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13356">{
+                for i, id2 := range ids </span><span class="cov10" title="205407">{
+                        if id2 == id </span><span class="cov7" title="13356">{
                                 return i
                         }</span>
                 }
@@ -5569,12 +5586,12 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov3" title="40">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5904">{
+        <span class="cov3" title="40">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5812">{
                 ti, tj := topoIndex(edges[i].Source), topoIndex(edges[j].Source)
-                if ti != tj </span><span class="cov7" title="5008">{
+                if ti != tj </span><span class="cov7" title="4946">{
                         return ti &lt; tj
                 }</span>
-                <span class="cov5" title="896">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
+                <span class="cov5" title="866">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
                 return ti &lt; tj</span>
         })
         <span class="cov3" title="40">for _, e := range edges </span><span class="cov6" title="1127">{
@@ -13736,7 +13753,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="174942">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="175194">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -13744,15 +13761,15 @@ func (ctx solutionContext) OperationalView() solution_context.OperationalView <s
         return MakeOperationalView(ctx)
 }</span>
 
-func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="2109">{
+func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" title="2108">{
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="388314">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="388849">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="248633">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="248906">{
         return ctx.KB
 }</span>
 
@@ -14021,7 +14038,7 @@ type (
         }
 )
 
-func DynamicCtx(sol SolutionContext) knowledgebase.DynamicValueContext <span class="cov10" title="165045">{
+func DynamicCtx(sol SolutionContext) knowledgebase.DynamicValueContext <span class="cov10" title="165309">{
         return knowledgebase.DynamicValueContext{Graph: sol.DataflowGraph(), KnowledgeBase: sol.KnowledgeBase()}
 }</span>
 </pre>
@@ -14286,7 +14303,7 @@ type RawAccessView struct {
         inner SolutionContext
 }
 
-func NewRawView(inner SolutionContext) RawAccessView <span class="cov10" title="179198">{
+func NewRawView(inner SolutionContext) RawAccessView <span class="cov10" title="179450">{
         return RawAccessView{inner: inner}
 }</span>
 
@@ -14343,7 +14360,7 @@ func (view RawAccessView) AddVerticesFrom(g construct.Graph) error <span class="
         <span class="cov1" title="2">return errs</span>
 }
 
-func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="162174">{
+func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="162426">{
         return view.inner.DataflowGraph().Vertex(hash)
 }</span>
 
@@ -14944,7 +14961,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="648">for _, p := range tmpl.Properties </span><span class="cov10" title="2380">{
+                <span class="cov8" title="648">for _, p := range tmpl.Properties </span><span class="cov10" title="2403">{
                         if p.Details().Namespace </span><span class="cov8" title="648">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -14983,8 +15000,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="60">{
-                        if !p.Details().Namespace </span><span class="cov5" title="48">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov6" title="80">{
+                        if !p.Details().Namespace </span><span class="cov5" title="68">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -15754,16 +15771,16 @@ func (s *MemoryStore[K, T]) AddVertex(k K, t T, p graph.VertexProperties) error 
         return nil</span>
 }
 
-func (s *MemoryStore[K, T]) ListVertices() ([]K, error) <span class="cov7" title="36498">{
+func (s *MemoryStore[K, T]) ListVertices() ([]K, error) <span class="cov7" title="36520">{
         s.lock.RLock()
         defer s.lock.RUnlock()
 
         hashes := make([]K, 0, len(s.vertices))
-        for k := range s.vertices </span><span class="cov9" title="1076172">{
+        for k := range s.vertices </span><span class="cov9" title="1072441">{
                 hashes = append(hashes, k)
         }</span>
 
-        <span class="cov7" title="36498">return hashes, nil</span>
+        <span class="cov7" title="36520">return hashes, nil</span>
 }
 
 func (s *MemoryStore[K, T]) VertexCount() (int, error) <span class="cov4" title="375">{
@@ -15773,7 +15790,7 @@ func (s *MemoryStore[K, T]) VertexCount() (int, error) <span class="cov4" title=
         return len(s.vertices), nil
 }</span>
 
-func (s *MemoryStore[K, T]) Vertex(k K) (T, graph.VertexProperties, error) <span class="cov9" title="553587">{
+func (s *MemoryStore[K, T]) Vertex(k K) (T, graph.VertexProperties, error) <span class="cov9" title="552119">{
         s.lock.RLock()
         defer s.lock.RUnlock()
         return s.vertexWithLock(k)
@@ -15781,13 +15798,13 @@ func (s *MemoryStore[K, T]) Vertex(k K) (T, graph.VertexProperties, error) <span
 
 // vertexWithLock returns the vertex and vertex properties - the caller must be holding at least a
 // read-level lock.
-func (s *MemoryStore[K, T]) vertexWithLock(k K) (T, graph.VertexProperties, error) <span class="cov9" title="679966">{
+func (s *MemoryStore[K, T]) vertexWithLock(k K) (T, graph.VertexProperties, error) <span class="cov9" title="678498">{
         v, ok := s.vertices[k]
         if !ok </span><span class="cov7" title="41030">{
                 return v, graph.VertexProperties{}, &amp;graph.VertexNotFoundError[K]{Key: k}
         }</span>
 
-        <span class="cov9" title="638936">p := s.vertexProperties[k]
+        <span class="cov9" title="637468">p := s.vertexProperties[k]
 
         return v, p, nil</span>
 }
@@ -15915,38 +15932,38 @@ func (s *MemoryStore[K, T]) RemoveEdge(sourceHash, targetHash K) error <span cla
         return nil
 }</span>
 
-func (s *MemoryStore[K, T]) Edge(sourceHash, targetHash K) (graph.Edge[K], error) <span class="cov7" title="26313">{
+func (s *MemoryStore[K, T]) Edge(sourceHash, targetHash K) (graph.Edge[K], error) <span class="cov7" title="26310">{
         s.lock.RLock()
         defer s.lock.RUnlock()
         return s.edgeWithLock(sourceHash, targetHash)
 }</span>
 
 // edgeWithLock returns the edge - the caller must be holding at least a read-level lock.
-func (s *MemoryStore[K, T]) edgeWithLock(sourceHash, targetHash K) (graph.Edge[K], error) <span class="cov7" title="26363">{
+func (s *MemoryStore[K, T]) edgeWithLock(sourceHash, targetHash K) (graph.Edge[K], error) <span class="cov7" title="26360">{
         sourceEdges, ok := s.outEdges[sourceHash]
         if !ok </span><span class="cov7" title="15841">{
                 return graph.Edge[K]{}, &amp;graph.EdgeNotFoundError[K]{Source: sourceHash, Target: targetHash}
         }</span>
 
-        <span class="cov6" title="10522">edge, ok := sourceEdges[targetHash]
+        <span class="cov6" title="10519">edge, ok := sourceEdges[targetHash]
         if !ok </span><span class="cov6" title="3697">{
                 return graph.Edge[K]{}, &amp;graph.EdgeNotFoundError[K]{Source: sourceHash, Target: targetHash}
         }</span>
 
-        <span class="cov6" title="6825">return edge, nil</span>
+        <span class="cov6" title="6822">return edge, nil</span>
 }
 
-func (s *MemoryStore[K, T]) ListEdges() ([]graph.Edge[K], error) <span class="cov7" title="48132">{
+func (s *MemoryStore[K, T]) ListEdges() ([]graph.Edge[K], error) <span class="cov7" title="48153">{
         s.lock.RLock()
         defer s.lock.RUnlock()
 
         res := make([]graph.Edge[K], 0)
-        for _, edges := range s.outEdges </span><span class="cov9" title="1105015">{
-                for _, edge := range edges </span><span class="cov10" title="1746044">{
+        for _, edges := range s.outEdges </span><span class="cov9" title="1106505">{
+                for _, edge := range edges </span><span class="cov10" title="1748590">{
                         res = append(res, edge)
                 }</span>
         }
-        <span class="cov7" title="48132">return res, nil</span>
+        <span class="cov7" title="48153">return res, nil</span>
 }
 
 // CreatesCycle is a fastpath version of [CreatesCycle] that avoids calling
@@ -15974,19 +15991,19 @@ func (s *MemoryStore[K, T]) CreatesCycle(source, target K) (bool, error) <span c
         visited := make(map[K]struct{})
 
         var currentHash K
-        for len(stack) &gt; 0 </span><span class="cov8" title="84839">{
+        for len(stack) &gt; 0 </span><span class="cov8" title="83678">{
                 currentHash, stack = stack[len(stack)-1], stack[:len(stack)-1]
 
-                if _, ok := visited[currentHash]; !ok </span><span class="cov7" title="69003">{
+                if _, ok := visited[currentHash]; !ok </span><span class="cov7" title="68269">{
                         // If the adjacent vertex also is the target vertex, the target is a
                         // parent of the source vertex. An edge would introduce a cycle.
                         if currentHash == target </span><span class="cov0" title="0">{
                                 return true, nil
                         }</span>
 
-                        <span class="cov7" title="69003">visited[currentHash] = struct{}{}
+                        <span class="cov7" title="68269">visited[currentHash] = struct{}{}
 
-                        for adjacency := range s.inEdges[currentHash] </span><span class="cov7" title="63003">{
+                        for adjacency := range s.inEdges[currentHash] </span><span class="cov7" title="61842">{
                                 stack = append(stack, adjacency)
                         }</span>
                 }
@@ -16022,13 +16039,13 @@ func PathWeight[K comparable, V any](g graph.Graph[K, V], path Path[K]) (weight 
         <span class="cov0" title="0">return</span>
 }
 
-func (p Path[K]) Contains(k K) bool <span class="cov8" title="503654">{
-        for _, elem := range p </span><span class="cov10" title="6054404">{
+func (p Path[K]) Contains(k K) bool <span class="cov8" title="503934">{
+        for _, elem := range p </span><span class="cov10" title="6055145">{
                 if elem == k </span><span class="cov6" title="18634">{
                         return true
                 }</span>
         }
-        <span class="cov8" title="485020">return false</span>
+        <span class="cov8" title="485300">return false</span>
 }
 </pre>
 		
@@ -16047,8 +16064,8 @@ func RemoveVertexAndEdges[K comparable, T any](g graph.Graph[K, T], id K) error 
         }</span>
 
         <span class="cov7" title="4382">var errs error
-        for _, e := range edges </span><span class="cov10" title="168166">{
-                if e.Source != id &amp;&amp; e.Target != id </span><span class="cov9" title="167066">{
+        for _, e := range edges </span><span class="cov10" title="170050">{
+                if e.Source != id &amp;&amp; e.Target != id </span><span class="cov9" title="168950">{
                         continue</span>
                 }
                 <span class="cov6" title="1100">errs = errors.Join(errs, g.RemoveEdge(e.Source, e.Target))</span>
@@ -16176,21 +16193,21 @@ var (
 )
 
 // WalkUp walks up through the graph starting at `start` in BFS order.
-func WalkUp[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K]) error <span class="cov6" title="1771">{
+func WalkUp[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K]) error <span class="cov6" title="1772">{
         pred, err := g.PredecessorMap()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov6" title="1771">return walk(g, start, f, pred)</span>
+        <span class="cov6" title="1772">return walk(g, start, f, pred)</span>
 }
 
 // WalkDown walks down through the graph starting at `start` in BFS order.
-func WalkDown[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K]) error <span class="cov6" title="4627">{
+func WalkDown[K comparable, T any](g graph.Graph[K, T], start K, f WalkGraphFunc[K]) error <span class="cov6" title="4629">{
         adj, err := g.AdjacencyMap()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov6" title="4627">return walk(g, start, f, adj)</span>
+        <span class="cov6" title="4629">return walk(g, start, f, adj)</span>
 }
 
 func walk[K comparable, T any](
@@ -16198,9 +16215,9 @@ func walk[K comparable, T any](
         start K,
         f WalkGraphFunc[K],
         deps map[K]map[K]graph.Edge[K],
-) error <span class="cov7" title="6398">{
+) error <span class="cov7" title="6401">{
         var queue []Path[K]
-        enqueue := func(current Path[K], next K) </span><span class="cov10" title="503654">{
+        enqueue := func(current Path[K], next K) </span><span class="cov10" title="503934">{
                 if current.Contains(next) </span><span class="cov7" title="18634">{
                         // Prevent loops
                         return
@@ -16212,37 +16229,37 @@ func walk[K comparable, T any](
                 //   y := append(x, 3)
                 //   z := append(x, 4)
                 //   fmt.Println(y) // [1 2 4] !!
-                <span class="cov9" title="485020">nextPath := make(Path[K], len(current)+1)
+                <span class="cov9" title="485300">nextPath := make(Path[K], len(current)+1)
                 copy(nextPath, current)
                 nextPath[len(nextPath)-1] = next
                 queue = append(queue, nextPath)</span>
         }
 
-        <span class="cov7" title="6398">startPath := Path[K]{start}
-        for d := range deps[start] </span><span class="cov7" title="17558">{
+        <span class="cov7" title="6401">startPath := Path[K]{start}
+        for d := range deps[start] </span><span class="cov7" title="17541">{
                 enqueue(startPath, d)
         }</span>
 
-        <span class="cov7" title="6398">var err error
+        <span class="cov7" title="6401">var err error
         var current Path[K]
-        for len(queue) &gt; 0 </span><span class="cov9" title="480376">{
+        for len(queue) &gt; 0 </span><span class="cov9" title="479852">{
                 current, queue = queue[0], queue[1:]
 
                 nerr := f(current, err)
-                if errors.Is(nerr, StopWalk) </span><span class="cov6" title="2633">{
+                if errors.Is(nerr, StopWalk) </span><span class="cov6" title="2622">{
                         return err
                 }</span>
-                <span class="cov9" title="477743">if errors.Is(nerr, SkipPath) </span><span class="cov7" title="7026">{
+                <span class="cov9" title="477230">if errors.Is(nerr, SkipPath) </span><span class="cov7" title="6419">{
                         continue</span>
                 }
-                <span class="cov9" title="470717">err = nerr
+                <span class="cov9" title="470811">err = nerr
 
                 last := current[len(current)-1]
-                for d := range deps[last] </span><span class="cov9" title="486096">{
+                for d := range deps[last] </span><span class="cov9" title="486393">{
                         enqueue(current, d)
                 }</span>
         }
-        <span class="cov6" title="3765">return err</span>
+        <span class="cov6" title="3779">return err</span>
 }
 </pre>
 		
@@ -23706,6 +23723,8 @@ type (
 
                 NoIac bool `json:"no_iac" yaml:"no_iac"`
 
+                DeploymentPermissions knowledgebase.DeploymentPermissions `json:"deployment_permissions" yaml:"deployment_permissions"`
+
                 SanitizeNameTmpl string `yaml:"sanitize_name"`
         }
 )
@@ -23723,17 +23742,18 @@ func (r *ResourceTemplate) Convert() (*knowledgebase.ResourceTemplate, error) <s
                 }</span>
         }
         <span class="cov0" title="0">return &amp;knowledgebase.ResourceTemplate{
-                QualifiedTypeName: r.QualifiedTypeName,
-                DisplayName:       r.DisplayName,
-                Properties:        kbProperties,
-                AdditionalRules:   r.AdditionalRules,
-                Classification:    r.Classification,
-                PathSatisfaction:  r.PathSatisfaction,
-                Consumption:       r.Consumption,
-                DeleteContext:     r.DeleteContext,
-                Views:             r.Views,
-                NoIac:             r.NoIac,
-                SanitizeNameTmpl:  sanitizeTmpl,
+                QualifiedTypeName:     r.QualifiedTypeName,
+                DisplayName:           r.DisplayName,
+                Properties:            kbProperties,
+                AdditionalRules:       r.AdditionalRules,
+                Classification:        r.Classification,
+                PathSatisfaction:      r.PathSatisfaction,
+                Consumption:           r.Consumption,
+                DeleteContext:         r.DeleteContext,
+                Views:                 r.Views,
+                NoIac:                 r.NoIac,
+                DeploymentPermissions: r.DeploymentPermissions,
+                SanitizeNameTmpl:      sanitizeTmpl,
         }, nil</span>
 }
 </pre>
@@ -23787,8 +23807,20 @@ type (
                 // NoIac defines if the resource should be ignored by the IaC engine
                 NoIac bool `json:"no_iac" yaml:"no_iac"`
 
+                // DeploymentPermissions defines the permissions that are required to deploy and tear down the resource
+                DeploymentPermissions DeploymentPermissions `json:"deployment_permissions" yaml:"deployment_permissions"`
+
                 // SanitizeNameTmpl defines a template that is used to sanitize the name of the resource
                 SanitizeNameTmpl *SanitizeTmpl `yaml:"sanitize_name"`
+        }
+
+        DeploymentPermissions struct {
+                // Deploy defines the permissions that are required to deploy the resource
+                Deploy []string `json:"deploy" yaml:"deploy"`
+                // TearDown defines the permissions that are required to tear down the resource
+                TearDown []string `json:"tear_down" yaml:"tear_down"`
+                // Update defines the permissions that are required to update the resource
+                Update []string `json:"update" yaml:"update"`
         }
 
         // PropertyDetails defines the common details of a property
@@ -24731,7 +24763,73 @@ func ExpressionExtractor(escape string, start, end rune) func(input string, n in
 }
 </pre>
 		
-		<pre class="file" id="file142" style="display: none">package query
+		<pre class="file" id="file142" style="display: none">package aws
+
+import (
+        "encoding/json"
+        "fmt"
+
+        "github.com/klothoplatform/klotho/pkg/construct"
+        "github.com/klothoplatform/klotho/pkg/engine/solution_context"
+)
+
+// Permissions returns the permissions for the AWS provider
+func DeploymentPermissionsPolicy(ctx solution_context.SolutionContext) ([]byte, error) <span class="cov5" title="19">{
+        policy := &amp;construct.Resource{
+                ID: construct.ResourceId{
+                        Provider: "aws",
+                        Type:     "iam_policy",
+                        Name:     "deployment_permissions",
+                },
+                Properties: construct.Properties{
+                        "Policy": map[string]any{
+                                "Version": "2012-10-17",
+                        },
+                },
+        }
+        kb := ctx.KnowledgeBase()
+        policyRt, err := kb.GetResourceTemplate(policy.ID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov5" title="19">if policyRt == nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("resource template not found for resource %s", policy.ID)
+        }</span>
+        // Find the StatementProperty so we can use its methods
+        <span class="cov5" title="19">statementProperty := policyRt.GetProperty("Policy.Statement")
+
+        err = construct.WalkGraph(ctx.DataflowGraph(), func(id construct.ResourceId, resource *construct.Resource, nerr error) error </span><span class="cov10" title="365">{
+                if nerr != nil </span><span class="cov0" title="0">{
+                        return nerr
+                }</span>
+                <span class="cov10" title="365">rt, err := kb.GetResourceTemplate(resource.ID)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov10" title="365">if rt == nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("resource template not found for resource %s", resource.ID)
+                }</span>
+
+                <span class="cov10" title="365">statement := map[string]any{
+                        "Effect":   "Allow",
+                        "Action":   append(rt.DeploymentPermissions.Deploy, append(rt.DeploymentPermissions.TearDown, rt.DeploymentPermissions.Update...)...),
+                        "Resource": "*",
+                }
+                return statementProperty.AppendProperty(policy, statement)</span>
+        })
+        <span class="cov5" title="19">if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov5" title="19">pol, err := policy.GetProperty("Policy")
+
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov5" title="19">return json.MarshalIndent(pol, "", "    ")</span>
+}
+</pre>
+		
+		<pre class="file" id="file143" style="display: none">package query
 
 import (
         "fmt"
@@ -24793,7 +24891,7 @@ func Collect[T any](f NextFunc[T]) []T <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file143" style="display: none">package set
+		<pre class="file" id="file144" style="display: none">package set
 
 import (
         "sort"
@@ -24876,7 +24974,7 @@ func (s HashedSet[K, T]) ToSlice() []T <span class="cov9" title="5388">{
                 for k := range s.M </span><span class="cov10" title="10504">{
                         keys = append(keys, k)
                 }</span>
-                <span class="cov9" title="5381">sort.Slice(keys, func(i, j int) bool </span><span class="cov9" title="7272">{
+                <span class="cov9" title="5381">sort.Slice(keys, func(i, j int) bool </span><span class="cov9" title="7291">{
                         return s.Less(keys[i], keys[j])
                 }</span>)
                 <span class="cov9" title="5381">for _, k := range keys </span><span class="cov10" title="10504">{
@@ -24944,7 +25042,7 @@ func (s *HashedSet[K, T]) UnmarshalYAML(node *yaml.Node) error <span class="cov0
 }
 </pre>
 		
-		<pre class="file" id="file144" style="display: none">package set
+		<pre class="file" id="file145" style="display: none">package set
 
 import (
         "fmt"
@@ -24959,14 +25057,14 @@ func SetOf[T comparable](vs ...T) Set[T] <span class="cov2" title="9">{
         return s
 }</span>
 
-func (s Set[T]) Add(vs ...T) <span class="cov9" title="945232">{
-        for _, v := range vs </span><span class="cov10" title="945233">{
+func (s Set[T]) Add(vs ...T) <span class="cov9" title="944619">{
+        for _, v := range vs </span><span class="cov10" title="944620">{
                 s[v] = struct{}{}
         }</span>
 }
 
 func (s Set[T]) AddFrom(other Set[T]) <span class="cov6" title="5033">{
-        for k := range other </span><span class="cov6" title="6948">{
+        for k := range other </span><span class="cov6" title="6942">{
                 s[k] = struct{}{}
         }</span>
 }
@@ -25004,20 +25102,20 @@ func (s Set[T]) Len() int <span class="cov0" title="0">{
         return len(s)
 }</span>
 
-func (s Set[T]) ToSlice() []T <span class="cov6" title="3435">{
+func (s Set[T]) ToSlice() []T <span class="cov6" title="3438">{
         slice := make([]T, 0, len(s))
-        for k := range s </span><span class="cov7" title="31227">{
+        for k := range s </span><span class="cov7" title="31234">{
                 slice = append(slice, k)
         }</span>
-        <span class="cov6" title="3435">return slice</span>
+        <span class="cov6" title="3438">return slice</span>
 }
 
 func (s Set[T]) Union(other Set[T]) Set[T] <span class="cov3" title="49">{
         union := make(Set[T])
-        for k := range s </span><span class="cov3" title="32">{
+        for k := range s </span><span class="cov3" title="37">{
                 union[k] = struct{}{}
         }</span>
-        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="39">{
+        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="34">{
                 union[k] = struct{}{}
         }</span>
         <span class="cov3" title="49">return union</span>
@@ -25047,7 +25145,7 @@ func (s Set[T]) String() string <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file145" style="display: none">package templateutils
+		<pre class="file" id="file146" style="display: none">package templateutils
 
 import (
         "embed"
@@ -25072,7 +25170,7 @@ func MustTemplate(fs embed.FS, name string) *template.Template <span class="cov1
 }
 </pre>
 		
-		<pre class="file" id="file146" style="display: none">package templateutils
+		<pre class="file" id="file147" style="display: none">package templateutils
 
 import (
         "bytes"
@@ -25124,7 +25222,7 @@ var Funcs = template.FuncMap{
 }
 </pre>
 		
-		<pre class="file" id="file147" style="display: none">package testutil
+		<pre class="file" id="file148" style="display: none">package testutil
 
 func NewSet[T comparable](ss ...T) map[T]struct{} <span class="cov0" title="0">{
         set := make(map[T]struct{}, len(ss))
@@ -25135,7 +25233,7 @@ func NewSet[T comparable](ss ...T) map[T]struct{} <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file148" style="display: none">package testutil
+		<pre class="file" id="file149" style="display: none">package testutil
 
 import (
         sitter "github.com/smacker/go-tree-sitter"
@@ -25157,7 +25255,7 @@ func FindNodeByContent(node *sitter.Node, content string) *sitter.Node <span cla
 }
 </pre>
 		
-		<pre class="file" id="file149" style="display: none">package testutil
+		<pre class="file" id="file150" style="display: none">package testutil
 
 import (
         "fmt"
@@ -25252,7 +25350,7 @@ func SafeYamlPath(yamlStr string, path string) string <span class="cov0" title="
 }
 </pre>
 		
-		<pre class="file" id="file150" style="display: none">package updater
+		<pre class="file" id="file151" style="display: none">package updater
 
 import (
         "encoding/json"
@@ -25419,7 +25517,7 @@ func (u *Updater) getLatest() (*http.Response, error) <span class="cov0" title="
 }
 </pre>
 		
-		<pre class="file" id="file151" style="display: none">package visualizer
+		<pre class="file" id="file152" style="display: none">package visualizer
 
 import (
         "fmt"
@@ -25551,7 +25649,7 @@ func writeYaml(e any, indentCount int, out ioutil.WriteToHelper) <span class="co
 }
 </pre>
 		
-		<pre class="file" id="file152" style="display: none">package visualizer
+		<pre class="file" id="file153" style="display: none">package visualizer
 
 import (
         "bytes"
@@ -25683,7 +25781,7 @@ func (h httpStatusBad) Error() string <span class="cov0" title="0">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file153" style="display: none">package visualizer
+		<pre class="file" id="file154" style="display: none">package visualizer
 
 import (
         "errors"
@@ -25770,7 +25868,7 @@ func VertexAncestors(g VisGraph, id construct.ResourceId) (set.Set[construct.Res
 }
 </pre>
 		
-		<pre class="file" id="file154" style="display: none">package yaml_util
+		<pre class="file" id="file155" style="display: none">package yaml_util
 
 import (
         "errors"
@@ -25831,7 +25929,7 @@ func MarshalMap[K comparable, V any](m map[K]V, less func(K, K) bool) (*yaml.Nod
 }
 </pre>
 		
-		<pre class="file" id="file155" style="display: none">package yaml_util
+		<pre class="file" id="file156" style="display: none">package yaml_util
 
 import "gopkg.in/yaml.v3"
 
@@ -25843,7 +25941,7 @@ func (n *RawNode) UnmarshalYAML(value *yaml.Node) error <span class="cov0" title
 }</span>
 </pre>
 		
-		<pre class="file" id="file156" style="display: none">package yaml_util
+		<pre class="file" id="file157" style="display: none">package yaml_util
 
 import (
         "bytes"
