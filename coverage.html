@@ -169,7 +169,7 @@
 				
 				<option value="file56">github.com/klothoplatform/klotho/pkg/engine/operational_eval/vertex_path_expand.go (35.7%)</option>
 				
-				<option value="file57">github.com/klothoplatform/klotho/pkg/engine/operational_eval/vertex_property.go (40.5%)</option>
+				<option value="file57">github.com/klothoplatform/klotho/pkg/engine/operational_eval/vertex_property.go (41.0%)</option>
 				
 				<option value="file58">github.com/klothoplatform/klotho/pkg/engine/operational_eval/vertex_resource_rule.go (55.2%)</option>
 				
@@ -2314,6 +2314,17 @@ func (e SimpleEdge) ToEdge() Edge <span class="cov0" title="0">{
                 Target: e.Target,
         }
 }</span>
+
+func EdgeKeys[V any](m map[SimpleEdge]V) []SimpleEdge <span class="cov0" title="0">{
+        keys := make([]SimpleEdge, 0, len(m))
+        for k := range m </span><span class="cov0" title="0">{
+                keys = append(keys, k)
+        }</span>
+        <span class="cov0" title="0">sort.Slice(keys, func(i, j int) bool </span><span class="cov0" title="0">{
+                return keys[i].Less(keys[j])
+        }</span>)
+        <span class="cov0" title="0">return keys</span>
+}
 </pre>
 		
 		<pre class="file" id="file19" style="display: none">package construct
@@ -5913,9 +5924,9 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
                 printf("  %q%s\n", n.ID, dot.AttributesToString(dotAttributes(kb, n)))
         }</span>
 
-        <span class="cov3" title="40">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13886">{
-                for i, id2 := range ids </span><span class="cov10" title="223059">{
-                        if id2 == id </span><span class="cov7" title="13886">{
+        <span class="cov3" title="40">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13838">{
+                for i, id2 := range ids </span><span class="cov10" title="221178">{
+                        if id2 == id </span><span class="cov7" title="13838">{
                                 return i
                         }</span>
                 }
@@ -5925,12 +5936,12 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov3" title="40">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="6047">{
+        <span class="cov3" title="40">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="6018">{
                 ti, tj := topoIndex(edges[i].Source), topoIndex(edges[j].Source)
-                if ti != tj </span><span class="cov7" title="5151">{
+                if ti != tj </span><span class="cov7" title="5117">{
                         return ti &lt; tj
                 }</span>
-                <span class="cov5" title="896">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
+                <span class="cov5" title="901">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
                 return ti &lt; tj</span>
         })
         <span class="cov3" title="40">for _, e := range edges </span><span class="cov6" title="1167">{
@@ -6861,6 +6872,7 @@ import (
         "github.com/dominikbraun/graph"
         "github.com/klothoplatform/klotho/pkg/dot"
         "go.uber.org/zap"
+        "gopkg.in/yaml.v3"
 )
 
 const (
@@ -6937,6 +6949,37 @@ func writeGraph(eval *Evaluator, filename string, toDot func(*Evaluator, io.Writ
         }</span>
         <span class="cov0" title="0">defer svgFile.Close()
         fmt.Fprint(svgFile, svgContent)</span>
+}
+
+func (eval *Evaluator) writeExecOrder() <span class="cov0" title="0">{
+        path := "exec-order.yaml"
+        if debugDir := os.Getenv("KLOTHO_DEBUG_DIR"); debugDir != "" </span><span class="cov0" title="0">{
+                path = filepath.Join(debugDir, path)
+        }</span>
+        <span class="cov0" title="0">if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil </span><span class="cov0" title="0">{
+                zap.S().Errorf("could not create debug directory %s: %v", filepath.Dir(path), err)
+                return
+        }</span>
+
+        <span class="cov0" title="0">f, err := os.Create(path)
+        if err != nil </span><span class="cov0" title="0">{
+                zap.S().Errorf("could not create file %s: %v", path, err)
+                return
+        }</span>
+        <span class="cov0" title="0">defer f.Close()
+
+        order := make([][]string, len(eval.evaluatedOrder))
+        for i, group := range eval.evaluatedOrder </span><span class="cov0" title="0">{
+                order[i] = make([]string, len(group))
+                for j, key := range group </span><span class="cov0" title="0">{
+                        order[i][j] = key.String()
+                }</span>
+        }
+
+        <span class="cov0" title="0">err = yaml.NewEncoder(f).Encode(order)
+        if err != nil </span><span class="cov0" title="0">{
+                zap.S().Errorf("could not write exec order to file %s: %v", path, err)
+        }</span>
 }
 </pre>
 		
@@ -7409,6 +7452,7 @@ import (
         "errors"
         "fmt"
         "io"
+        "slices"
         "strings"
 
         "github.com/klothoplatform/klotho/pkg/dot"
@@ -7494,7 +7538,7 @@ func toRanks(eval *Evaluator) ([]evalRank, error) <span class="cov0" title="0">{
                         var noDeps []Key
                         var onlyDownstream []Key
                         var hasUpstream []Key
-                        for key := range keys </span><span class="cov0" title="0">{
+                        for _, key := range keys </span><span class="cov0" title="0">{
                                 switch </span>{
                                 case len(pred[key]) == 0 &amp;&amp; len(adj[key]) == 0:<span class="cov0" title="0">
                                         noDeps = append(noDeps, key)</span>
@@ -7520,14 +7564,14 @@ func toRanks(eval *Evaluator) ([]evalRank, error) <span class="cov0" title="0">{
                                 }</span>
                         }
                 } else<span class="cov0" title="0"> {
-                        rank.SubRanks = [][]Key{keys.ToSlice()}
+                        rank.SubRanks = [][]Key{keys}
                 }</span>
         }
         <span class="cov0" title="0">var unevaluated []Key
         for key := range pred </span><span class="cov0" title="0">{
                 evaluated := false
                 for _, keys := range eval.evaluatedOrder </span><span class="cov0" title="0">{
-                        if keys.Contains(key) </span><span class="cov0" title="0">{
+                        if slices.Contains(keys, key) </span><span class="cov0" title="0">{
                                 evaluated = true
                                 break</span>
                         }
@@ -7645,7 +7689,7 @@ func graphToDOT(eval *Evaluator, out io.Writer) error <span class="cov0" title="
 
         <span class="cov0" title="0">evalOrder := make(map[Key]int)
         for i, keys := range eval.evaluatedOrder </span><span class="cov0" title="0">{
-                for key := range keys </span><span class="cov0" title="0">{
+                for _, key := range keys </span><span class="cov0" title="0">{
                         evalOrder[key] = i
                 }</span>
         }
@@ -7709,12 +7753,12 @@ import (
         "github.com/dominikbraun/graph"
         construct "github.com/klothoplatform/klotho/pkg/construct"
         "github.com/klothoplatform/klotho/pkg/graph_addons"
-        "github.com/klothoplatform/klotho/pkg/set"
         "go.uber.org/zap"
 )
 
 func (eval *Evaluator) Evaluate() error <span class="cov0" title="0">{
         defer eval.writeGraph("property_deps")
+        defer eval.writeExecOrder()
         for </span><span class="cov0" title="0">{
                 size, err := eval.unevaluated.Order()
                 if err != nil </span><span class="cov0" title="0">{
@@ -7726,8 +7770,7 @@ func (eval *Evaluator) Evaluate() error <span class="cov0" title="0">{
 
                 // add to evaluatedOrder so that in popReady it has the correct group number
                 // which is based on `len(eval.evaluatedOrder)`
-                <span class="cov0" title="0">evaluated := make(set.Set[Key])
-                eval.evaluatedOrder = append(eval.evaluatedOrder, evaluated)
+                <span class="cov0" title="0">eval.evaluatedOrder = append(eval.evaluatedOrder, []Key{})
 
                 ready, err := eval.pollReady()
                 if err != nil </span><span class="cov0" title="0">{
@@ -7752,7 +7795,7 @@ func (eval *Evaluator) Evaluate() error <span class="cov0" title="0">{
                                 continue</span>
                         }
                         <span class="cov0" title="0">log.Debugf("Evaluating %s", k)
-                        evaluated.Add(k)
+                        eval.evaluatedOrder[len(eval.evaluatedOrder)-1] = append(eval.evaluatedOrder[len(eval.evaluatedOrder)-1], k)
                         eval.currentKey = &amp;k
                         errs = errors.Join(errs, graph_addons.RemoveVertexAndEdges(eval.unevaluated, v.Key()))
                         err = v.Evaluate(eval)
@@ -7969,7 +8012,7 @@ type (
 
                 unevaluated Graph
 
-                evaluatedOrder []set.Set[Key]
+                evaluatedOrder [][]Key
                 errored        set.Set[Key]
 
                 currentKey *Key
@@ -8130,6 +8173,10 @@ func (r ReadyPriority) String() string <span class="cov0" title="0">{
                 return fmt.Sprintf("ReadyPriority(%d)", r)</span>
         }
 }
+
+func (eval *Evaluator) EvalutedOrder() [][]Key <span class="cov0" title="0">{
+        return eval.evaluatedOrder
+}</span>
 
 func (eval *Evaluator) Log() *zap.SugaredLogger <span class="cov6" title="8">{
         if eval.log == nil </span><span class="cov5" title="6">{
@@ -8447,15 +8494,14 @@ func (eval *Evaluator) UpdateId(oldId, newId construct.ResourceId) error <span c
         }</span>
 
         <span class="cov1" title="1">for i, keys := range eval.evaluatedOrder </span><span class="cov0" title="0">{
-                for key := range keys </span><span class="cov0" title="0">{
+                for j, key := range keys </span><span class="cov0" title="0">{
                         oldKey := key
                         if key.Ref.Resource == oldId </span><span class="cov0" title="0">{
                                 key.Ref.Resource = newId
                         }</span>
                         <span class="cov0" title="0">key.Edge = UpdateEdgeId(key.Edge, oldId, newId)
                         if key != oldKey </span><span class="cov0" title="0">{
-                                eval.evaluatedOrder[i].Remove(oldKey)
-                                eval.evaluatedOrder[i].Add(key)
+                                eval.evaluatedOrder[i][j] = key
                         }</span>
                 }
         }
@@ -9704,7 +9750,9 @@ func (prop *propertyVertex) Dependencies(eval *Evaluator, propCtx dependencyCapt
                         current_edges[k] = v
                 }</span>
 
-                <span class="cov4" title="4">for edge, rule := range prop.EdgeRules </span><span class="cov2" title="2">{
+                <span class="cov4" title="4">for _, edge := range construct.EdgeKeys(prop.EdgeRules) </span><span class="cov2" title="2">{
+                        rule := prop.EdgeRules[edge]
+
                         edgeData := knowledgebase.DynamicValueData{
                                 Resource: prop.Ref.Resource,
                                 Edge:     &amp;construct.Edge{Source: edge.Source, Target: edge.Target},
@@ -9978,8 +10026,8 @@ func (v *propertyVertex) evaluateEdgeOperational(
 ) error <span class="cov1" title="1">{
         oldId := v.Ref.Resource
         var errs error
-        for edge, rules := range v.EdgeRules </span><span class="cov1" title="1">{
-                for _, rule := range rules </span><span class="cov1" title="1">{
+        for _, edge := range construct.EdgeKeys(v.EdgeRules) </span><span class="cov1" title="1">{
+                for _, rule := range v.EdgeRules[edge] </span><span class="cov1" title="1">{
                         // In case one of the previous rules changed the ID, update it
                         edge = UpdateEdgeId(edge, oldId, res.ID)
 
@@ -10006,8 +10054,9 @@ func (v *propertyVertex) evaluateTransforms(
 ) error <span class="cov1" title="1">{
         var errs error
         oldId := v.Ref.Resource
-        for edge, rules := range v.TransformRules </span><span class="cov1" title="1">{
-                for _, rule := range rules.ToSlice() </span><span class="cov1" title="1">{
+        for _, edge := range construct.EdgeKeys(v.TransformRules) </span><span class="cov1" title="1">{
+                rules := v.TransformRules[edge].ToSlice()
+                for _, rule := range rules </span><span class="cov1" title="1">{
                         // In case one of the previous rules changed the ID, update it
                         edge = UpdateEdgeId(edge, oldId, res.ID)
                         opCtx.SetData(knowledgebase.DynamicValueData{
@@ -10143,7 +10192,7 @@ func addConfigurationRuleToPropertyVertex(
                                 ))
                         }</span>
                         <span class="cov0" title="0">continue</span>
-                } else<span class="cov0" title="0"> if err != nil </span><span class="cov0" title="0">{
+                } else<span class="cov0" title="0"> if unevalErr != nil </span><span class="cov0" title="0">{
                         errs = errors.Join(errs, fmt.Errorf("could not get existing unevaluated vertex for %s: %w", ref, err))
                         continue</span>
                 }
@@ -14272,7 +14321,7 @@ func (s solutionContext) With(key string, value any) solution_context.SolutionCo
         return s
 }</span>
 
-func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="114150">{
+func (ctx solutionContext) RawView() construct.Graph <span class="cov9" title="114185">{
         return solution_context.NewRawView(ctx)
 }</span>
 
@@ -14284,11 +14333,11 @@ func (ctx solutionContext) DeploymentGraph() construct.Graph <span class="cov6" 
         return ctx.Deployment
 }</span>
 
-func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="252650">{
+func (ctx solutionContext) DataflowGraph() construct.Graph <span class="cov10" title="252721">{
         return ctx.Dataflow
 }</span>
 
-func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="168383">{
+func (ctx solutionContext) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="168420">{
         return ctx.KB
 }</span>
 
@@ -14576,7 +14625,7 @@ type (
         }
 )
 
-func DynamicCtx(sol SolutionContext) knowledgebase.DynamicValueContext <span class="cov10" title="110077">{
+func DynamicCtx(sol SolutionContext) knowledgebase.DynamicValueContext <span class="cov10" title="110113">{
         return knowledgebase.DynamicValueContext{Graph: sol.DataflowGraph(), KnowledgeBase: sol.KnowledgeBase()}
 }</span>
 </pre>
@@ -14828,7 +14877,7 @@ type RawAccessView struct {
         inner SolutionContext
 }
 
-func NewRawView(inner SolutionContext) RawAccessView <span class="cov9" title="118487">{
+func NewRawView(inner SolutionContext) RawAccessView <span class="cov9" title="118522">{
         return RawAccessView{inner: inner}
 }</span>
 
@@ -14885,7 +14934,7 @@ func (view RawAccessView) AddVerticesFrom(g construct.Graph) error <span class="
         <span class="cov1" title="2">return errs</span>
 }
 
-func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov10" title="119020">{
+func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov10" title="119055">{
         return view.inner.DataflowGraph().Vertex(hash)
 }</span>
 
@@ -15525,7 +15574,7 @@ func (e *Engine) setChildren(sol solution_context.SolutionContext, view View, v 
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="641">for _, p := range tmpl.Properties </span><span class="cov10" title="2820">{
+                <span class="cov8" title="641">for _, p := range tmpl.Properties </span><span class="cov10" title="2754">{
                         if p.Details().Namespace </span><span class="cov8" title="641">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -15564,8 +15613,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="62">{
-                        if !p.Details().Namespace </span><span class="cov5" title="50">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="63">{
+                        if !p.Details().Namespace </span><span class="cov5" title="51">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -16707,7 +16756,7 @@ import "github.com/dominikbraun/graph"
 
 // ReverseLess is a helper function that returns a new less function that reverses the order of the original less function.
 func ReverseLess[K any](less func(K, K) bool) func(K, K) bool <span class="cov4" title="3">{
-        return func(a, b K) bool </span><span class="cov10" title="20">{
+        return func(a, b K) bool </span><span class="cov10" title="23">{
                 return less(b, a)
         }</span>
 }
@@ -16784,7 +16833,7 @@ func topologicalSort[K comparable](deps map[K]map[K]graph.Edge[K], less func(K, 
                         enqueue(vertex)
                 }</span>
         }
-        <span class="cov4" title="6">sort.Slice(queue, func(i, j int) bool </span><span class="cov6" title="23">{
+        <span class="cov4" title="6">sort.Slice(queue, func(i, j int) bool </span><span class="cov6" title="21">{
                 return less(queue[i], queue[j])
         }</span>)
 
@@ -16795,7 +16844,7 @@ func topologicalSort[K comparable](deps map[K]map[K]graph.Edge[K], less func(K, 
                 for vertex := range deps </span><span class="cov5" title="11">{
                         remaining = append(remaining, vertex)
                 }</span>
-                <span class="cov2" title="3">sort.Slice(remaining, func(i, j int) bool </span><span class="cov5" title="15">{
+                <span class="cov2" title="3">sort.Slice(remaining, func(i, j int) bool </span><span class="cov5" title="14">{
                         // Start based first on the number of remaining deps, prioritizing vertices with fewer deps
                         // to make it most likely to break any cycles, reducing the amount of arbitrary choices.
                         ic := len(deps[remaining[i]])
@@ -16805,7 +16854,7 @@ func topologicalSort[K comparable](deps map[K]map[K]graph.Edge[K], less func(K, 
                         }</span>
 
                         // Tie-break using the less function on contents themselves
-                        <span class="cov5" title="15">return less(remaining[i], remaining[j])</span>
+                        <span class="cov5" title="14">return less(remaining[i], remaining[j])</span>
                 })
                 <span class="cov2" title="3">enqueue(remaining[0])</span>
         }
@@ -25793,9 +25842,12 @@ func ExpressionExtractor(escape string, start, end rune) func(input string, n in
 import (
         "encoding/json"
         "fmt"
+        "sort"
 
         "github.com/klothoplatform/klotho/pkg/construct"
         "github.com/klothoplatform/klotho/pkg/engine/solution_context"
+        "github.com/klothoplatform/klotho/pkg/set"
+        "go.uber.org/zap"
 )
 
 // Permissions returns the permissions for the AWS provider
@@ -25823,6 +25875,8 @@ func DeploymentPermissionsPolicy(ctx solution_context.SolutionContext) ([]byte, 
         // Find the StatementProperty so we can use its methods
         <span class="cov0" title="0">statementProperty := policyRt.GetProperty("Policy.Statement")
 
+        actions := make(set.Set[string])
+
         err = construct.WalkGraph(ctx.DataflowGraph(), func(id construct.ResourceId, resource *construct.Resource, nerr error) error </span><span class="cov0" title="0">{
                 if nerr != nil </span><span class="cov0" title="0">{
                         return nerr
@@ -25834,17 +25888,37 @@ func DeploymentPermissionsPolicy(ctx solution_context.SolutionContext) ([]byte, 
                 <span class="cov0" title="0">if rt == nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("resource template not found for resource %s", resource.ID)
                 }</span>
+                <span class="cov0" title="0">if rt.NoIac </span><span class="cov0" title="0">{
+                        return nil
+                }</span>
 
-                <span class="cov0" title="0">statement := map[string]any{
-                        "Effect":   "Allow",
-                        "Action":   append(rt.DeploymentPermissions.Deploy, append(rt.DeploymentPermissions.TearDown, rt.DeploymentPermissions.Update...)...),
-                        "Resource": "*",
-                }
-                return statementProperty.AppendProperty(policy, statement)</span>
+                <span class="cov0" title="0">resActions := make(set.Set[string])
+                resActions.Add(rt.DeploymentPermissions.Deploy...)
+                resActions.Add(rt.DeploymentPermissions.TearDown...)
+                resActions.Add(rt.DeploymentPermissions.Update...)
+                if len(resActions) == 0 </span><span class="cov0" title="0">{
+                        zap.S().Warnf("No deployment permissions found for resource %s", resource.ID)
+                        return nil
+                }</span>
+
+                <span class="cov0" title="0">actions.AddFrom(resActions)
+                return nil</span>
         })
         <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
+        <span class="cov0" title="0">actionList := actions.ToSlice()
+        sort.Strings(actionList)
+        statement := map[string]any{
+                "Effect":   "Allow",
+                "Action":   actionList,
+                "Resource": "*",
+        }
+        err = statementProperty.AppendProperty(policy, statement)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
         <span class="cov0" title="0">pol, err := policy.GetProperty("Policy")
 
         if err != nil </span><span class="cov0" title="0">{
@@ -25999,7 +26073,7 @@ func (s HashedSet[K, T]) ToSlice() []T <span class="cov9" title="4551">{
                 for k := range s.M </span><span class="cov10" title="9090">{
                         keys = append(keys, k)
                 }</span>
-                <span class="cov9" title="4530">sort.Slice(keys, func(i, j int) bool </span><span class="cov9" title="6549">{
+                <span class="cov9" title="4530">sort.Slice(keys, func(i, j int) bool </span><span class="cov9" title="6530">{
                         return s.Less(keys[i], keys[j])
                 }</span>)
                 <span class="cov9" title="4530">for _, k := range keys </span><span class="cov10" title="9090">{
@@ -26082,25 +26156,25 @@ func SetOf[T comparable](vs ...T) Set[T] <span class="cov2" title="10">{
         return s
 }</span>
 
-func (s Set[T]) Add(vs ...T) <span class="cov9" title="937772">{
-        for _, v := range vs </span><span class="cov10" title="937773">{
+func (s Set[T]) Add(vs ...T) <span class="cov9" title="934745">{
+        for _, v := range vs </span><span class="cov10" title="934755">{
                 s[v] = struct{}{}
         }</span>
 }
 
-func (s Set[T]) AddFrom(other Set[T]) <span class="cov6" title="5704">{
-        for k := range other </span><span class="cov6" title="8092">{
+func (s Set[T]) AddFrom(other Set[T]) <span class="cov6" title="6053">{
+        for k := range other </span><span class="cov6" title="9172">{
                 s[k] = struct{}{}
         }</span>
 }
 
-func (s Set[T]) Remove(v T) bool <span class="cov4" title="265">{
+func (s Set[T]) Remove(v T) bool <span class="cov1" title="1">{
         _, ok := s[v]
         delete(s, v)
         return ok
 }</span>
 
-func (s Set[T]) Contains(v T) bool <span class="cov8" title="45402">{
+func (s Set[T]) Contains(v T) bool <span class="cov6" title="8857">{
         _, ok := s[v]
         return ok
 }</span>
@@ -26127,12 +26201,12 @@ func (s Set[T]) Len() int <span class="cov0" title="0">{
         return len(s)
 }</span>
 
-func (s Set[T]) ToSlice() []T <span class="cov6" title="3467">{
+func (s Set[T]) ToSlice() []T <span class="cov6" title="3288">{
         slice := make([]T, 0, len(s))
-        for k := range s </span><span class="cov7" title="31215">{
+        for k := range s </span><span class="cov7" title="30511">{
                 slice = append(slice, k)
         }</span>
-        <span class="cov6" title="3467">return slice</span>
+        <span class="cov6" title="3288">return slice</span>
 }
 
 func (s Set[T]) Union(other Set[T]) Set[T] <span class="cov3" title="49">{
