@@ -343,9 +343,9 @@
 				
 				<option value="file143">github.com/klothoplatform/klotho/pkg/k2/language_host/go/service_grpc.pb.go (10.6%)</option>
 				
-				<option value="file144">github.com/klothoplatform/klotho/pkg/k2/language_host/ir_service.go (82.4%)</option>
+				<option value="file144">github.com/klothoplatform/klotho/pkg/k2/language_host/ir_service.go (80.6%)</option>
 				
-				<option value="file145">github.com/klothoplatform/klotho/pkg/k2/language_host/language_host.go (74.5%)</option>
+				<option value="file145">github.com/klothoplatform/klotho/pkg/k2/language_host/language_host.go (70.6%)</option>
 				
 				<option value="file146">github.com/klothoplatform/klotho/pkg/k2/model/construct.go (100.0%)</option>
 				
@@ -1249,7 +1249,7 @@ func newDownCmd() *cobra.Command <span class="cov0" title="0">{
 }</span>
 
 func getProjectPath(ctx context.Context, inputPath string) (string, error) <span class="cov0" title="0">{
-        langHost, addr, err := language_host.StartPythonClient(ctx, language_host.DebugConfig{
+        langHost, srvState, err := language_host.StartPythonClient(ctx, language_host.DebugConfig{
                 Port: downConfig.debugPort,
                 Mode: downConfig.debugMode,
         }, filepath.Dir(inputPath))
@@ -1268,15 +1268,20 @@ func getProjectPath(ctx context.Context, inputPath string) (string, error) <span
         log.Debug("Waiting for Python server to start")
         if downConfig.debugMode != "" </span><span class="cov0" title="0">{
                 // Don't add a timeout in case there are breakpoints in the language host before an address is printed
-                &lt;-addr.HasAddr
+                &lt;-srvState.Done
         }</span> else<span class="cov0" title="0"> {
                 select </span>{
-                case &lt;-addr.HasAddr:<span class="cov0" title="0"></span>
+                case &lt;-srvState.Done:<span class="cov0" title="0"></span>
                 case &lt;-time.After(30 * time.Second):<span class="cov0" title="0">
                         return "", errors.New("timeout waiting for Python server to start")</span>
                 }
         }
-        <span class="cov0" title="0">conn, err := grpc.NewClient(addr.Address, grpc.WithTransportCredentials(insecure.NewCredentials()))
+
+        <span class="cov0" title="0">if srvState.Error != nil </span><span class="cov0" title="0">{
+                return "", srvState.Error
+        }</span>
+
+        <span class="cov0" title="0">conn, err := grpc.NewClient(srvState.Address, grpc.WithTransportCredentials(insecure.NewCredentials()))
         if err != nil </span><span class="cov0" title="0">{
                 return "", fmt.Errorf("failed to connect to Python server: %w", err)
         }</span>
@@ -1651,8 +1656,9 @@ func cli() int <span class="cov0" title="0">{
         }()
 
         <span class="cov0" title="0">var rootCmd = &amp;cobra.Command{
-                Use:          "app",
-                SilenceUsage: true,
+                Use:           "app",
+                SilenceUsage:  true,
+                SilenceErrors: true,
         }
 
         rootCmd.PersistentPreRun = func(cmd *cobra.Command, args []string) </span><span class="cov0" title="0">{
@@ -4856,7 +4862,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         keyType := m.Type().Key()
         switch </span>{
         case keyType.Kind() == reflect.String:<span class="cov4" title="8">
-                toString = func(elem reflect.Value) string </span><span class="cov4" title="12">{ return elem.String() }</span>
+                toString = func(elem reflect.Value) string </span><span class="cov4" title="10">{ return elem.String() }</span>
 
         case keyType.Implements(stringerType):<span class="cov0" title="0">
                 toString = func(elem reflect.Value) string </span><span class="cov0" title="0">{ return elem.Interface().(fmt.Stringer).String() }</span>
@@ -4866,7 +4872,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         }
 
         <span class="cov4" title="8">keys := m.MapKeys()
-        sort.Slice(keys, func(i, j int) bool </span><span class="cov3" title="6">{
+        sort.Slice(keys, func(i, j int) bool </span><span class="cov3" title="5">{
                 a := toString(keys[i])
                 b := toString(keys[j])
                 return a &lt; b
@@ -6173,7 +6179,7 @@ type (
         }
 )
 
-func (constraint *ApplicationConstraint) Scope() ConstraintScope <span class="cov10" title="308">{
+func (constraint *ApplicationConstraint) Scope() ConstraintScope <span class="cov10" title="309">{
         return ApplicationConstraintScope
 }</span>
 
@@ -6244,7 +6250,7 @@ func (constraint *ApplicationConstraint) Validate() error <span class="cov6" tit
         <span class="cov6" title="45">return nil</span>
 }
 
-func (constraint *ApplicationConstraint) String() string <span class="cov7" title="76">{
+func (constraint *ApplicationConstraint) String() string <span class="cov8" title="100">{
         return fmt.Sprintf("ApplicationConstraint: %s %s %s", constraint.Operator, constraint.Node, constraint.ReplacementNode)
 }</span>
 </pre>
@@ -6443,7 +6449,7 @@ func (list ConstraintList) ToConstraints() (Constraints, error) <span class="cov
                         constraints.Construct = append(constraints.Construct, *c)</span>
                 case *ResourceConstraint:<span class="cov7" title="135">
                         constraints.Resources = append(constraints.Resources, *c)</span>
-                case *EdgeConstraint:<span class="cov6" title="36">
+                case *EdgeConstraint:<span class="cov5" title="36">
                         constraints.Edges = append(constraints.Edges, *c)</span>
                 case *OutputConstraint:<span class="cov4" title="15">
                         constraints.Outputs = append(constraints.Outputs, *c)</span>
@@ -6454,12 +6460,12 @@ func (list ConstraintList) ToConstraints() (Constraints, error) <span class="cov
         <span class="cov6" title="39">return constraints, nil</span>
 }
 
-func (list ConstraintList) NaturalSort(i, j int) bool <span class="cov10" title="631">{
+func (list ConstraintList) NaturalSort(i, j int) bool <span class="cov10" title="633">{
         a, b := list[i], list[j]
-        if a, b := a.Scope(), b.Scope(); a != b </span><span class="cov9" title="324">{
+        if a, b := a.Scope(), b.Scope(); a != b </span><span class="cov8" title="295">{
                 return a &lt; b
         }</span>
-        <span class="cov8" title="307">return a.String() &lt; b.String()</span>
+        <span class="cov9" title="338">return a.String() &lt; b.String()</span>
 }
 
 func LoadConstraintsFromFile(path string) (Constraints, error) <span class="cov0" title="0">{
@@ -6631,7 +6637,7 @@ type (
         }
 )
 
-func (constraint *EdgeConstraint) Scope() ConstraintScope <span class="cov10" title="94">{
+func (constraint *EdgeConstraint) Scope() ConstraintScope <span class="cov10" title="92">{
         return EdgeConstraintScope
 }</span>
 
@@ -6726,7 +6732,7 @@ type (
         }
 )
 
-func (constraint *OutputConstraint) Scope() ConstraintScope <span class="cov10" title="106">{
+func (constraint *OutputConstraint) Scope() ConstraintScope <span class="cov10" title="105">{
         return OutputConstraintScope
 }</span>
 
@@ -6777,7 +6783,7 @@ type (
         }
 )
 
-func (constraint *ResourceConstraint) Scope() ConstraintScope <span class="cov10" title="916">{
+func (constraint *ResourceConstraint) Scope() ConstraintScope <span class="cov10" title="922">{
         return ResourceConstraintScope
 }</span>
 
@@ -6854,7 +6860,7 @@ func (constraint *ResourceConstraint) Validate() error <span class="cov5" title=
         <span class="cov5" title="30">return nil</span>
 }
 
-func (constraint *ResourceConstraint) String() string <span class="cov9" title="514">{
+func (constraint *ResourceConstraint) String() string <span class="cov9" title="552">{
         return fmt.Sprintf("ResourceConstraint: %s %s %s %v", constraint.Target, constraint.Property, constraint.Operator, constraint.Value)
 }</span>
 </pre>
@@ -7115,9 +7121,9 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
                 return err
         }</span>
 
-        <span class="cov3" title="44">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13428">{
-                for i, id2 := range ids </span><span class="cov10" title="216067">{
-                        if id2 == id </span><span class="cov7" title="13428">{
+        <span class="cov3" title="44">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13604">{
+                for i, id2 := range ids </span><span class="cov10" title="220552">{
+                        if id2 == id </span><span class="cov7" title="13604">{
                                 return i
                         }</span>
                 }
@@ -7127,12 +7133,12 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov3" title="44">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5839">{
+        <span class="cov3" title="44">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5914">{
                 ti, tj := topoIndex(edges[i].Source), topoIndex(edges[j].Source)
-                if ti != tj </span><span class="cov7" title="4964">{
+                if ti != tj </span><span class="cov7" title="5026">{
                         return ti &lt; tj
                 }</span>
-                <span class="cov5" title="875">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
+                <span class="cov5" title="888">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
                 return ti &lt; tj</span>
         })
         <span class="cov3" title="44">for _, e := range edges </span><span class="cov6" title="1162">{
@@ -7618,7 +7624,7 @@ func (m *MockKB) GetResourceTemplate(id construct.ResourceId) (*knowledgebase.Re
         args := m.Called(id)
         return args.Get(0).(*knowledgebase.ResourceTemplate), args.Error(1)
 }</span>
-func (m *MockKB) GetEdgeTemplate(from, to construct.ResourceId) *knowledgebase.EdgeTemplate <span class="cov7" title="136">{
+func (m *MockKB) GetEdgeTemplate(from, to construct.ResourceId) *knowledgebase.EdgeTemplate <span class="cov7" title="135">{
         args := m.Called(from, to)
         return args.Get(0).(*knowledgebase.EdgeTemplate)
 }</span>
@@ -7793,7 +7799,7 @@ func (sol *TestSolution) DeploymentChanges() *graphtest.GraphChanges <span class
         return sol.deployment.(*graphtest.GraphChanges)
 }</span>
 
-func (sol *TestSolution) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="807">{
+func (sol *TestSolution) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="806">{
         return &amp;sol.KB
 }</span>
 
@@ -15619,7 +15625,7 @@ func ignoreCriteria(
                         }</span>
                 }
         } else<span class="cov7" title="5"> {
-                for up := range nodes </span><span class="cov6" title="4">{
+                for up := range nodes </span><span class="cov5" title="3">{
                         t := ctx.KnowledgeBase().GetEdgeTemplate(up, resource)
                         if t == nil || !t.DeletionDependent </span><span class="cov3" title="2">{
                                 return false
@@ -15959,7 +15965,7 @@ func (s *engineSolution) Context() context.Context <span class="cov7" title="548
         return s.ctx
 }</span>
 
-func (s *engineSolution) RawView() construct.Graph <span class="cov9" title="134327">{
+func (s *engineSolution) RawView() construct.Graph <span class="cov9" title="135148">{
         return solution.NewRawView(s)
 }</span>
 
@@ -15971,11 +15977,11 @@ func (s *engineSolution) DeploymentGraph() construct.Graph <span class="cov6" ti
         return s.Deployment
 }</span>
 
-func (s *engineSolution) DataflowGraph() construct.Graph <span class="cov10" title="281547">{
+func (s *engineSolution) DataflowGraph() construct.Graph <span class="cov10" title="283198">{
         return s.Dataflow
 }</span>
 
-func (s *engineSolution) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="189335">{
+func (s *engineSolution) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="190142">{
         return s.KB
 }</span>
 
@@ -16189,7 +16195,7 @@ func Downstream(
         sol Solution,
         rid construct.ResourceId,
         layer knowledgebase.DependencyLayer,
-) ([]construct.ResourceId, error) <span class="cov10" title="3714">{
+) ([]construct.ResourceId, error) <span class="cov10" title="3713">{
         return knowledgebase.Downstream(sol.DataflowGraph(), sol.KnowledgeBase(), rid, layer)
 }</span>
 
@@ -16493,7 +16499,7 @@ type (
         }
 )
 
-func DynamicCtx(sol Solution) knowledgebase.DynamicValueContext <span class="cov10" title="151835">{
+func DynamicCtx(sol Solution) knowledgebase.DynamicValueContext <span class="cov10" title="152666">{
         return knowledgebase.DynamicValueContext{Graph: sol.DataflowGraph(), KnowledgeBase: sol.KnowledgeBase()}
 }</span>
 </pre>
@@ -16512,7 +16518,7 @@ type RawAccessView struct {
         inner Solution
 }
 
-func NewRawView(inner Solution) RawAccessView <span class="cov10" title="173573">{
+func NewRawView(inner Solution) RawAccessView <span class="cov10" title="174394">{
         return RawAccessView{inner: inner}
 }</span>
 
@@ -16569,7 +16575,7 @@ func (view RawAccessView) AddVerticesFrom(g construct.Graph) error <span class="
         <span class="cov1" title="2">return errs</span>
 }
 
-func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="171539">{
+func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="172361">{
         return view.inner.DataflowGraph().Vertex(hash)
 }</span>
 
@@ -16666,7 +16672,7 @@ func (view RawAccessView) AddEdgesFrom(g construct.Graph) error <span class="cov
         <span class="cov0" title="0">return errs</span>
 }
 
-func (view RawAccessView) Edge(source, target construct.ResourceId) (construct.ResourceEdge, error) <span class="cov7" title="7959">{
+func (view RawAccessView) Edge(source, target construct.ResourceId) (construct.ResourceEdge, error) <span class="cov7" title="7958">{
         return view.inner.DataflowGraph().Edge(source, target)
 }</span>
 
@@ -17209,7 +17215,7 @@ func (e *Engine) setChildren(sol solution.Solution, view View, v *visualizer.Vis
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="641">for _, p := range tmpl.Properties </span><span class="cov10" title="3078">{
+                <span class="cov8" title="641">for _, p := range tmpl.Properties </span><span class="cov10" title="3081">{
                         if p.Details().Namespace </span><span class="cov8" title="641">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -17248,8 +17254,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="81">{
-                        if !p.Details().Namespace </span><span class="cov5" title="69">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="62">{
+                        if !p.Details().Namespace </span><span class="cov5" title="50">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -18409,7 +18415,7 @@ import "github.com/dominikbraun/graph"
 
 // ReverseLess is a helper function that returns a new less function that reverses the order of the original less function.
 func ReverseLess[K any](less func(K, K) bool) func(K, K) bool <span class="cov4" title="3">{
-        return func(a, b K) bool </span><span class="cov10" title="17">{
+        return func(a, b K) bool </span><span class="cov10" title="21">{
                 return less(b, a)
         }</span>
 }
@@ -18486,7 +18492,7 @@ func topologicalSort[K comparable](deps map[K]map[K]graph.Edge[K], less func(K, 
                         enqueue(vertex)
                 }</span>
         }
-        <span class="cov4" title="6">sort.Slice(queue, func(i, j int) bool </span><span class="cov6" title="21">{
+        <span class="cov4" title="6">sort.Slice(queue, func(i, j int) bool </span><span class="cov6" title="24">{
                 return less(queue[i], queue[j])
         }</span>)
 
@@ -25509,24 +25515,28 @@ func (irs *LanguageHost) Start(ctx context.Context, debug DebugConfig, pythonPat
 
         irs.debugCfg = debug
 
-        var addr *ServerAddress
-        irs.langHost, addr, err = StartPythonClient(ctx, debug, pythonPath)
+        var srvState *ServerState
+        irs.langHost, srvState, err = StartPythonClient(ctx, debug, pythonPath)
         if err != nil </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov7" title="5">log.Debug("Waiting for Python server to start")
         if debug.Enabled() </span><span class="cov0" title="0">{
                 // Don't add a timeout in case there are breakpoints in the language host before an address is printed
-                &lt;-addr.HasAddr
+                &lt;-srvState.Done
         }</span> else<span class="cov7" title="5"> {
                 select </span>{
-                case &lt;-addr.HasAddr:<span class="cov7" title="5"></span>
+                case &lt;-srvState.Done:<span class="cov7" title="5"></span>
                 case &lt;-time.After(30 * time.Second):<span class="cov0" title="0">
                         return errors.New("timeout waiting for Python server to start")</span>
                 }
         }
 
-        <span class="cov7" title="5">irs.conn, err = grpc.NewClient(addr.Address, grpc.WithTransportCredentials(insecure.NewCredentials()))
+        <span class="cov7" title="5">if srvState.Error != nil </span><span class="cov0" title="0">{
+                return srvState.Error
+        }</span>
+
+        <span class="cov7" title="5">irs.conn, err = grpc.NewClient(srvState.Address, grpc.WithTransportCredentials(insecure.NewCredentials()))
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed to connect to Python server: %w", err)
         }</span>
@@ -25577,11 +25587,13 @@ func (irs *LanguageHost) Close() error <span class="cov7" title="5">{
 import (
         "context"
         _ "embed"
+        "errors"
         "fmt"
         "io"
         "os"
         "os/exec"
         "regexp"
+        "strings"
         "syscall"
 
         "github.com/klothoplatform/klotho/pkg/command"
@@ -25593,27 +25605,41 @@ import (
 //go:embed python/python_language_host.py
 var pythonLanguageHost string
 
-type ServerAddress struct {
+type ServerState struct {
         Log     *zap.SugaredLogger
         Address string
-        HasAddr chan struct{}
+        Error   error
+        Done    chan struct{}
 }
 
-var listenOnPattern = regexp.MustCompile(`(?m)^\s*Listening on (\S+)$`)
+func NewServerState(log *zap.SugaredLogger) *ServerState <span class="cov6" title="5">{
+        return &amp;ServerState{
+                Log:  log,
+                Done: make(chan struct{}),
+        }
+}</span>
 
-func (f *ServerAddress) Write(b []byte) (int, error) <span class="cov6" title="5">{
-        if f.Address != "" </span><span class="cov0" title="0">{
+var listenOnPattern = regexp.MustCompile(`(?m)^\s*Listening on (\S+)$`)
+var exceptionPattern = regexp.MustCompile(`(?s)(?:^|\n)\s*Exception occurred: (.+)$`)
+
+func (f *ServerState) Write(b []byte) (int, error) <span class="cov6" title="5">{
+        if f.Address != "" || f.Error != nil </span><span class="cov0" title="0">{
                 return len(b), nil
         }</span>
+
         <span class="cov6" title="5">s := string(b)
-        matches := listenOnPattern.FindStringSubmatch(s)
-        if len(matches) &gt;= 2 </span><span class="cov6" title="5">{
-                // address is the first match
+
+        // captures a fatal error in the language host that occurs before the address is printed to stdout
+        if matches := exceptionPattern.FindStringSubmatch(s); len(matches) &gt;= 2 </span><span class="cov0" title="0">{
+                f.Error = errors.New(strings.TrimSpace(matches[1]))
+                f.Log.Debug(s)
+                close(f.Done)
+                // captures the gRPC server address
+        }</span> else<span class="cov6" title="5"> if matches := listenOnPattern.FindStringSubmatch(s); len(matches) &gt;= 2 </span><span class="cov6" title="5">{
                 f.Address = matches[1]
                 f.Log.Debugf("Found language host listening on %s", f.Address)
-                close(f.HasAddr)
+                close(f.Done)
         }</span>
-
         <span class="cov6" title="5">return len(b), nil</span>
 }
 
@@ -25640,7 +25666,7 @@ func copyToTempDir(name, content string) (string, error) <span class="cov6" titl
 
 }
 
-func StartPythonClient(ctx context.Context, debugConfig DebugConfig, pythonPath string) (*exec.Cmd, *ServerAddress, error) <span class="cov6" title="5">{
+func StartPythonClient(ctx context.Context, debugConfig DebugConfig, pythonPath string) (*exec.Cmd, *ServerState, error) <span class="cov6" title="5">{
         log := logging.GetLogger(ctx).Sugar()
         hostPath, err := copyToTempDir("python_language_host", pythonLanguageHost)
         if err != nil </span><span class="cov0" title="0">{
@@ -25671,10 +25697,7 @@ func StartPythonClient(ctx context.Context, debugConfig DebugConfig, pythonPath 
         }</span>
         <span class="cov6" title="5">cmd.Env = append(cmd.Env, "PYTHONPATH="+pythonPath)
 
-        lf := &amp;ServerAddress{
-                Log:     log,
-                HasAddr: make(chan struct{}),
-        }
+        lf := NewServerState(log)
         cmd.Stdout = io.MultiWriter(cmd.Stdout, lf)
         command.SetProcAttr(cmd)
 
@@ -25691,7 +25714,7 @@ func StartPythonClient(ctx context.Context, debugConfig DebugConfig, pythonPath 
 
         go func() </span><span class="cov6" title="5">{
                 err := cmd.Wait()
-                if err != nil </span><span class="cov5" title="4">{
+                if err != nil </span><span class="cov6" title="5">{
                         log.Debugf("Python process exited with error: %v", err)
                 }</span> else<span class="cov0" title="0"> {
                         log.Debug("Python process exited successfully")
@@ -33619,7 +33642,7 @@ func (w loggerWriter) ReadFrom(r io.Reader) (int64, error) <span class="cov6" ti
                 }</span>
                 <span class="cov0" title="0">n += int64(len(txt))</span>
         }
-        <span class="cov5" title="4">return n, buf.Err()</span>
+        <span class="cov6" title="5">return n, buf.Err()</span>
 }
 
 func Command(ctx context.Context, cfg CommandLogger, name string, arg ...string) *exec.Cmd <span class="cov6" title="5">{
@@ -33655,18 +33678,18 @@ func NewEntryLeveller(core zapcore.Core, levels map[string]zapcore.Level) *Entry
         <span class="cov1" title="1">return el</span>
 }
 
-func (el *EntryLeveller) With(f []zapcore.Field) zapcore.Core <span class="cov8" title="18064">{
+func (el *EntryLeveller) With(f []zapcore.Field) zapcore.Core <span class="cov8" title="18063">{
         next := &amp;EntryLeveller{
                 Core: el.Core.With(f),
         }
-        el.levels.Range(func(k, v interface{}) bool </span><span class="cov10" title="229382">{
+        el.levels.Range(func(k, v interface{}) bool </span><span class="cov10" title="227828">{
                 next.levels.Store(k, v)
                 return true
         }</span>)
-        <span class="cov8" title="18064">return next</span>
+        <span class="cov8" title="18063">return next</span>
 }
 
-func (el *EntryLeveller) checkModule(e zapcore.Entry, ce *zapcore.CheckedEntry, module string) (*zapcore.CheckedEntry, bool) <span class="cov8" title="48167">{
+func (el *EntryLeveller) checkModule(e zapcore.Entry, ce *zapcore.CheckedEntry, module string) (*zapcore.CheckedEntry, bool) <span class="cov8" title="48163">{
         if level, ok := el.levels.Load(module); ok </span><span class="cov8" title="24210">{
                 el.levels.Store(e.LoggerName, level)
                 if e.Level &lt; level.(zapcore.Level) </span><span class="cov8" title="24210">{
@@ -33674,21 +33697,21 @@ func (el *EntryLeveller) checkModule(e zapcore.Entry, ce *zapcore.CheckedEntry, 
                 }</span>
                 <span class="cov0" title="0">return ce.AddCore(e, el), true</span>
         }
-        <span class="cov8" title="23957">return nil, false</span>
+        <span class="cov8" title="23953">return nil, false</span>
 }
 
 func (el *EntryLeveller) Check(e zapcore.Entry, ce *zapcore.CheckedEntry) *zapcore.CheckedEntry <span class="cov8" title="24210">{
-        if ce, ok := el.checkModule(e, ce, e.LoggerName); ok </span><span class="cov8" title="18253">{
+        if ce, ok := el.checkModule(e, ce, e.LoggerName); ok </span><span class="cov8" title="18254">{
                 return ce
         }</span>
-        <span class="cov7" title="5957">if e.LoggerName == "" </span><span class="cov0" title="0">{
+        <span class="cov7" title="5956">if e.LoggerName == "" </span><span class="cov0" title="0">{
                 return el.Core.Check(e, ce)
         }</span>
 
-        <span class="cov7" title="5957">nameParts := strings.Split(e.LoggerName, ".")
-        for i := len(nameParts); i &gt; 0; i-- </span><span class="cov8" title="23952">{
+        <span class="cov7" title="5956">nameParts := strings.Split(e.LoggerName, ".")
+        for i := len(nameParts); i &gt; 0; i-- </span><span class="cov8" title="23948">{
                 module := strings.Join(nameParts[:i], ".")
-                if ce, ok := el.checkModule(e, ce, module); ok </span><span class="cov7" title="5952">{
+                if ce, ok := el.checkModule(e, ce, module); ok </span><span class="cov7" title="5951">{
                         return ce
                 }</span>
         }
@@ -34388,14 +34411,14 @@ func SetOf[T comparable](vs ...T) Set[T] <span class="cov2" title="10">{
         return s
 }</span>
 
-func (s Set[T]) Add(vs ...T) <span class="cov9" title="937325">{
-        for _, v := range vs </span><span class="cov10" title="937411">{
+func (s Set[T]) Add(vs ...T) <span class="cov9" title="936898">{
+        for _, v := range vs </span><span class="cov10" title="936984">{
                 s[v] = struct{}{}
         }</span>
 }
 
 func (s Set[T]) AddFrom(other Set[T]) <span class="cov6" title="7555">{
-        for k := range other </span><span class="cov7" title="12291">{
+        for k := range other </span><span class="cov7" title="12279">{
                 s[k] = struct{}{}
         }</span>
 }
@@ -34433,20 +34456,20 @@ func (s Set[T]) Len() int <span class="cov3" title="34">{
         return len(s)
 }</span>
 
-func (s Set[T]) ToSlice() []T <span class="cov6" title="5116">{
+func (s Set[T]) ToSlice() []T <span class="cov6" title="5120">{
         slice := make([]T, 0, len(s))
-        for k := range s </span><span class="cov7" title="36766">{
+        for k := range s </span><span class="cov7" title="36806">{
                 slice = append(slice, k)
         }</span>
-        <span class="cov6" title="5116">return slice</span>
+        <span class="cov6" title="5120">return slice</span>
 }
 
 func (s Set[T]) Union(other Set[T]) Set[T] <span class="cov3" title="49">{
         union := make(Set[T])
-        for k := range s </span><span class="cov3" title="38">{
+        for k := range s </span><span class="cov3" title="33">{
                 union[k] = struct{}{}
         }</span>
-        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="33">{
+        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="38">{
                 union[k] = struct{}{}
         }</span>
         <span class="cov3" title="49">return union</span>
@@ -34581,11 +34604,11 @@ var UtilityFunctions = template.FuncMap{
         "matches":              Matches,
 }
 
-func WithCommonFuncs(funcMap template.FuncMap) template.FuncMap <span class="cov8" title="88838">{
-        for k, v := range UtilityFunctions </span><span class="cov10" title="1510246">{
+func WithCommonFuncs(funcMap template.FuncMap) template.FuncMap <span class="cov8" title="88829">{
+        for k, v := range UtilityFunctions </span><span class="cov10" title="1510093">{
                 funcMap[k] = v
         }</span>
-        <span class="cov8" title="88838">return funcMap</span>
+        <span class="cov8" title="88829">return funcMap</span>
 }
 
 // ToJSON converts any value to a JSON string.
@@ -34945,7 +34968,7 @@ func (c *LogCore) With(f []zapcore.Field) zapcore.Core <span class="cov0" title=
                         if c.verbosity.CombineLogs() </span><span class="cov0" title="0">{
                                 field.AddTo(nc.enc)
                         }</span>
-                        // else (if the field is the construct and we're not combining logs) don't add it to the encoder
+                        // else (if the field is the construct, and we're not combining logs) don't add it to the encoder
                         // because the log lines will already be in its own construct section of the output.
                 } else<span class="cov0" title="0"> {
                         field.AddTo(nc.enc)
@@ -34991,7 +35014,15 @@ func (c *LogCore) Write(ent zapcore.Entry, fields []zapcore.Field) error <span c
         <span class="cov0" title="0">s := buf.String()
         s = strings.TrimSuffix(s, "\n")
 
-        c.program.Send(LogMessage{
+        if c.construct == "" &amp;&amp; zapcore.ErrorLevel.Enabled(ent.Level) </span><span class="cov0" title="0">{
+                c.program.Send(ErrorMessage{
+                        Message: s,
+                })
+                buf.Free()
+                return nil
+        }</span>
+
+        <span class="cov0" title="0">c.program.Send(LogMessage{
                 Construct: construct,
                 Message:   s,
         })
@@ -35026,6 +35057,7 @@ type (
                 consoleWidth   int
                 constructWidth int
                 statusWidth    int
+                errors         []string
         }
 
         constructModel struct {
@@ -35084,7 +35116,8 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) <span class="cov0" titl
                         cm := m.constructModel(msg.Construct)
                         cm.logs.Push(msg.Message)
                 }</span>
-
+        case ErrorMessage:<span class="cov0" title="0">
+                m.errors = append(m.errors, msg.Message)</span>
         case UpdateMessage:<span class="cov0" title="0">
                 cm := m.constructModel(msg.Construct)
 
@@ -35198,6 +35231,13 @@ func (m *model) viewCompact() string <span class="cov0" title="0">{
                         }</span>
                 }
         }
+        <span class="cov0" title="0">if len(m.constructs) &gt; 0 &amp;&amp; len(m.errors) &gt; 0 </span><span class="cov0" title="0">{
+                sb.WriteRune('\n')
+        }</span>
+        <span class="cov0" title="0">for _, log := range m.errors </span><span class="cov0" title="0">{
+                sb.WriteString(log)
+                sb.WriteRune('\n')
+        }</span>
         <span class="cov0" title="0">return sb.String()</span>
 }
 
@@ -35323,6 +35363,12 @@ func (m *model) viewVerbose() string <span class="cov0" title="0">{
                 <span class="cov0" title="0">m.renderConstructBox(lines, sb)
                 sb.WriteRune('\n')</span> // extra newline to separate constructs
         }
+
+        <span class="cov0" title="0">for _, log := range m.errors </span><span class="cov0" title="0">{
+                sb.WriteString(log)
+                sb.WriteRune('\n')
+        }</span>
+
         <span class="cov0" title="0">s := sb.String()
         return s</span>
 }
@@ -35387,6 +35433,10 @@ type (
                 Construct string
                 Name      string
                 Value     any
+        }
+
+        ErrorMessage struct {
+                Message string
         }
 
         TuiProgress struct {
@@ -35789,17 +35839,11 @@ func (v Verbosity) LogLevel() zapcore.Level <span class="cov0" title="0">{
         }
 }
 
-// CombineLogs controls whether to show all logs comingled in the TUI. In other words,
-// sorted by timestamp, not grouped by construct.
+// CombineLogs controls whether to show all logs commingled in the TUI.
+// In other words, sorted by timestamp, not grouped by construct.
 func (v Verbosity) CombineLogs() bool <span class="cov0" title="0">{
-        switch v </span>{
-        case VerbosityConcise, VerbosityDebugMore:<span class="cov0" title="0">
-                return true</span>
-
-        default:<span class="cov0" title="0">
-                return false</span>
-        }
-}
+        return VerbosityDebugMore == v
+}</span>
 </pre>
 		
 		<pre class="file" id="file212" style="display: none">package updater
