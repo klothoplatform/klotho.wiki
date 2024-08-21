@@ -4861,7 +4861,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         keyType := m.Type().Key()
         switch </span>{
         case keyType.Kind() == reflect.String:<span class="cov4" title="8">
-                toString = func(elem reflect.Value) string </span><span class="cov4" title="10">{ return elem.String() }</span>
+                toString = func(elem reflect.Value) string </span><span class="cov4" title="12">{ return elem.String() }</span>
 
         case keyType.Implements(stringerType):<span class="cov0" title="0">
                 toString = func(elem reflect.Value) string </span><span class="cov0" title="0">{ return elem.Interface().(fmt.Stringer).String() }</span>
@@ -4871,7 +4871,7 @@ func mapKeys(m reflect.Value) ([]reflect.Value, error) <span class="cov4" title=
         }
 
         <span class="cov4" title="8">keys := m.MapKeys()
-        sort.Slice(keys, func(i, j int) bool </span><span class="cov3" title="5">{
+        sort.Slice(keys, func(i, j int) bool </span><span class="cov3" title="6">{
                 a := toString(keys[i])
                 b := toString(keys[j])
                 return a &lt; b
@@ -6178,7 +6178,7 @@ type (
         }
 )
 
-func (constraint *ApplicationConstraint) Scope() ConstraintScope <span class="cov10" title="309">{
+func (constraint *ApplicationConstraint) Scope() ConstraintScope <span class="cov10" title="341">{
         return ApplicationConstraintScope
 }</span>
 
@@ -6249,7 +6249,7 @@ func (constraint *ApplicationConstraint) Validate() error <span class="cov6" tit
         <span class="cov6" title="45">return nil</span>
 }
 
-func (constraint *ApplicationConstraint) String() string <span class="cov8" title="90">{
+func (constraint *ApplicationConstraint) String() string <span class="cov7" title="92">{
         return fmt.Sprintf("ApplicationConstraint: %s %s %s", constraint.Operator, constraint.Node, constraint.ReplacementNode)
 }</span>
 </pre>
@@ -6459,12 +6459,12 @@ func (list ConstraintList) ToConstraints() (Constraints, error) <span class="cov
         <span class="cov6" title="39">return constraints, nil</span>
 }
 
-func (list ConstraintList) NaturalSort(i, j int) bool <span class="cov10" title="633">{
+func (list ConstraintList) NaturalSort(i, j int) bool <span class="cov10" title="693">{
         a, b := list[i], list[j]
-        if a, b := a.Scope(), b.Scope(); a != b </span><span class="cov9" title="311">{
+        if a, b := a.Scope(), b.Scope(); a != b </span><span class="cov9" title="341">{
                 return a &lt; b
         }</span>
-        <span class="cov9" title="322">return a.String() &lt; b.String()</span>
+        <span class="cov9" title="352">return a.String() &lt; b.String()</span>
 }
 
 func LoadConstraintsFromFile(path string) (Constraints, error) <span class="cov0" title="0">{
@@ -6731,7 +6731,7 @@ type (
         }
 )
 
-func (constraint *OutputConstraint) Scope() ConstraintScope <span class="cov10" title="106">{
+func (constraint *OutputConstraint) Scope() ConstraintScope <span class="cov10" title="109">{
         return OutputConstraintScope
 }</span>
 
@@ -6743,7 +6743,7 @@ func (constraint *OutputConstraint) Validate() error <span class="cov0" title="0
         return nil
 }</span>
 
-func (constraint *OutputConstraint) String() string <span class="cov6" title="14">{
+func (constraint *OutputConstraint) String() string <span class="cov6" title="16">{
         return fmt.Sprintf("OutputConstraint: %s %s %s", constraint.Operator, constraint.Name, constraint.Ref)
 }</span>
 </pre>
@@ -6782,7 +6782,7 @@ type (
         }
 )
 
-func (constraint *ResourceConstraint) Scope() ConstraintScope <span class="cov10" title="917">{
+func (constraint *ResourceConstraint) Scope() ConstraintScope <span class="cov10" title="1002">{
         return ResourceConstraintScope
 }</span>
 
@@ -6859,7 +6859,7 @@ func (constraint *ResourceConstraint) Validate() error <span class="cov5" title=
         <span class="cov5" title="30">return nil</span>
 }
 
-func (constraint *ResourceConstraint) String() string <span class="cov9" title="530">{
+func (constraint *ResourceConstraint) String() string <span class="cov9" title="586">{
         return fmt.Sprintf("ResourceConstraint: %s %s %s %v", constraint.Target, constraint.Property, constraint.Operator, constraint.Value)
 }</span>
 </pre>
@@ -7120,9 +7120,9 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
                 return err
         }</span>
 
-        <span class="cov3" title="44">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13830">{
-                for i, id2 := range ids </span><span class="cov10" title="226108">{
-                        if id2 == id </span><span class="cov7" title="13830">{
+        <span class="cov3" title="44">topoIndex := func(id construct.ResourceId) int </span><span class="cov7" title="13570">{
+                for i, id2 := range ids </span><span class="cov10" title="215014">{
+                        if id2 == id </span><span class="cov7" title="13570">{
                                 return i
                         }</span>
                 }
@@ -7132,12 +7132,12 @@ func GraphToDOT(kb knowledgebase.TemplateKB, g construct.Graph, out io.Writer) e
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov3" title="44">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="6020">{
+        <span class="cov3" title="44">sort.Slice(edges, func(i, j int) bool </span><span class="cov7" title="5899">{
                 ti, tj := topoIndex(edges[i].Source), topoIndex(edges[j].Source)
-                if ti != tj </span><span class="cov7" title="5125">{
+                if ti != tj </span><span class="cov7" title="5013">{
                         return ti &lt; tj
                 }</span>
-                <span class="cov5" title="895">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
+                <span class="cov5" title="886">ti, tj = topoIndex(edges[i].Target), topoIndex(edges[j].Target)
                 return ti &lt; tj</span>
         })
         <span class="cov3" title="44">for _, e := range edges </span><span class="cov6" title="1162">{
@@ -15964,7 +15964,7 @@ func (s *engineSolution) Context() context.Context <span class="cov7" title="548
         return s.ctx
 }</span>
 
-func (s *engineSolution) RawView() construct.Graph <span class="cov9" title="134317">{
+func (s *engineSolution) RawView() construct.Graph <span class="cov9" title="134422">{
         return solution.NewRawView(s)
 }</span>
 
@@ -15976,11 +15976,11 @@ func (s *engineSolution) DeploymentGraph() construct.Graph <span class="cov6" ti
         return s.Deployment
 }</span>
 
-func (s *engineSolution) DataflowGraph() construct.Graph <span class="cov10" title="281539">{
+func (s *engineSolution) DataflowGraph() construct.Graph <span class="cov10" title="281749">{
         return s.Dataflow
 }</span>
 
-func (s *engineSolution) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="189308">{
+func (s *engineSolution) KnowledgeBase() knowledgebase.TemplateKB <span class="cov9" title="189416">{
         return s.KB
 }</span>
 
@@ -16498,7 +16498,7 @@ type (
         }
 )
 
-func DynamicCtx(sol Solution) knowledgebase.DynamicValueContext <span class="cov10" title="151839">{
+func DynamicCtx(sol Solution) knowledgebase.DynamicValueContext <span class="cov10" title="151943">{
         return knowledgebase.DynamicValueContext{Graph: sol.DataflowGraph(), KnowledgeBase: sol.KnowledgeBase()}
 }</span>
 </pre>
@@ -16517,7 +16517,7 @@ type RawAccessView struct {
         inner Solution
 }
 
-func NewRawView(inner Solution) RawAccessView <span class="cov10" title="173563">{
+func NewRawView(inner Solution) RawAccessView <span class="cov10" title="173668">{
         return RawAccessView{inner: inner}
 }</span>
 
@@ -16574,7 +16574,7 @@ func (view RawAccessView) AddVerticesFrom(g construct.Graph) error <span class="
         <span class="cov1" title="2">return errs</span>
 }
 
-func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="171530">{
+func (view RawAccessView) Vertex(hash construct.ResourceId) (*construct.Resource, error) <span class="cov9" title="171635">{
         return view.inner.DataflowGraph().Vertex(hash)
 }</span>
 
@@ -17214,7 +17214,7 @@ func (e *Engine) setChildren(sol solution.Solution, view View, v *visualizer.Vis
                         errs = errors.Join(errs, err)
                         continue</span>
                 }
-                <span class="cov8" title="641">for _, p := range tmpl.Properties </span><span class="cov10" title="3052">{
+                <span class="cov8" title="641">for _, p := range tmpl.Properties </span><span class="cov10" title="3022">{
                         if p.Details().Namespace </span><span class="cov8" title="641">{
                                 pres, err := sol.RawView().Vertex(id)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -17253,8 +17253,8 @@ func (e *Engine) findParent(
                 if err != nil </span><span class="cov0" title="0">{
                         return bestParent, err
                 }</span>
-                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="64">{
-                        if !p.Details().Namespace </span><span class="cov5" title="52">{
+                <span class="cov3" title="12">for _, p := range tmpl.Properties </span><span class="cov5" title="62">{
+                        if !p.Details().Namespace </span><span class="cov5" title="50">{
                                 continue</span>
                         }
                         <span class="cov3" title="12">v, err := thisRes.GetProperty(p.Details().Path)
@@ -18414,7 +18414,7 @@ import "github.com/dominikbraun/graph"
 
 // ReverseLess is a helper function that returns a new less function that reverses the order of the original less function.
 func ReverseLess[K any](less func(K, K) bool) func(K, K) bool <span class="cov4" title="3">{
-        return func(a, b K) bool </span><span class="cov10" title="21">{
+        return func(a, b K) bool </span><span class="cov10" title="23">{
                 return less(b, a)
         }</span>
 }
@@ -18491,7 +18491,7 @@ func topologicalSort[K comparable](deps map[K]map[K]graph.Edge[K], less func(K, 
                         enqueue(vertex)
                 }</span>
         }
-        <span class="cov4" title="6">sort.Slice(queue, func(i, j int) bool </span><span class="cov6" title="24">{
+        <span class="cov4" title="6">sort.Slice(queue, func(i, j int) bool </span><span class="cov6" title="25">{
                 return less(queue[i], queue[j])
         }</span>)
 
@@ -18502,7 +18502,7 @@ func topologicalSort[K comparable](deps map[K]map[K]graph.Edge[K], less func(K, 
                 for vertex := range deps </span><span class="cov5" title="11">{
                         remaining = append(remaining, vertex)
                 }</span>
-                <span class="cov2" title="3">sort.Slice(remaining, func(i, j int) bool </span><span class="cov5" title="13">{
+                <span class="cov2" title="3">sort.Slice(remaining, func(i, j int) bool </span><span class="cov5" title="12">{
                         // Start based first on the number of remaining deps, prioritizing vertices with fewer deps
                         // to make it most likely to break any cycles, reducing the amount of arbitrary choices.
                         ic := len(deps[remaining[i]])
@@ -18512,7 +18512,7 @@ func topologicalSort[K comparable](deps map[K]map[K]graph.Edge[K], less func(K, 
                         }</span>
 
                         // Tie-break using the less function on contents themselves
-                        <span class="cov5" title="13">return less(remaining[i], remaining[j])</span>
+                        <span class="cov5" title="12">return less(remaining[i], remaining[j])</span>
                 })
                 <span class="cov2" title="3">enqueue(remaining[0])</span>
         }
@@ -33685,40 +33685,40 @@ func NewEntryLeveller(core zapcore.Core, levels map[string]zapcore.Level) *Entry
         <span class="cov1" title="1">return el</span>
 }
 
-func (el *EntryLeveller) With(f []zapcore.Field) zapcore.Core <span class="cov8" title="18063">{
+func (el *EntryLeveller) With(f []zapcore.Field) zapcore.Core <span class="cov8" title="18065">{
         next := &amp;EntryLeveller{
                 Core: el.Core.With(f),
         }
-        el.levels.Range(func(k, v interface{}) bool </span><span class="cov10" title="198939">{
+        el.levels.Range(func(k, v interface{}) bool </span><span class="cov10" title="202647">{
                 next.levels.Store(k, v)
                 return true
         }</span>)
-        <span class="cov8" title="18063">return next</span>
+        <span class="cov8" title="18065">return next</span>
 }
 
-func (el *EntryLeveller) checkModule(e zapcore.Entry, ce *zapcore.CheckedEntry, module string) (*zapcore.CheckedEntry, bool) <span class="cov8" title="48163">{
-        if level, ok := el.levels.Load(module); ok </span><span class="cov8" title="24210">{
+func (el *EntryLeveller) checkModule(e zapcore.Entry, ce *zapcore.CheckedEntry, module string) (*zapcore.CheckedEntry, bool) <span class="cov8" title="48173">{
+        if level, ok := el.levels.Load(module); ok </span><span class="cov8" title="24212">{
                 el.levels.Store(e.LoggerName, level)
-                if e.Level &lt; level.(zapcore.Level) </span><span class="cov8" title="24210">{
+                if e.Level &lt; level.(zapcore.Level) </span><span class="cov8" title="24212">{
                         return nil, true
                 }</span>
                 <span class="cov0" title="0">return ce.AddCore(e, el), true</span>
         }
-        <span class="cov8" title="23953">return nil, false</span>
+        <span class="cov8" title="23961">return nil, false</span>
 }
 
-func (el *EntryLeveller) Check(e zapcore.Entry, ce *zapcore.CheckedEntry) *zapcore.CheckedEntry <span class="cov8" title="24210">{
+func (el *EntryLeveller) Check(e zapcore.Entry, ce *zapcore.CheckedEntry) *zapcore.CheckedEntry <span class="cov8" title="24212">{
         if ce, ok := el.checkModule(e, ce, e.LoggerName); ok </span><span class="cov8" title="18254">{
                 return ce
         }</span>
-        <span class="cov7" title="5956">if e.LoggerName == "" </span><span class="cov0" title="0">{
+        <span class="cov7" title="5958">if e.LoggerName == "" </span><span class="cov0" title="0">{
                 return el.Core.Check(e, ce)
         }</span>
 
-        <span class="cov7" title="5956">nameParts := strings.Split(e.LoggerName, ".")
-        for i := len(nameParts); i &gt; 0; i-- </span><span class="cov8" title="23948">{
+        <span class="cov7" title="5958">nameParts := strings.Split(e.LoggerName, ".")
+        for i := len(nameParts); i &gt; 0; i-- </span><span class="cov8" title="23956">{
                 module := strings.Join(nameParts[:i], ".")
-                if ce, ok := el.checkModule(e, ce, module); ok </span><span class="cov7" title="5951">{
+                if ce, ok := el.checkModule(e, ce, module); ok </span><span class="cov7" title="5953">{
                         return ce
                 }</span>
         }
@@ -34335,7 +34335,7 @@ func (s HashedSet[K, T]) ToSlice() []T <span class="cov9" title="6131">{
                 for k := range s.M </span><span class="cov10" title="12340">{
                         keys = append(keys, k)
                 }</span>
-                <span class="cov9" title="6110">sort.Slice(keys, func(i, j int) bool </span><span class="cov9" title="8642">{
+                <span class="cov9" title="6110">sort.Slice(keys, func(i, j int) bool </span><span class="cov9" title="8640">{
                         return s.Less(keys[i], keys[j])
                 }</span>)
                 <span class="cov9" title="6110">for _, k := range keys </span><span class="cov10" title="12340">{
@@ -34418,14 +34418,14 @@ func SetOf[T comparable](vs ...T) Set[T] <span class="cov2" title="10">{
         return s
 }</span>
 
-func (s Set[T]) Add(vs ...T) <span class="cov9" title="937320">{
-        for _, v := range vs </span><span class="cov10" title="937406">{
+func (s Set[T]) Add(vs ...T) <span class="cov9" title="937134">{
+        for _, v := range vs </span><span class="cov10" title="937220">{
                 s[v] = struct{}{}
         }</span>
 }
 
 func (s Set[T]) AddFrom(other Set[T]) <span class="cov6" title="7555">{
-        for k := range other </span><span class="cov7" title="12281">{
+        for k := range other </span><span class="cov7" title="12289">{
                 s[k] = struct{}{}
         }</span>
 }
@@ -34463,20 +34463,20 @@ func (s Set[T]) Len() int <span class="cov3" title="34">{
         return len(s)
 }</span>
 
-func (s Set[T]) ToSlice() []T <span class="cov6" title="5122">{
+func (s Set[T]) ToSlice() []T <span class="cov6" title="5123">{
         slice := make([]T, 0, len(s))
-        for k := range s </span><span class="cov7" title="36804">{
+        for k := range s </span><span class="cov7" title="36819">{
                 slice = append(slice, k)
         }</span>
-        <span class="cov6" title="5122">return slice</span>
+        <span class="cov6" title="5123">return slice</span>
 }
 
 func (s Set[T]) Union(other Set[T]) Set[T] <span class="cov3" title="49">{
         union := make(Set[T])
-        for k := range s </span><span class="cov3" title="33">{
+        for k := range s </span><span class="cov3" title="35">{
                 union[k] = struct{}{}
         }</span>
-        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="38">{
+        <span class="cov3" title="49">for k := range other </span><span class="cov3" title="36">{
                 union[k] = struct{}{}
         }</span>
         <span class="cov3" title="49">return union</span>
@@ -34611,11 +34611,11 @@ var UtilityFunctions = template.FuncMap{
         "matches":              Matches,
 }
 
-func WithCommonFuncs(funcMap template.FuncMap) template.FuncMap <span class="cov8" title="88769">{
-        for k, v := range UtilityFunctions </span><span class="cov10" title="1509073">{
+func WithCommonFuncs(funcMap template.FuncMap) template.FuncMap <span class="cov8" title="88788">{
+        for k, v := range UtilityFunctions </span><span class="cov10" title="1509396">{
                 funcMap[k] = v
         }</span>
-        <span class="cov8" title="88769">return funcMap</span>
+        <span class="cov8" title="88788">return funcMap</span>
 }
 
 // ToJSON converts any value to a JSON string.
